@@ -1,0 +1,83 @@
+[site]
+root = "."
+base_url = "https://nixwerk.de"
+tools_dir = "tools"
+nav_data_dir = "_data/tool_nav"
+layout = "tool-doc"
+title = "nixwerk Tool Docs"
+
+[site.versioning]
+enabled = true
+default = "release"
+
+[[site.versioning.variants]]
+name = "release"
+label = "Latest release"
+source = "release"
+url_segment = ""
+
+[[site.versioning.variants]]
+name = "main"
+label = "Current main"
+source = "git_ref"
+ref = "main"
+url_segment = "main"
+
+[build]
+work_dir = ".sphinxpress"
+sphinx_build = "sphinx-build"
+fail_on_warning = false
+keep_build_dir = false
+parallel = "auto"
+
+[build.env]
+enabled = true
+scope = "shared"
+python = "python3"
+path = ".sphinxpress/venv"
+upgrade_pip = true
+packages = ["sphinx>=7", "myst-parser", "sphinx-rtd-theme", "pydrime", "syncengine", "sphinxpress"]
+
+[book]
+title = "nixwerk Tool Documentation"
+author = "nixwerk"
+language = "en"
+project_order = ["pydrime", "syncengine"]
+
+[pdf]
+builder = "latexpdf"
+output = "dist/nixwerk-tool-documentation.pdf"
+
+[epub]
+builder = "epub"
+output = "dist/nixwerk-tool-documentation.epub"
+
+[release]
+tag_prefix = "v"
+release_url_template = "{repo_url}/releases/tag/{tag}"
+
+[[projects]]
+name = "pydrime"
+title = "pydrime"
+docs_root = "../pydrime/docs"
+conf_dir = "../pydrime/docs"
+root_doc = "index"
+repo_url = "https://github.com/ledgerwerk/pydrime"
+release_strategy = "git_tag"
+site_variants = ["release", "main"]
+
+[projects.version_refs]
+main = "main"
+
+[[projects]]
+name = "syncengine"
+title = "syncengine"
+docs_root = "../syncengine/docs"
+conf_dir = "../syncengine/docs"
+root_doc = "index"
+repo_url = "https://github.com/ledgerwerk/syncengine"
+release_strategy = "git_tag"
+site_variants = ["release", "main"]
+
+[projects.version_refs]
+main = "main"

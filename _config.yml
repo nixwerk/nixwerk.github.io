@@ -24,6 +24,8 @@ exclude:
   - README.md
   - jekyll_starter.md
 
+  - sphinxpress.toml
+  - dist
 collections:
   pages:
     output: true

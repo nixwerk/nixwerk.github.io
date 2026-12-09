@@ -10,6 +10,10 @@ Practical notes on NixOS, Neovim, tmux, and reproducible Python workflows.
 
 I write about developer setups, reproducible environments, terminal workflows, and occasional experiments with audio and TTS.
 
+## Tool documentation
+
+Explore the [pydrime and syncengine documentation]({{ '/tools/' | relative_url }}).
+
 ## Recent posts
 
 {% for post in site.posts limit:5 %}

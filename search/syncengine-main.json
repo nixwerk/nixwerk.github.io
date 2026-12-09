@@ -1,0 +1,515 @@
+{
+  "_generated_by": "sphinxpress",
+  "tool": "syncengine-main",
+  "entries": [
+    {
+      "url": "/tools/syncengine/main/api_reference/",
+      "title": "syncengine API Reference",
+      "snippet": "This page describes the supported local-source and storage-destination API. SyncEngine\ndoes not include a storage backend or implement cloud …",
+      "sections": [
+        {
+          "anchor": "",
+          "heading": "API Reference",
+          "text": "This page describes the supported local-source and storage-destination API. SyncEngine\ndoes not include a storage backend or implement cloud-to-cloud synchronization. The\nsupported package-root names are listed in syncengine.__all__.",
+          "lower": "this page describes the supported local-source and storage-destination api. syncengine\ndoes not include a storage backend or implement cloud-to-cloud synchronization. the\nsupported package-root names are listed in syncengine.__all__."
+        },
+        {
+          "anchor": "",
+          "heading": "SyncEngine",
+          "text": "Construct the facade with a destination storage client and a factory that creates an\nentries manager for a storage ID:\n\n\n\nclass syncengine.SyncEngine(client, entries_manager_factory, output=None, state_manager=None, pause_controller=None, concurrency_limits=None, spinner_factory=None, progress_bar_factory=None, config=None)\nconfig is a SyncConfig. Optional collaborators configure output, persistent state, pause/cancel control, concurrency, and scan progress.\n\n\n\nsync_pair(pair, dry_run=False, ...)\nRun one SyncPair. File skips and renames are supported in source-to-destination and source-backup modes. The method returns SyncResult, with mapping-compatible counter access.\n\n\n\n\n\ndownload_folder(remote_entry, local_path, storage_id=0, overwrite=True, ...)\nDownload the contents of a remote fo…",
+          "lower": "construct the facade with a destination storage client and a factory that creates an\nentries manager for a storage id:\n\n\n\nclass syncengine.syncengine(client, entries_manager_factory, output=none, state_manager=none, pause_controller=none, concurrency_limits=none, spinner_factory=none, progress_bar_factory=none, config=none)\nconfig is a syncconfig. optional collaborators configure output, persistent state, pause/cancel control, concurrency, and scan progress.\n\n\n\nsync_pair(pair, dry_run=false, ...)\nrun one syncpair. file skips and renames are supported in source-to-destination and source-backup modes. the method returns syncresult, with mapping-compatible counter access.\n\n\n\n\n\ndownload_folder(remote_entry, local_path, storage_id=0, overwrite=true, ...)\ndownload the contents of a remote fo…"
+        },
+        {
+          "anchor": "",
+          "heading": "SyncPair",
+          "text": "class syncengine.SyncPair(source, destination, sync_mode, alias=None, disable_source_trash=False, ignore=None, exclude_dot_files=False, storage_id=0, parent_id=None)\n\n\nsource is a pathlib.Path. destination is a path understood by the storage\nadapter. sync_mode must be a SyncMode. SyncPair.from_dict() and\nto_dict() use the canonical source/destination schema.",
+          "lower": "class syncengine.syncpair(source, destination, sync_mode, alias=none, disable_source_trash=false, ignore=none, exclude_dot_files=false, storage_id=0, parent_id=none)\n\n\nsource is a pathlib.path. destination is a path understood by the storage\nadapter. sync_mode must be a syncmode. syncpair.from_dict() and\nto_dict() use the canonical source/destination schema."
+        },
+        {
+          "anchor": "",
+          "heading": "Modes and configuration",
+          "text": "SyncMode provides TWO_WAY, SOURCE_TO_DESTINATION, SOURCE_BACKUP,\nDESTINATION_TO_SOURCE, and DESTINATION_BACKUP. SyncMode.from_string() accepts\nthese canonical values case-insensitively. Short and legacy mode aliases are not\naccepted.\n\nInitialSyncPreference applies to an initial TWO_WAY sync and accepts MERGE,\nSOURCE_WINS, or DESTINATION_WINS.\n\nComparisonMode controls equality checks: HASH_THEN_MTIME, SIZE_ONLY,\nSIZE_AND_MTIME, MTIME_ONLY, and HASH_ONLY.\n\n\n\nclass syncengine.SyncConfig(ignore_file_name='.syncignore', local_trash_dir_name='.syncengine.trash.source', state_dir_name=None, app_name='syncengine', comparison_mode=ComparisonMode.HASH_THEN_MTIME)\n\n\napp_name supplies the default state directory name. An explicit state_dir_name takes\nprecedence.\n\nSyncEngine.sync_pair() returns SyncR…",
+          "lower": "syncmode provides two_way, source_to_destination, source_backup,\ndestination_to_source, and destination_backup. syncmode.from_string() accepts\nthese canonical values case-insensitively. short and legacy mode aliases are not\naccepted.\n\ninitialsyncpreference applies to an initial two_way sync and accepts merge,\nsource_wins, or destination_wins.\n\ncomparisonmode controls equality checks: hash_then_mtime, size_only,\nsize_and_mtime, mtime_only, and hash_only.\n\n\n\nclass syncengine.syncconfig(ignore_file_name='.syncignore', local_trash_dir_name='.syncengine.trash.source', state_dir_name=none, app_name='syncengine', comparison_mode=comparisonmode.hash_then_mtime)\n\n\napp_name supplies the default state directory name. an explicit state_dir_name takes\nprecedence.\n\nsyncengine.sync_pair() returns syncr…"
+        },
+        {
+          "anchor": "",
+          "heading": "Results and progress",
+          "text": "The public result types are:\n\nOperationResult.decision contains a comparison decision. The decision type is\navailable from the implementation module for integrations that inspect it:\n\n\n\nclass syncengine.comparator.SyncDecision\n\n\nThe progress API includes:",
+          "lower": "the public result types are:\n\noperationresult.decision contains a comparison decision. the decision type is\navailable from the implementation module for integrations that inspect it:\n\n\n\nclass syncengine.comparator.syncdecision\n\n\nthe progress api includes:"
+        },
+        {
+          "anchor": "",
+          "heading": "Storage and output protocols",
+          "text": "Applications provide implementations of\nStorageClientProtocol and\nFileEntriesManagerProtocol. File metadata implements\nFileEntryProtocol.\nStorageCapabilities describes advertised adapter\nfeatures. The storage exception types are StorageError, StorageNotFoundError,\nStorageConflictError, StorageTransientError, and StorageRateLimitError.\n\nApplications may implement OutputHandlerProtocol, SpinnerFactoryProtocol, and the\nprogress-bar protocols to integrate custom UI. Additional storage adapter protocols are\ndocumented in Storage Protocols.\n\nSee Quickstart for a workflow and Storage Protocols for the adapter contract.",
+          "lower": "applications provide implementations of\nstorageclientprotocol and\nfileentriesmanagerprotocol. file metadata implements\nfileentryprotocol.\nstoragecapabilities describes advertised adapter\nfeatures. the storage exception types are storageerror, storagenotfounderror,\nstorageconflicterror, storagetransienterror, and storageratelimiterror.\n\napplications may implement outputhandlerprotocol, spinnerfactoryprotocol, and the\nprogress-bar protocols to integrate custom ui. additional storage adapter protocols are\ndocumented in storage protocols.\n\nsee quickstart for a workflow and storage protocols for the adapter contract."
+        }
+      ]
+    },
+    {
+      "url": "/tools/syncengine/main/benchmarks/",
+      "title": "syncengine Benchmarks",
+      "snippet": "The repository includes benchmark helpers and scripts for measuring sync strategies with\nlocal test storage. These are development tools, no …",
+      "sections": [
+        {
+          "anchor": "",
+          "heading": "Benchmarks",
+          "text": "The repository includes benchmark helpers and scripts for measuring sync strategies with\nlocal test storage. These are development tools, not storage adapters shipped by the\nsyncengine package.\n\nRun the benchmark suite from the repository root:\n\npython benchmarks/run_benchmarks.py\n\n\n\n\nFor benchmark setup, scenarios, and result interpretation, see benchmarks/README.md.\nPublic adapter interfaces are documented in Storage Protocols.",
+          "lower": "the repository includes benchmark helpers and scripts for measuring sync strategies with\nlocal test storage. these are development tools, not storage adapters shipped by the\nsyncengine package.\n\nrun the benchmark suite from the repository root:\n\npython benchmarks/run_benchmarks.py\n\n\n\n\nfor benchmark setup, scenarios, and result interpretation, see benchmarks/readme.md.\npublic adapter interfaces are documented in storage protocols."
+        }
+      ]
+    },
+    {
+      "url": "/tools/syncengine/main/changelog/",
+      "title": "syncengine Changelog",
+      "snippet": "This page documents all notable changes to SyncEngine. Earlier version sections are\nhistorical notes. For upgrades to 0.4.0, use Migration g …",
+      "sections": [
+        {
+          "anchor": "",
+          "heading": "Changelog",
+          "text": "This page documents all notable changes to SyncEngine. Earlier version sections are\nhistorical notes. For upgrades to 0.4.0, use Migration guide: 0.4.0.",
+          "lower": "this page documents all notable changes to syncengine. earlier version sections are\nhistorical notes. for upgrades to 0.4.0, use migration guide: 0.4.0."
+        },
+        {
+          "anchor": "",
+          "heading": "Breaking changes",
+          "text": "SyncEngine.sync_pair() returns SyncResult with read-only mapping access to its\ncounters and a to_dict() conversion.\n\n\nNew state writes use schema version 3. Version 1 and version 2 state remain readable.\n\n\nStorage adapters use an opaque download_id for download addressing, separate from\ncontent hashes and stable mutation IDs.\n\n\nSyncConfig.verify_operations is removed. Complete two-way snapshots are always\nverified before they are saved.\n\n\nDeprecated JSON and literal parsers, undocumented helpers, short mode aliases, and\nDEFAULT_LOCAL_TRASH_DIR_NAME are removed or renamed.",
+          "lower": "syncengine.sync_pair() returns syncresult with read-only mapping access to its\ncounters and a to_dict() conversion.\n\n\nnew state writes use schema version 3. version 1 and version 2 state remain readable.\n\n\nstorage adapters use an opaque download_id for download addressing, separate from\ncontent hashes and stable mutation ids.\n\n\nsyncconfig.verify_operations is removed. complete two-way snapshots are always\nverified before they are saved.\n\n\ndeprecated json and literal parsers, undocumented helpers, short mode aliases, and\ndefault_local_trash_dir_name are removed or renamed."
+        },
+        {
+          "anchor": "",
+          "heading": "Changed behavior",
+          "text": "Unknown adapter capabilities are conservative. Adapters advertise supported comparison\nand mutation features explicitly.\n\n\nSource rename inference requires a unique device and file identity. Ambiguous\nidentities are not inferred as renames.\n\n\nState writes are atomic and serialized per pair. Timestamps use aware UTC values.\n\n\nTransfer and operation concurrency defaults come from shared constants, and semaphore\nover-release is rejected.\n\n\n\nSee Migration guide: 0.4.0 for application, configuration, state, and adapter upgrade\nsteps.",
+          "lower": "unknown adapter capabilities are conservative. adapters advertise supported comparison\nand mutation features explicitly.\n\n\nsource rename inference requires a unique device and file identity. ambiguous\nidentities are not inferred as renames.\n\n\nstate writes are atomic and serialized per pair. timestamps use aware utc values.\n\n\ntransfer and operation concurrency defaults come from shared constants, and semaphore\nover-release is rejected.\n\n\n\nsee migration guide: 0.4.0 for application, configuration, state, and adapter upgrade\nsteps."
+        },
+        {
+          "anchor": "",
+          "heading": "New Features",
+          "text": "Progress Tracking Enhancement\n\n\nAdded comprehensive file-level progress tracking with byte-level precision\n\n\nNew SyncProgressTracker with callback support for real-time progress monitoring\n\n\nUpload progress events: SCAN_DIR_START, SCAN_DIR_COMPLETE,\nUPLOAD_BATCH_START, UPLOAD_FILE_START, UPLOAD_FILE_PROGRESS,\nUPLOAD_FILE_COMPLETE, UPLOAD_FILE_ERROR, UPLOAD_BATCH_COMPLETE\n\n\nDownload progress events: DOWNLOAD_BATCH_START, DOWNLOAD_FILE_START,\nDOWNLOAD_FILE_PROGRESS, DOWNLOAD_FILE_COMPLETE, DOWNLOAD_FILE_ERROR,\nDOWNLOAD_BATCH_COMPLETE\n\n\nEach event provides detailed information via SyncProgressInfo including file paths,\nbyte counts, transfer speeds, and ETAs\n\n\nProgress tracking now supports both sync_pair() and download_folder() methods\n\n\n\nAdvanced Upload Control\n\n\nAdded parent_id parameter t…",
+          "lower": "progress tracking enhancement\n\n\nadded comprehensive file-level progress tracking with byte-level precision\n\n\nnew syncprogresstracker with callback support for real-time progress monitoring\n\n\nupload progress events: scan_dir_start, scan_dir_complete,\nupload_batch_start, upload_file_start, upload_file_progress,\nupload_file_complete, upload_file_error, upload_batch_complete\n\n\ndownload progress events: download_batch_start, download_file_start,\ndownload_file_progress, download_file_complete, download_file_error,\ndownload_batch_complete\n\n\neach event provides detailed information via syncprogressinfo including file paths,\nbyte counts, transfer speeds, and etas\n\n\nprogress tracking now supports both sync_pair() and download_folder() methods\n\n\n\nadvanced upload control\n\n\nadded parent_id parameter t…"
+        },
+        {
+          "anchor": "",
+          "heading": "API Changes",
+          "text": "# New: SyncPair with parent_id\npair = SyncPair(\n    source=Path(\"/local/folder\"),\n    destination=\"/remote_folder\",\n    sync_mode=SyncMode.SOURCE_TO_DESTINATION,\n    storage_id=0,\n    parent_id=1234,  # NEW: Upload into specific folder\n)\n\n# New: SyncConfig with comparison_mode\nfrom syncengine.models import ComparisonMode, SyncConfig\n\nconfig = SyncConfig(\n    comparison_mode=ComparisonMode.SIZE_ONLY  # NEW: For encrypted storage\n)\n\n# New: sync_pair() with skip and rename\nstats = engine.sync_pair(\n    pair,\n    config=config,  # NEW: Pass config with comparison mode\n    sync_progress_tracker=tracker,\n    files_to_skip={\"file1.txt\", \"file2.txt\"},  # NEW\n    file_renames={\"old.txt\": \"new.txt\"},       # NEW\n)\n\n# New: sync_pair() with force upload/download\nstats = engine.sync_pair(\n    pair,…",
+          "lower": "# new: syncpair with parent_id\npair = syncpair(\n    source=path(\"/local/folder\"),\n    destination=\"/remote_folder\",\n    sync_mode=syncmode.source_to_destination,\n    storage_id=0,\n    parent_id=1234,  # new: upload into specific folder\n)\n\n# new: syncconfig with comparison_mode\nfrom syncengine.models import comparisonmode, syncconfig\n\nconfig = syncconfig(\n    comparison_mode=comparisonmode.size_only  # new: for encrypted storage\n)\n\n# new: sync_pair() with skip and rename\nstats = engine.sync_pair(\n    pair,\n    config=config,  # new: pass config with comparison mode\n    sync_progress_tracker=tracker,\n    files_to_skip={\"file1.txt\", \"file2.txt\"},  # new\n    file_renames={\"old.txt\": \"new.txt\"},       # new\n)\n\n# new: sync_pair() with force upload/download\nstats = engine.sync_pair(\n    pair,…"
+        },
+        {
+          "anchor": "",
+          "heading": "Benefits",
+          "text": "Real-time visibility: Users see which files are being uploaded/downloaded in\nreal-time\n\n\nBetter UX: Progress bars show transfer speed, ETA, and byte-level progress\n\n\nError handling: Failed uploads and downloads are immediately visible with error\nmessages\n\n\nDownload monitoring: Track folder downloads with the same level of detail as\nuploads\n\n\nDuplicate handling: Skip or rename conflicting files during upload\n\n\nDirect folder uploads: Upload into specific folders without path resolution\noverhead\n\n\nReplace operations: Force re-upload/re-download files even when content is\nidentical\n\n\nFlexible control: Choose between smart comparison or forced operations per use\ncase\n\n\nEncrypted storage support: SIZE_ONLY mode enables sync with encrypted vaults where\nhash is unavailable\n\n\nPerformance optimizat…",
+          "lower": "real-time visibility: users see which files are being uploaded/downloaded in\nreal-time\n\n\nbetter ux: progress bars show transfer speed, eta, and byte-level progress\n\n\nerror handling: failed uploads and downloads are immediately visible with error\nmessages\n\n\ndownload monitoring: track folder downloads with the same level of detail as\nuploads\n\n\nduplicate handling: skip or rename conflicting files during upload\n\n\ndirect folder uploads: upload into specific folders without path resolution\noverhead\n\n\nreplace operations: force re-upload/re-download files even when content is\nidentical\n\n\nflexible control: choose between smart comparison or forced operations per use\ncase\n\n\nencrypted storage support: size_only mode enables sync with encrypted vaults where\nhash is unavailable\n\n\nperformance optimizat…"
+        },
+        {
+          "anchor": "",
+          "heading": "Improvements",
+          "text": "Thread-safe progress tracking for parallel uploads/downloads\n\n\nPer-folder statistics and progress tracking\n\n\nBackward compatible - all existing code continues to work",
+          "lower": "thread-safe progress tracking for parallel uploads/downloads\n\n\nper-folder statistics and progress tracking\n\n\nbackward compatible - all existing code continues to work"
+        },
+        {
+          "anchor": "",
+          "heading": "Bug Fixes",
+          "text": "Fixed critical issue: Failed download/upload operations are no longer incorrectly\nmarked as synced in state file\n\n\nFixed SIZE_ONLY and HASH_ONLY behavior: These modes now correctly avoid using\nmtime when it’s unreliable\n\n\nFixed protocol signature: download_file() now uses file_id parameter instead\nof hash_value for clarity",
+          "lower": "fixed critical issue: failed download/upload operations are no longer incorrectly\nmarked as synced in state file\n\n\nfixed size_only and hash_only behavior: these modes now correctly avoid using\nmtime when it’s unreliable\n\n\nfixed protocol signature: download_file() now uses file_id parameter instead\nof hash_value for clarity"
+        },
+        {
+          "anchor": "",
+          "heading": "Breaking Changes",
+          "text": "StorageClientProtocol.download_file() signature changed:\n\n\nOld: download_file(hash_value: str, output_path: Path, ...)\n\n\nNew: download_file(file_id: str, output_path: Path, ...)\n\n\nAction required: Update custom storage client implementations to use file_id\nparameter\n\n\nRationale: Separates file identity (ID) from content comparison (hash)",
+          "lower": "storageclientprotocol.download_file() signature changed:\n\n\nold: download_file(hash_value: str, output_path: path, ...)\n\n\nnew: download_file(file_id: str, output_path: path, ...)\n\n\naction required: update custom storage client implementations to use file_id\nparameter\n\n\nrationale: separates file identity (id) from content comparison (hash)"
+        },
+        {
+          "anchor": "",
+          "heading": "Migration Guide",
+          "text": "StorageClientProtocol Implementation (REQUIRED)\n\nIf you have a custom storage client, update the download_file() method:\n\n\n# Old implementation\nclass MyStorageClient(StorageClientProtocol):\n    def download_file(self, hash_value: str, output_path: Path, ...):\n        file_id = hash_value  # Hash was used as ID\n        self.api.download(file_id, output_path)\n\n# New implementation\nclass MyStorageClient(StorageClientProtocol):\n    def download_file(self, file_id: str, output_path: Path, ...):\n        # Now explicitly uses file ID\n        self.api.download(file_id, output_path)\n\n\n\n\nUsing Comparison Modes (OPTIONAL)\n\nFor encrypted storage or when hash is unavailable:\n\n\nfrom syncengine.models import ComparisonMode, SyncConfig\n\n# Encrypted vault where hash is unavailable/unreliable\nconfig = Sync…",
+          "lower": "storageclientprotocol implementation (required)\n\nif you have a custom storage client, update the download_file() method:\n\n\n# old implementation\nclass mystorageclient(storageclientprotocol):\n    def download_file(self, hash_value: str, output_path: path, ...):\n        file_id = hash_value  # hash was used as id\n        self.api.download(file_id, output_path)\n\n# new implementation\nclass mystorageclient(storageclientprotocol):\n    def download_file(self, file_id: str, output_path: path, ...):\n        # now explicitly uses file id\n        self.api.download(file_id, output_path)\n\n\n\n\nusing comparison modes (optional)\n\nfor encrypted storage or when hash is unavailable:\n\n\nfrom syncengine.models import comparisonmode, syncconfig\n\n# encrypted vault where hash is unavailable/unreliable\nconfig = sync…"
+        },
+        {
+          "anchor": "",
+          "heading": "Documentation",
+          "text": "Updated Quickstart with progress tracking examples\n\n\nUpdated Examples with comprehensive progress tracking patterns\n\n\nAdded examples/progress_example.py demonstrating all new features",
+          "lower": "updated quickstart with progress tracking examples\n\n\nupdated examples with comprehensive progress tracking patterns\n\n\nadded examples/progress_example.py demonstrating all new features"
+        },
+        {
+          "anchor": "",
+          "heading": "Testing",
+          "text": "All 484 tests pass (462 existing + 22 new)\n\n\nNew tests cover:\n\n\nAll 5 comparison modes (HASH_THEN_MTIME, SIZE_ONLY, HASH_ONLY, MTIME_ONLY,\nSIZE_AND_MTIME)\n\n\nSIZE_ONLY behavior with TWO_WAY sync (conflicts when files differ)\n\n\nSIZE_ONLY behavior with one-way sync modes (uses sync direction)\n\n\nHASH_ONLY behavior with TWO_WAY sync (conflicts when hashes differ)\n\n\nHASH_ONLY behavior with one-way sync modes (uses sync direction)\n\n\nComparison mode configuration\n\n\nForce upload in incremental mode\n\n\nForce upload respects files_to_skip parameter\n\n\nForce upload in traditional (TWO_WAY) mode\n\n\nForce download in traditional (TWO_WAY) mode\n\n\nForce flags precedence behavior (force_upload takes precedence)\n\n\nFailed operation verification (downloads/uploads not marked synced on failure)\n\n\n\n\n\nNo regressio…",
+          "lower": "all 484 tests pass (462 existing + 22 new)\n\n\nnew tests cover:\n\n\nall 5 comparison modes (hash_then_mtime, size_only, hash_only, mtime_only,\nsize_and_mtime)\n\n\nsize_only behavior with two_way sync (conflicts when files differ)\n\n\nsize_only behavior with one-way sync modes (uses sync direction)\n\n\nhash_only behavior with two_way sync (conflicts when hashes differ)\n\n\nhash_only behavior with one-way sync modes (uses sync direction)\n\n\ncomparison mode configuration\n\n\nforce upload in incremental mode\n\n\nforce upload respects files_to_skip parameter\n\n\nforce upload in traditional (two_way) mode\n\n\nforce download in traditional (two_way) mode\n\n\nforce flags precedence behavior (force_upload takes precedence)\n\n\nfailed operation verification (downloads/uploads not marked synced on failure)\n\n\n\n\n\nno regressio…"
+        },
+        {
+          "anchor": "",
+          "heading": "Initial Features",
+          "text": "Multiple sync modes: TWO_WAY, SOURCE_TO_DESTINATION, SOURCE_BACKUP,\nDESTINATION_TO_SOURCE, DESTINATION_BACKUP\n\n\nIntelligent change detection via timestamps and sizes\n\n\nFlexible conflict resolution strategies\n\n\nPersistent state management across sync sessions\n\n\nPattern-based filtering with a gitignore-like subset of ignore patterns\n\n\nProtocol-agnostic design for any storage backend\n\n\nParallel uploads/downloads with configurable concurrency\n\n\nPause/resume/cancel support\n\n\nComprehensive test suite with 433 tests",
+          "lower": "multiple sync modes: two_way, source_to_destination, source_backup,\ndestination_to_source, destination_backup\n\n\nintelligent change detection via timestamps and sizes\n\n\nflexible conflict resolution strategies\n\n\npersistent state management across sync sessions\n\n\npattern-based filtering with a gitignore-like subset of ignore patterns\n\n\nprotocol-agnostic design for any storage backend\n\n\nparallel uploads/downloads with configurable concurrency\n\n\npause/resume/cancel support\n\n\ncomprehensive test suite with 433 tests"
+        }
+      ]
+    },
+    {
+      "url": "/tools/syncengine/main/concepts/",
+      "title": "syncengine Core Concepts",
+      "snippet": "SyncEngine reads source files from a local directory. Destination operations are\nperformed through the storage client and entries manager su …",
+      "sections": [
+        {
+          "anchor": "",
+          "heading": "Source and destination",
+          "text": "SyncEngine reads source files from a local directory. Destination operations are\nperformed through the storage client and entries manager supplied by the application.\nThis is not a two-client cloud-to-cloud API.\n\nA SyncPair combines the local source path, adapter-specific\ndestination path, storage ID, and SyncMode. Shared behavior belongs\nin SyncConfig; per-run options are passed to sync_pair().",
+          "lower": "syncengine reads source files from a local directory. destination operations are\nperformed through the storage client and entries manager supplied by the application.\nthis is not a two-client cloud-to-cloud api.\n\na syncpair combines the local source path, adapter-specific\ndestination path, storage id, and syncmode. shared behavior belongs\nin syncconfig; per-run options are passed to sync_pair()."
+        },
+        {
+          "anchor": "",
+          "heading": "Comparison and decisions",
+          "text": "The comparator produces a decision for each relative path. Decisions include uploads,\ndownloads, deletions, renames, skips, and conflicts. The comparison mode controls\nequality checks. The sync mode controls which direction is allowed when files differ.\n\nInitial TWO_WAY syncs can use InitialSyncPreference to merge both\nsides or select one side as authoritative. Later syncs use saved state to distinguish\nnew files from deletions.",
+          "lower": "the comparator produces a decision for each relative path. decisions include uploads,\ndownloads, deletions, renames, skips, and conflicts. the comparison mode controls\nequality checks. the sync mode controls which direction is allowed when files differ.\n\ninitial two_way syncs can use initialsyncpreference to merge both\nsides or select one side as authoritative. later syncs use saved state to distinguish\nnew files from deletions."
+        },
+        {
+          "anchor": "",
+          "heading": "State",
+          "text": "SyncEngine stores state under the configured state directory. State records previously\nsynchronized paths and source/destination metadata used for change and rename detection.\nReaders accept supported legacy state formats. New writes use the canonical current\nformat.\n\nApplications should treat state as internal synchronization data. The caller-managed\nsource_file_hashes and legacy synced_files surfaces remain compatibility concerns,\nnot a second source of truth.",
+          "lower": "syncengine stores state under the configured state directory. state records previously\nsynchronized paths and source/destination metadata used for change and rename detection.\nreaders accept supported legacy state formats. new writes use the canonical current\nformat.\n\napplications should treat state as internal synchronization data. the caller-managed\nsource_file_hashes and legacy synced_files surfaces remain compatibility concerns,\nnot a second source of truth."
+        },
+        {
+          "anchor": "",
+          "heading": "Scan safety",
+          "text": "Every supported sync mode scans both sides for comparison and idempotent transfers. A\nscan reports both discovered files and paths that could not be observed. An incomplete\nscan suppresses destructive operations that depend on absent files and prevents saving\nincomplete state.\n\nThe fast local scanner is the default. Callers that need the compatibility scanner can\ncreate DirectoryScanner(use_recursive_fallback=True). The recursive fallback is\ncovered by the scanner tests.\n\nIgnore files and CLI patterns support a gitignore-like subset, including comments,\nnegation, wildcards, character classes, anchoring, and directory-only patterns. This is\nnot full Git compatibility; escaped special characters are not supported.",
+          "lower": "every supported sync mode scans both sides for comparison and idempotent transfers. a\nscan reports both discovered files and paths that could not be observed. an incomplete\nscan suppresses destructive operations that depend on absent files and prevents saving\nincomplete state.\n\nthe fast local scanner is the default. callers that need the compatibility scanner can\ncreate directoryscanner(use_recursive_fallback=true). the recursive fallback is\ncovered by the scanner tests.\n\nignore files and cli patterns support a gitignore-like subset, including comments,\nnegation, wildcards, character classes, anchoring, and directory-only patterns. this is\nnot full git compatibility; escaped special characters are not supported."
+        },
+        {
+          "anchor": "",
+          "heading": "Operation results",
+          "text": "sync_pair() returns SyncResult, which preserves read-only counter\nmapping access. Counts are based on operation outcomes, so failed and cancelled\noperations are not reported as successful uploads, downloads, deletes, or renames.\nDry-run counts describe planned operations.\n\nStorage adapter failures should use the typed exceptions documented in Storage Protocols.\nOnly typed transient failures are retried; rate-limit errors can provide a retry_after\ndelay.",
+          "lower": "sync_pair() returns syncresult, which preserves read-only counter\nmapping access. counts are based on operation outcomes, so failed and cancelled\noperations are not reported as successful uploads, downloads, deletes, or renames.\ndry-run counts describe planned operations.\n\nstorage adapter failures should use the typed exceptions documented in storage protocols.\nonly typed transient failures are retried; rate-limit errors can provide a retry_after\ndelay."
+        }
+      ]
+    },
+    {
+      "url": "/tools/syncengine/main/examples/",
+      "title": "syncengine Examples",
+      "snippet": "The snippets on this page show the current SyncEngine and SyncPair interfaces.\nStorage adapter variables are supplied by the application, so …",
+      "sections": [
+        {
+          "anchor": "",
+          "heading": "Examples",
+          "text": "The snippets on this page show the current SyncEngine and SyncPair interfaces.\nStorage adapter variables are supplied by the application, so the snippets are\nillustrative. The executable source-backup workflow is covered by\ntests/test_documentation_workflows.py.",
+          "lower": "the snippets on this page show the current syncengine and syncpair interfaces.\nstorage adapter variables are supplied by the application, so the snippets are\nillustrative. the executable source-backup workflow is covered by\ntests/test_documentation_workflows.py."
+        },
+        {
+          "anchor": "",
+          "heading": "Source backup",
+          "text": "from pathlib import Path\nfrom syncengine import SyncEngine, SyncMode, SyncPair\n\nengine = SyncEngine(\n    client=storage_client,\n    entries_manager_factory=entries_manager_factory,\n)\npair = SyncPair(\n    source=Path(\"/home/user/photos\"),\n    destination=\"backups/photos\",\n    sync_mode=SyncMode.SOURCE_BACKUP,\n)\nstats = engine.sync_pair(pair)",
+          "lower": "from pathlib import path\nfrom syncengine import syncengine, syncmode, syncpair\n\nengine = syncengine(\n    client=storage_client,\n    entries_manager_factory=entries_manager_factory,\n)\npair = syncpair(\n    source=path(\"/home/user/photos\"),\n    destination=\"backups/photos\",\n    sync_mode=syncmode.source_backup,\n)\nstats = engine.sync_pair(pair)"
+        },
+        {
+          "anchor": "",
+          "heading": "Skip and rename files",
+          "text": "files_to_skip and file_renames are supported in source-to-destination and\nsource-backup modes.\n\nstats = engine.sync_pair(\n    pair,\n    files_to_skip={\"cache/index.json\"},\n    file_renames={\"old-name.txt\": \"new-name.txt\"},\n)",
+          "lower": "files_to_skip and file_renames are supported in source-to-destination and\nsource-backup modes.\n\nstats = engine.sync_pair(\n    pair,\n    files_to_skip={\"cache/index.json\"},\n    file_renames={\"old-name.txt\": \"new-name.txt\"},\n)"
+        },
+        {
+          "anchor": "",
+          "heading": "Dry run and parallel work",
+          "text": "plan = engine.sync_pair(pair, dry_run=True)\nresult = engine.sync_pair(pair, max_workers=4)",
+          "lower": "plan = engine.sync_pair(pair, dry_run=true)\nresult = engine.sync_pair(pair, max_workers=4)"
+        },
+        {
+          "anchor": "",
+          "heading": "Progress callbacks",
+          "text": "from syncengine import SyncProgressTracker\n\ntracker = SyncProgressTracker(\n    callback=lambda event: print(event.event, event.file_path)\n)\nresult = engine.sync_pair(pair, sync_progress_tracker=tracker)",
+          "lower": "from syncengine import syncprogresstracker\n\ntracker = syncprogresstracker(\n    callback=lambda event: print(event.event, event.file_path)\n)\nresult = engine.sync_pair(pair, sync_progress_tracker=tracker)"
+        },
+        {
+          "anchor": "",
+          "heading": "Download a remote folder",
+          "text": "download_folder accepts a remote folder entry from the adapter:\n\nfolder_entry = storage_client.get_folder_entry(folder_id)\nresult = engine.download_folder(folder_entry, Path(\"/home/user/downloads\"))\n\n\n\n\nSee Storage Protocols for the adapter contract and Quickstart for the complete\npublic workflow.",
+          "lower": "download_folder accepts a remote folder entry from the adapter:\n\nfolder_entry = storage_client.get_folder_entry(folder_id)\nresult = engine.download_folder(folder_entry, path(\"/home/user/downloads\"))\n\n\n\n\nsee storage protocols for the adapter contract and quickstart for the complete\npublic workflow."
+        }
+      ]
+    },
+    {
+      "url": "/tools/syncengine/main/",
+      "title": "SyncEngine Documentation",
+      "snippet": "SyncEngine synchronizes a local source directory with a destination storage adapter.\nApplications provide the storage client and entries-man …",
+      "sections": [
+        {
+          "anchor": "",
+          "heading": "SyncEngine Documentation",
+          "text": "SyncEngine synchronizes a local source directory with a destination storage adapter.\nApplications provide the storage client and entries-manager factory. The package does\nnot provide a built-in cloud or local-storage backend.\n\n\nContents:\n\n\nIntroduction\nWhat is SyncEngine?\n\nWhy is SyncEngine useful?\n\nArchitecture\n\nDesign Principles\n\nInstallation\n\nLicense\n\nContributing\n\nNext Steps\n\n\n\n\nQuickstart\nInstall\n\nCreate a pair\n\nRun a sync\n\nChoose a mode\n\nConfigure the engine\n\nProgress reporting\n\nNext steps\n\n\n\n\nCore Concepts\nSource and destination\n\nComparison and decisions\n\nState\n\nScan safety\n\nOperation results\n\n\n\n\nSynchronization Modes\nModes\n\nInitial two-way sync\n\nComparison modes\n\nScan behavior\n\n\n\n\nStorage Protocols\nStorage client\n\nEntries and download addressing\n\nEntry manager\n\nError translation…",
+          "lower": "syncengine synchronizes a local source directory with a destination storage adapter.\napplications provide the storage client and entries-manager factory. the package does\nnot provide a built-in cloud or local-storage backend.\n\n\ncontents:\n\n\nintroduction\nwhat is syncengine?\n\nwhy is syncengine useful?\n\narchitecture\n\ndesign principles\n\ninstallation\n\nlicense\n\ncontributing\n\nnext steps\n\n\n\n\nquickstart\ninstall\n\ncreate a pair\n\nrun a sync\n\nchoose a mode\n\nconfigure the engine\n\nprogress reporting\n\nnext steps\n\n\n\n\ncore concepts\nsource and destination\n\ncomparison and decisions\n\nstate\n\nscan safety\n\noperation results\n\n\n\n\nsynchronization modes\nmodes\n\ninitial two-way sync\n\ncomparison modes\n\nscan behavior\n\n\n\n\nstorage protocols\nstorage client\n\nentries and download addressing\n\nentry manager\n\nerror translation…"
+        },
+        {
+          "anchor": "",
+          "heading": "Quick example",
+          "text": "The adapter variables are supplied by the storage integration. This fragment shows the\nsupported API shape.\n\nfrom pathlib import Path\nfrom syncengine import SyncEngine, SyncMode, SyncPair\n\nengine = SyncEngine(client=storage_client, entries_manager_factory=entries_manager_factory)\npair = SyncPair(\n    source=Path(\"/home/user/Documents\"),\n    destination=\"backups/Documents\",\n    sync_mode=SyncMode.SOURCE_BACKUP,\n)\nstats = engine.sync_pair(pair)\n\n\n\n\nSee Quickstart for configuration and runnable workflow coverage, and\nStorage Protocols for the adapter contract.",
+          "lower": "the adapter variables are supplied by the storage integration. this fragment shows the\nsupported api shape.\n\nfrom pathlib import path\nfrom syncengine import syncengine, syncmode, syncpair\n\nengine = syncengine(client=storage_client, entries_manager_factory=entries_manager_factory)\npair = syncpair(\n    source=path(\"/home/user/documents\"),\n    destination=\"backups/documents\",\n    sync_mode=syncmode.source_backup,\n)\nstats = engine.sync_pair(pair)\n\n\n\n\nsee quickstart for configuration and runnable workflow coverage, and\nstorage protocols for the adapter contract."
+        }
+      ]
+    },
+    {
+      "url": "/tools/syncengine/main/introduction/",
+      "title": "syncengine Introduction",
+      "snippet": "SyncEngine is a powerful file synchronization library that enables you to keep files\nsynchronized between two locations (source and destinat …",
+      "sections": [
+        {
+          "anchor": "",
+          "heading": "What is SyncEngine?",
+          "text": "SyncEngine is a powerful file synchronization library that enables you to keep files\nsynchronized between two locations (source and destination). Unlike simple copy\noperations, SyncEngine intelligently tracks file state, detects changes, handles\nconflicts, and provides multiple synchronization modes to fit different use cases.",
+          "lower": "syncengine is a powerful file synchronization library that enables you to keep files\nsynchronized between two locations (source and destination). unlike simple copy\noperations, syncengine intelligently tracks file state, detects changes, handles\nconflicts, and provides multiple synchronization modes to fit different use cases."
+        },
+        {
+          "anchor": "",
+          "heading": "Real-world Use Cases",
+          "text": "Cloud Storage Synchronization\n\n\nSync local files with cloud storage (Dropbox, Google Drive, S3, etc.)\n\n\nImplement custom cloud backup solutions\n\n\nBuild your own sync client with fine-grained control\n\n\n\nBackup Management\n\n\nCreate one-way backup systems (never delete backed-up files)\n\n\nImplement versioned backup strategies\n\n\nMaintain disaster recovery copies\n\n\n\nDevelopment Workflows\n\n\nSync code between local development and remote servers\n\n\nMirror files to multiple deployment targets\n\n\nKeep test environments synchronized with production data\n\n\n\nContent Distribution\n\n\nDistribute files from a master source to multiple destinations\n\n\nKeep documentation or assets synchronized across systems\n\n\nManage multi-site content updates",
+          "lower": "cloud storage synchronization\n\n\nsync local files with cloud storage (dropbox, google drive, s3, etc.)\n\n\nimplement custom cloud backup solutions\n\n\nbuild your own sync client with fine-grained control\n\n\n\nbackup management\n\n\ncreate one-way backup systems (never delete backed-up files)\n\n\nimplement versioned backup strategies\n\n\nmaintain disaster recovery copies\n\n\n\ndevelopment workflows\n\n\nsync code between local development and remote servers\n\n\nmirror files to multiple deployment targets\n\n\nkeep test environments synchronized with production data\n\n\n\ncontent distribution\n\n\ndistribute files from a master source to multiple destinations\n\n\nkeep documentation or assets synchronized across systems\n\n\nmanage multi-site content updates"
+        },
+        {
+          "anchor": "",
+          "heading": "Architecture",
+          "text": "SyncEngine uses a protocol-based architecture that separates the synchronization logic\nfrom the storage implementation. This allows it to work with any storage backend (local\nfilesystem, S3, FTP, custom cloud APIs) through simple protocol interfaces.",
+          "lower": "syncengine uses a protocol-based architecture that separates the synchronization logic\nfrom the storage implementation. this allows it to work with any storage backend (local\nfilesystem, s3, ftp, custom cloud apis) through simple protocol interfaces."
+        },
+        {
+          "anchor": "",
+          "heading": "Key Components",
+          "text": "SyncEngine: Core orchestrator that manages the synchronization process\n\n\nSyncModes: Different strategies for handling changes and conflicts\n\n\nStorageClientProtocol: Interface for storage backends\n\n\nFileComparator: Logic for detecting changes and determining actions\n\n\nSyncOperations: Executes upload/download/delete operations\n\n\nSyncStateManager: Tracks file history across sync sessions\n\n\nDirectoryScanner: Efficiently scans and indexes files\n\n\nIgnoreFileManager: Uses a documented gitignore-like subset of patterns",
+          "lower": "syncengine: core orchestrator that manages the synchronization process\n\n\nsyncmodes: different strategies for handling changes and conflicts\n\n\nstorageclientprotocol: interface for storage backends\n\n\nfilecomparator: logic for detecting changes and determining actions\n\n\nsyncoperations: executes upload/download/delete operations\n\n\nsyncstatemanager: tracks file history across sync sessions\n\n\ndirectoryscanner: efficiently scans and indexes files\n\n\nignorefilemanager: uses a documented gitignore-like subset of patterns"
+        },
+        {
+          "anchor": "",
+          "heading": "Storage Agnostic",
+          "text": "SyncEngine doesn’t care where your files are stored. It works through protocol\ninterfaces, so you can sync between any storage systems, including local filesystem,\ncloud storage, FTP servers, or custom implementations.",
+          "lower": "syncengine doesn’t care where your files are stored. it works through protocol\ninterfaces, so you can sync between any storage systems, including local filesystem,\ncloud storage, ftp servers, or custom implementations."
+        },
+        {
+          "anchor": "",
+          "heading": "State-Based Sync",
+          "text": "Instead of simple file comparison, SyncEngine maintains state about previous sync\noperations. This enables it to:\n\n\nDetect renames and moves (not just add/delete)\n\n\nIdentify conflicts when both sides change\n\n\nResume interrupted syncs\n\n\nHandle partial syncs efficiently",
+          "lower": "instead of simple file comparison, syncengine maintains state about previous sync\noperations. this enables it to:\n\n\ndetect renames and moves (not just add/delete)\n\n\nidentify conflicts when both sides change\n\n\nresume interrupted syncs\n\n\nhandle partial syncs efficiently"
+        },
+        {
+          "anchor": "",
+          "heading": "Flexible Modes",
+          "text": "Different use cases need different behaviors. SyncEngine provides multiple sync modes\nwith well-defined semantics for handling changes, deletions, and conflicts.",
+          "lower": "different use cases need different behaviors. syncengine provides multiple sync modes\nwith well-defined semantics for handling changes, deletions, and conflicts."
+        },
+        {
+          "anchor": "",
+          "heading": "Concurrent Operations",
+          "text": "SyncEngine uses concurrent operations for uploads and downloads with configurable\nlimits, making it efficient for syncing large numbers of files.",
+          "lower": "syncengine uses concurrent operations for uploads and downloads with configurable\nlimits, making it efficient for syncing large numbers of files."
+        },
+        {
+          "anchor": "",
+          "heading": "Installation",
+          "text": "Install from PyPI:\n\npip install syncengine\n\n\n\n\nOr for development:\n\ngit clone https://github.com/nixwerk/syncengine\ncd syncengine\npip install -e .",
+          "lower": "install from pypi:\n\npip install syncengine\n\n\n\n\nor for development:\n\ngit clone https://github.com/nixwerk/syncengine\ncd syncengine\npip install -e ."
+        },
+        {
+          "anchor": "",
+          "heading": "Requirements",
+          "text": "Python 3.10 or higher\n\n\nNo required dependencies (storage clients may have their own dependencies)",
+          "lower": "python 3.10 or higher\n\n\nno required dependencies (storage clients may have their own dependencies)"
+        },
+        {
+          "anchor": "",
+          "heading": "License",
+          "text": "See the LICENSE file in the repository for details.",
+          "lower": "see the license file in the repository for details."
+        },
+        {
+          "anchor": "",
+          "heading": "Contributing",
+          "text": "Contributions are welcome! Please ensure:\n\n\nTests pass: pytest tests/\n\n\nBenchmarks pass: python benchmarks/run_benchmarks.py\n\n\nCode follows project style (ruff/black formatting)",
+          "lower": "contributions are welcome! please ensure:\n\n\ntests pass: pytest tests/\n\n\nbenchmarks pass: python benchmarks/run_benchmarks.py\n\n\ncode follows project style (ruff/black formatting)"
+        },
+        {
+          "anchor": "",
+          "heading": "Next Steps",
+          "text": "Quickstart - Get started with a simple example\n\n\nCore Concepts - Understand core concepts\n\n\nSynchronization Modes - Learn about different sync modes\n\n\nStorage Protocols - Implement your own storage backend",
+          "lower": "quickstart - get started with a simple example\n\n\ncore concepts - understand core concepts\n\n\nsynchronization modes - learn about different sync modes\n\n\nstorage protocols - implement your own storage backend"
+        }
+      ]
+    },
+    {
+      "url": "/tools/syncengine/main/migration_0_4/",
+      "title": "syncengine Migration guide: 0.4.0",
+      "snippet": "SyncEngine 0.4.0 is a breaking stabilization release. Update application code and\nstorage adapters before upgrading. The release is currentl …",
+      "sections": [
+        {
+          "anchor": "",
+          "heading": "Migration guide: 0.4.0",
+          "text": "SyncEngine 0.4.0 is a breaking stabilization release. Update application code and\nstorage adapters before upgrading. The release is currently unreleased, so this guide\ndoes not assign a release date.",
+          "lower": "syncengine 0.4.0 is a breaking stabilization release. update application code and\nstorage adapters before upgrading. the release is currently unreleased, so this guide\ndoes not assign a release date."
+        },
+        {
+          "anchor": "",
+          "heading": "Run result",
+          "text": "SyncEngine.sync_pair() now returns SyncResult instead of a plain\ndictionary. Counter access remains available through the read-only mapping interface,\nand to_dict() returns a mutable dictionary when needed:\n\nresult = engine.sync_pair(pair)\nprint(result.uploads)\nprint(result[\"uploads\"])\ncounters = result.to_dict()\n\n\n\n\nThe result also exposes dry_run, aggregate counters, and operation results where the\nstrategy records per-operation outcomes. Update annotations that expect dict[str, int]\nto use SyncResult or Mapping[str, int].",
+          "lower": "syncengine.sync_pair() now returns syncresult instead of a plain\ndictionary. counter access remains available through the read-only mapping interface,\nand to_dict() returns a mutable dictionary when needed:\n\nresult = engine.sync_pair(pair)\nprint(result.uploads)\nprint(result[\"uploads\"])\ncounters = result.to_dict()\n\n\n\n\nthe result also exposes dry_run, aggregate counters, and operation results where the\nstrategy records per-operation outcomes. update annotations that expect dict[str, int]\nto use syncresult or mapping[str, int]."
+        },
+        {
+          "anchor": "",
+          "heading": "Configuration and verification",
+          "text": "SyncConfig no longer accepts verify_operations or supported_comparison_modes.\nTwo-way state snapshots are always verified after execution before they are saved. There\nis no verification-off mode.\n\nComparison support is advertised by the storage adapter through StorageCapabilities.\nUnknown capabilities are conservative and do not imply hash, timestamp, stable-ID, or\nmove support. Explicitly advertise only features that the adapter implements.\n\nThe source-trash constant is now DEFAULT_SOURCE_TRASH_DIR_NAME. Replace imports of the\nremoved DEFAULT_LOCAL_TRASH_DIR_NAME.",
+          "lower": "syncconfig no longer accepts verify_operations or supported_comparison_modes.\ntwo-way state snapshots are always verified after execution before they are saved. there\nis no verification-off mode.\n\ncomparison support is advertised by the storage adapter through storagecapabilities.\nunknown capabilities are conservative and do not imply hash, timestamp, stable-id, or\nmove support. explicitly advertise only features that the adapter implements.\n\nthe source-trash constant is now default_source_trash_dir_name. replace imports of the\nremoved default_local_trash_dir_name."
+        },
+        {
+          "anchor": "",
+          "heading": "Pair configuration and modes",
+          "text": "Pair dictionaries use source and destination and the serialized mode key syncMode.\nUse SyncPair.from_dict() for mappings and pass a Path when constructing SyncPair\ndirectly:\n\nfrom pathlib import Path\nfrom syncengine import SyncMode, SyncPair\n\npair = SyncPair(\n    source=Path(\"/local/source\"),\n    destination=\"archive\",\n    sync_mode=SyncMode.SOURCE_TO_DESTINATION,\n)\n\nrestored = SyncPair.from_dict(\n    {\n        \"source\": \"/local/source\",\n        \"destination\": \"archive\",\n        \"syncMode\": \"sourceToDestination\",\n    }\n)\n\n\n\n\nload_sync_pairs_from_json(), SyncPair.parse_literal(), and SyncConfigError have\nbeen removed. Load external JSON with the standard library, then validate each mapping\nwith SyncPair.from_dict(). Mode parsing is case-insensitive but accepts only the\ncanonical values: tw…",
+          "lower": "pair dictionaries use source and destination and the serialized mode key syncmode.\nuse syncpair.from_dict() for mappings and pass a path when constructing syncpair\ndirectly:\n\nfrom pathlib import path\nfrom syncengine import syncmode, syncpair\n\npair = syncpair(\n    source=path(\"/local/source\"),\n    destination=\"archive\",\n    sync_mode=syncmode.source_to_destination,\n)\n\nrestored = syncpair.from_dict(\n    {\n        \"source\": \"/local/source\",\n        \"destination\": \"archive\",\n        \"syncmode\": \"sourcetodestination\",\n    }\n)\n\n\n\n\nload_sync_pairs_from_json(), syncpair.parse_literal(), and syncconfigerror have\nbeen removed. load external json with the standard library, then validate each mapping\nwith syncpair.from_dict(). mode parsing is case-insensitive but accepts only the\ncanonical values: tw…"
+        },
+        {
+          "anchor": "",
+          "heading": "Storage adapter changes",
+          "text": "The download address is now named download_id. It is an opaque string used to fetch\nbytes, distinct from both the content hash and the stable integer entry ID used for\nmutations. Implement StorageClientProtocol.download_file() with a download_id\nargument. Entries may expose download_id through DownloadIdentifierProtocol. For\ncompatibility, entries without it may still use a non-empty legacy hash as the download\naddress; new adapters should provide a dedicated ID when those values differ.\n\nAdvertise capabilities explicitly with StorageCapabilities. Its default is\nconservative. Translate provider errors to the typed storage errors documented in\nStorage Protocols. SyncEngine retries typed transient failures and rate limits for\noperations wrapped by the retry policy; arbitrary exceptions are…",
+          "lower": "the download address is now named download_id. it is an opaque string used to fetch\nbytes, distinct from both the content hash and the stable integer entry id used for\nmutations. implement storageclientprotocol.download_file() with a download_id\nargument. entries may expose download_id through downloadidentifierprotocol. for\ncompatibility, entries without it may still use a non-empty legacy hash as the download\naddress; new adapters should provide a dedicated id when those values differ.\n\nadvertise capabilities explicitly with storagecapabilities. its default is\nconservative. translate provider errors to the typed storage errors documented in\nstorage protocols. syncengine retries typed transient failures and rate limits for\noperations wrapped by the retry policy; arbitrary exceptions are…"
+        },
+        {
+          "anchor": "",
+          "heading": "Persistent state",
+          "text": "New state writes use schema version 3. Version 1 and version 2 state remain readable,\nand a subsequent successful save writes version 3. Version 3 stores source and\ndestination trees, storage identity, and an aware UTC timestamp. A state save must\nprovide both trees; callers that used low-level state APIs must supply source_tree and\ndestination_tree.\n\nSource rename inference now requires an unambiguous (device_id, file_id) identity.\nAmbiguous hard links and reused identities are not inferred as renames. Keep the\nexisting state files when upgrading; no manual conversion is required.",
+          "lower": "new state writes use schema version 3. version 1 and version 2 state remain readable,\nand a subsequent successful save writes version 3. version 3 stores source and\ndestination trees, storage identity, and an aware utc timestamp. a state save must\nprovide both trees; callers that used low-level state apis must supply source_tree and\ndestination_tree.\n\nsource rename inference now requires an unambiguous (device_id, file_id) identity.\nambiguous hard links and reused identities are not inferred as renames. keep the\nexisting state files when upgrading; no manual conversion is required."
+        },
+        {
+          "anchor": "",
+          "heading": "Removed implementation APIs",
+          "text": "The package root now exposes the supported public API only. Internal helpers such as\nSourceFile.from_scandir_fast(), DirectoryScanner.scan_source_single_level(), and\nSyncStateManager.save_state_from_trees() are removed. Import documented public types\nfrom syncengine and use the explicit submodules only when an integration intentionally\ndepends on an internal service.",
+          "lower": "the package root now exposes the supported public api only. internal helpers such as\nsourcefile.from_scandir_fast(), directoryscanner.scan_source_single_level(), and\nsyncstatemanager.save_state_from_trees() are removed. import documented public types\nfrom syncengine and use the explicit submodules only when an integration intentionally\ndepends on an internal service."
+        },
+        {
+          "anchor": "",
+          "heading": "Upgrade checklist",
+          "text": "Change adapter downloads to use download_id and keep content hashes separate from\ndownload and mutation identities.\n\n\nRemove verify_operations and supported_comparison_modes from SyncConfig\nconstruction.\n\n\nReplace the removed trash constant, JSON loader, literal parser, and mode aliases.\n\n\nUpdate result annotations and use SyncResult.to_dict() only where a mutable\ndictionary is required.\n\n\nRetain existing state files and verify adapter capabilities and typed error\ntranslations with the adapter conformance tests.\n\n\nRun the application test suite against the 0.4 API before deployment.",
+          "lower": "change adapter downloads to use download_id and keep content hashes separate from\ndownload and mutation identities.\n\n\nremove verify_operations and supported_comparison_modes from syncconfig\nconstruction.\n\n\nreplace the removed trash constant, json loader, literal parser, and mode aliases.\n\n\nupdate result annotations and use syncresult.to_dict() only where a mutable\ndictionary is required.\n\n\nretain existing state files and verify adapter capabilities and typed error\ntranslations with the adapter conformance tests.\n\n\nrun the application test suite against the 0.4 api before deployment."
+        }
+      ]
+    },
+    {
+      "url": "/tools/syncengine/main/protocols/",
+      "title": "syncengine Storage Protocols",
+      "snippet": "SyncEngine always reads its source from the local filesystem. The destination is\nsupplied by a storage adapter. The application passes the d …",
+      "sections": [
+        {
+          "anchor": "",
+          "heading": "Storage Protocols",
+          "text": "SyncEngine always reads its source from the local filesystem. The destination is\nsupplied by a storage adapter. The application passes the destination client and an\nentries-manager factory to SyncEngine:\n\nengine = SyncEngine(\n    client=storage_client,\n    entries_manager_factory=entries_manager_factory,\n)\n\n\n\n\nThe names above are provided by the application. SyncEngine does not ship a storage\nbackend.\n\nProtocols use structural typing. Adapter classes do not need to inherit from these\nprotocols, but they must implement the required methods.",
+          "lower": "syncengine always reads its source from the local filesystem. the destination is\nsupplied by a storage adapter. the application passes the destination client and an\nentries-manager factory to syncengine:\n\nengine = syncengine(\n    client=storage_client,\n    entries_manager_factory=entries_manager_factory,\n)\n\n\n\n\nthe names above are provided by the application. syncengine does not ship a storage\nbackend.\n\nprotocols use structural typing. adapter classes do not need to inherit from these\nprotocols, but they must implement the required methods."
+        },
+        {
+          "anchor": "",
+          "heading": "Storage client",
+          "text": "The client uploads local source files, downloads destination entries, deletes entries,\ncreates and resolves folders, and moves or updates entries. Download requests receive a\nstring address from the destination entry. This is not necessarily the stable integer\nentry ID.",
+          "lower": "the client uploads local source files, downloads destination entries, deletes entries,\ncreates and resolves folders, and moves or updates entries. download requests receive a\nstring address from the destination entry. this is not necessarily the stable integer\nentry id."
+        },
+        {
+          "anchor": "",
+          "heading": "Entries and download addressing",
+          "text": "class syncengine.protocols.FileEntryProtocol\nEach entry exposes id, type, file_size, hash, name, and updated_at properties. The integer id is stable for destination operations; hash represents file content and can be empty.\n\nupdated_at should be an ISO-8601 timestamp. Include an explicit UTC offset or Z when possible; timezone-naive values are interpreted as UTC.\n\n\n\nhash describes content and is used for comparison. An adapter that has a separate\nopaque download address may implement:\n\nSyncEngine prefers download_id when present. For compatibility, entries without a\ndownload ID may use a non-empty legacy hash as the download address. The stable id\nis reserved for entry operations such as delete, move, and rename.",
+          "lower": "class syncengine.protocols.fileentryprotocol\neach entry exposes id, type, file_size, hash, name, and updated_at properties. the integer id is stable for destination operations; hash represents file content and can be empty.\n\nupdated_at should be an iso-8601 timestamp. include an explicit utc offset or z when possible; timezone-naive values are interpreted as utc.\n\n\n\nhash describes content and is used for comparison. an adapter that has a separate\nopaque download address may implement:\n\nsyncengine prefers download_id when present. for compatibility, entries without a\ndownload id may use a non-empty legacy hash as the download address. the stable id\nis reserved for entry operations such as delete, move, and rename."
+        },
+        {
+          "anchor": "",
+          "heading": "Entry manager",
+          "text": "The manager is constructed for a storage client and storage ID. It finds destination\nfolders and lists entries recursively, either as one result or in batches.",
+          "lower": "the manager is constructed for a storage client and storage id. it finds destination\nfolders and lists entries recursively, either as one result or in batches."
+        },
+        {
+          "anchor": "",
+          "heading": "Error translation",
+          "text": "Adapters should translate provider-specific failures into the typed errors below.\nSyncEngine retries typed transient failures and rate limits. It does not infer\nretryability from error-message text.\n\nSee API Reference for the public class signatures and Quickstart for a\nsource-to-destination workflow.",
+          "lower": "adapters should translate provider-specific failures into the typed errors below.\nsyncengine retries typed transient failures and rate limits. it does not infer\nretryability from error-message text.\n\nsee api reference for the public class signatures and quickstart for a\nsource-to-destination workflow."
+        }
+      ]
+    },
+    {
+      "url": "/tools/syncengine/main/quickstart/",
+      "title": "syncengine Quickstart",
+      "snippet": "SyncEngine synchronizes a local source directory with a destination storage adapter. The\npackage does not provide a storage backend. Your ap …",
+      "sections": [
+        {
+          "anchor": "",
+          "heading": "Quickstart",
+          "text": "SyncEngine synchronizes a local source directory with a destination storage adapter. The\npackage does not provide a storage backend. Your application supplies a client\nimplementing syncengine.protocols.StorageClientProtocol and a factory that\nreturns a syncengine.protocols.FileEntriesManagerProtocol.",
+          "lower": "syncengine synchronizes a local source directory with a destination storage adapter. the\npackage does not provide a storage backend. your application supplies a client\nimplementing syncengine.protocols.storageclientprotocol and a factory that\nreturns a syncengine.protocols.fileentriesmanagerprotocol."
+        },
+        {
+          "anchor": "",
+          "heading": "Install",
+          "text": "pip install syncengine",
+          "lower": "pip install syncengine"
+        },
+        {
+          "anchor": "",
+          "heading": "Create a pair",
+          "text": "SyncPair contains a local source path, a destination path understood by the adapter,\nand a SyncMode.\n\n>>> from pathlib import Path\n>>> from syncengine import SyncMode, SyncPair\n>>> pair = SyncPair(\n...     source=Path(\"/tmp/source\"),\n...     destination=\"backups/source\",\n...     sync_mode=SyncMode.SOURCE_BACKUP,\n... )\n>>> pair.destination\n'backups/source'",
+          "lower": "syncpair contains a local source path, a destination path understood by the adapter,\nand a syncmode.\n\n>>> from pathlib import path\n>>> from syncengine import syncmode, syncpair\n>>> pair = syncpair(\n...     source=path(\"/tmp/source\"),\n...     destination=\"backups/source\",\n...     sync_mode=syncmode.source_backup,\n... )\n>>> pair.destination\n'backups/source'"
+        },
+        {
+          "anchor": "",
+          "heading": "Run a sync",
+          "text": "The following fragment shows the public API shape. storage_client and\nentries_manager_factory are supplied by your storage integration, so this fragment is\nillustrative rather than standalone.\n\nfrom pathlib import Path\nfrom syncengine import SyncEngine, SyncMode, SyncPair\n\nengine = SyncEngine(\n    client=storage_client,\n    entries_manager_factory=entries_manager_factory,\n)\npair = SyncPair(\n    source=Path(\"/home/user/Documents\"),\n    destination=\"backups/Documents\",\n    sync_mode=SyncMode.SOURCE_BACKUP,\n)\nstats = engine.sync_pair(pair)\nprint(stats[\"uploads\"])\n\n\n\n\nThe workflow smoke test in tests/test_documentation_workflows.py executes this flow\nwith a local test adapter. That adapter is test infrastructure, not a public storage\nbackend.",
+          "lower": "the following fragment shows the public api shape. storage_client and\nentries_manager_factory are supplied by your storage integration, so this fragment is\nillustrative rather than standalone.\n\nfrom pathlib import path\nfrom syncengine import syncengine, syncmode, syncpair\n\nengine = syncengine(\n    client=storage_client,\n    entries_manager_factory=entries_manager_factory,\n)\npair = syncpair(\n    source=path(\"/home/user/documents\"),\n    destination=\"backups/documents\",\n    sync_mode=syncmode.source_backup,\n)\nstats = engine.sync_pair(pair)\nprint(stats[\"uploads\"])\n\n\n\n\nthe workflow smoke test in tests/test_documentation_workflows.py executes this flow\nwith a local test adapter. that adapter is test infrastructure, not a public storage\nbackend."
+        },
+        {
+          "anchor": "",
+          "heading": "Choose a mode",
+          "text": "TWO_WAY propagates changes in both directions and reports conflicts.\n\n\nSOURCE_TO_DESTINATION mirrors local changes to the destination.\n\n\nSOURCE_BACKUP uploads local changes and does not propagate destination changes.\n\n\nDESTINATION_TO_SOURCE mirrors destination changes to the local source.\n\n\nDESTINATION_BACKUP downloads destination changes without propagating local changes.",
+          "lower": "two_way propagates changes in both directions and reports conflicts.\n\n\nsource_to_destination mirrors local changes to the destination.\n\n\nsource_backup uploads local changes and does not propagate destination changes.\n\n\ndestination_to_source mirrors destination changes to the local source.\n\n\ndestination_backup downloads destination changes without propagating local changes."
+        },
+        {
+          "anchor": "",
+          "heading": "Configure the engine",
+          "text": "Pass shared behavior through SyncConfig when constructing the\nengine:\n\nfrom syncengine import ComparisonMode, SyncConfig, SyncEngine\n\nconfig = SyncConfig(\n    app_name=\"my-app\",\n    comparison_mode=ComparisonMode.HASH_THEN_MTIME,\n)\nengine = SyncEngine(\n    client=storage_client,\n    entries_manager_factory=entries_manager_factory,\n    config=config,\n)\n\n\n\n\nPer-run options belong on sync_pair(). For example:\n\nstats = engine.sync_pair(\n    pair,\n    dry_run=True,\n    files_to_skip={\"cache/index.json\"},\n    file_renames={\"old-name.txt\": \"new-name.txt\"},\n    max_workers=4,\n)\n\n\n\n\nfiles_to_skip and file_renames are supported for source-to-destination and\nsource-backup modes. Unsupported combinations raise ValueError instead of silently\nignoring those options.",
+          "lower": "pass shared behavior through syncconfig when constructing the\nengine:\n\nfrom syncengine import comparisonmode, syncconfig, syncengine\n\nconfig = syncconfig(\n    app_name=\"my-app\",\n    comparison_mode=comparisonmode.hash_then_mtime,\n)\nengine = syncengine(\n    client=storage_client,\n    entries_manager_factory=entries_manager_factory,\n    config=config,\n)\n\n\n\n\nper-run options belong on sync_pair(). for example:\n\nstats = engine.sync_pair(\n    pair,\n    dry_run=true,\n    files_to_skip={\"cache/index.json\"},\n    file_renames={\"old-name.txt\": \"new-name.txt\"},\n    max_workers=4,\n)\n\n\n\n\nfiles_to_skip and file_renames are supported for source-to-destination and\nsource-backup modes. unsupported combinations raise valueerror instead of silently\nignoring those options."
+        },
+        {
+          "anchor": "",
+          "heading": "Progress reporting",
+          "text": "from syncengine import SyncProgressTracker\n\ntracker = SyncProgressTracker(callback=lambda event: print(event.event, event.file_path))\nstats = engine.sync_pair(pair, sync_progress_tracker=tracker)\n\n\n\n\nThe sync_pair() result is a SyncResult. Read counters as\nattributes, such as result.uploads, or with read-only mapping access, such as\nresult[\"uploads\"]. Call result.to_dict() when a mutable dictionary is needed.\nComplete TWO_WAY state snapshots are verified before saving.",
+          "lower": "from syncengine import syncprogresstracker\n\ntracker = syncprogresstracker(callback=lambda event: print(event.event, event.file_path))\nstats = engine.sync_pair(pair, sync_progress_tracker=tracker)\n\n\n\n\nthe sync_pair() result is a syncresult. read counters as\nattributes, such as result.uploads, or with read-only mapping access, such as\nresult[\"uploads\"]. call result.to_dict() when a mutable dictionary is needed.\ncomplete two_way state snapshots are verified before saving."
+        },
+        {
+          "anchor": "",
+          "heading": "Next steps",
+          "text": "Synchronization Modes explains comparison and mode behavior.\n\n\nStorage Protocols describes storage adapter requirements.\n\n\nAPI Reference documents the supported public API.\n\n\nMigration guide: 0.4.0 lists the breaking API, configuration, state, and adapter\nchanges.",
+          "lower": "synchronization modes explains comparison and mode behavior.\n\n\nstorage protocols describes storage adapter requirements.\n\n\napi reference documents the supported public api.\n\n\nmigration guide: 0.4.0 lists the breaking api, configuration, state, and adapter\nchanges."
+        }
+      ]
+    },
+    {
+      "url": "/tools/syncengine/main/sync_modes/",
+      "title": "syncengine Synchronization Modes",
+      "snippet": "Choose a mode on SyncPair. The source is always a local directory.\nThe destination is interpreted by the storage adapter.\nMode\n\nBehavior …",
+      "sections": [
+        {
+          "anchor": "",
+          "heading": "Synchronization Modes",
+          "text": "Choose a mode on SyncPair. The source is always a local directory.\nThe destination is interpreted by the storage adapter.",
+          "lower": "choose a mode on syncpair. the source is always a local directory.\nthe destination is interpreted by the storage adapter."
+        },
+        {
+          "anchor": "",
+          "heading": "Modes",
+          "text": "Mode\n\nBehavior\n\n\n\n\n\nTWO_WAY\n\nPropagates changes in both directions. Conflicting edits are reported for resolution.\n\n\n\nSOURCE_TO_DESTINATION\n\nMirrors source changes to the destination, including supported deletions.\n\n\n\nSOURCE_BACKUP\n\nUploads source changes and does not propagate destination changes or deletions.\n\n\n\nDESTINATION_TO_SOURCE\n\nMirrors destination changes to the local source, including supported deletions.\n\n\n\nDESTINATION_BACKUP\n\nDownloads destination changes without propagating local changes or deletions.\n\n\n\n\n\nfrom pathlib import Path\nfrom syncengine import SyncMode, SyncPair\n\npair = SyncPair(\n    source=Path(\"/home/user/Documents\"),\n    destination=\"backups/Documents\",\n    sync_mode=SyncMode.SOURCE_BACKUP,\n)",
+          "lower": "mode\n\nbehavior\n\n\n\n\n\ntwo_way\n\npropagates changes in both directions. conflicting edits are reported for resolution.\n\n\n\nsource_to_destination\n\nmirrors source changes to the destination, including supported deletions.\n\n\n\nsource_backup\n\nuploads source changes and does not propagate destination changes or deletions.\n\n\n\ndestination_to_source\n\nmirrors destination changes to the local source, including supported deletions.\n\n\n\ndestination_backup\n\ndownloads destination changes without propagating local changes or deletions.\n\n\n\n\n\nfrom pathlib import path\nfrom syncengine import syncmode, syncpair\n\npair = syncpair(\n    source=path(\"/home/user/documents\"),\n    destination=\"backups/documents\",\n    sync_mode=syncmode.source_backup,\n)"
+        },
+        {
+          "anchor": "",
+          "heading": "Initial two-way sync",
+          "text": "For an initial TWO_WAY sync, InitialSyncPreference determines how files found on\nonly one side are handled. It does not override the behavior of later syncs.\n\n\nMERGE uploads source-only files and downloads destination-only files.\n\n\nSOURCE_WINS uploads source-only files and removes destination-only files.\n\n\nDESTINATION_WINS downloads destination-only files and removes source-only files.\n\n\n\nPass the preference to SyncEngine.sync_pair():\n\nfrom syncengine import InitialSyncPreference\n\nstats = engine.sync_pair(\n    pair,\n    initial_sync_preference=InitialSyncPreference.MERGE,\n)",
+          "lower": "for an initial two_way sync, initialsyncpreference determines how files found on\nonly one side are handled. it does not override the behavior of later syncs.\n\n\nmerge uploads source-only files and downloads destination-only files.\n\n\nsource_wins uploads source-only files and removes destination-only files.\n\n\ndestination_wins downloads destination-only files and removes source-only files.\n\n\n\npass the preference to syncengine.sync_pair():\n\nfrom syncengine import initialsyncpreference\n\nstats = engine.sync_pair(\n    pair,\n    initial_sync_preference=initialsyncpreference.merge,\n)"
+        },
+        {
+          "anchor": "",
+          "heading": "Comparison modes",
+          "text": "Set SyncConfig.comparison_mode to choose how files present on both sides are compared:\n\n\nHASH_THEN_MTIME compares content hashes when available and falls back to size and\nmodification time.\n\n\nSIZE_ONLY treats equal-size files as identical.\n\n\nSIZE_AND_MTIME compares size and modification time.\n\n\nMTIME_ONLY compares modification time.\n\n\nHASH_ONLY requires a destination content hash.\n\n\n\nThe comparison policy should match the metadata guarantees of the storage adapter. In\ntwo-way mode, modes that cannot establish which side is newer can report a conflict when\ncontents differ.",
+          "lower": "set syncconfig.comparison_mode to choose how files present on both sides are compared:\n\n\nhash_then_mtime compares content hashes when available and falls back to size and\nmodification time.\n\n\nsize_only treats equal-size files as identical.\n\n\nsize_and_mtime compares size and modification time.\n\n\nmtime_only compares modification time.\n\n\nhash_only requires a destination content hash.\n\n\n\nthe comparison policy should match the metadata guarantees of the storage adapter. in\ntwo-way mode, modes that cannot establish which side is newer can report a conflict when\ncontents differ."
+        },
+        {
+          "anchor": "",
+          "heading": "Scan behavior",
+          "text": "Every current mode scans both source and destination. Both sides are needed for\ncomparison, deletion detection, and idempotent transfers. Scan requirements are\ntherefore not exposed as mode-specific properties. Incomplete scans suppress destructive\noperations and prevent saving incomplete state.",
+          "lower": "every current mode scans both source and destination. both sides are needed for\ncomparison, deletion detection, and idempotent transfers. scan requirements are\ntherefore not exposed as mode-specific properties. incomplete scans suppress destructive\noperations and prevent saving incomplete state."
+        }
+      ]
+    }
+  ]
+}

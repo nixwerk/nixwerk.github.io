@@ -1,0 +1,804 @@
+{
+  "_generated_by": "sphinxpress",
+  "tool": "pydrime",
+  "entries": [
+    {
+      "url": "/tools/pydrime/api/",
+      "title": "pydrime Python API Reference",
+      "snippet": "This page documents the PyDrime Python API for programmatic access to Drime Cloud.\nclass pydrime.api.DrimeClient(api_key: str | None = None, …",
+      "sections": [
+        {
+          "anchor": "",
+          "heading": "Python API Reference",
+          "text": "This page documents the PyDrime Python API for programmatic access to Drime Cloud.",
+          "lower": "this page documents the pydrime python api for programmatic access to drime cloud."
+        },
+        {
+          "anchor": "",
+          "heading": "DrimeClient",
+          "text": "class pydrime.api.DrimeClient(api_key: str | None = None, api_url: str | None = None, max_retries: int = 3, retry_delay: float = 1.0, timeout: float = 30.0, s3_timeout: float = 120.0, s3_max_retries: int = 3, s3_retry_delay: float = 2.0)[source]\nBases: object\n\nClient for interacting with Drime Cloud API.\n\n\n\n__init__(api_key: str | None = None, api_url: str | None = None, max_retries: int = 3, retry_delay: float = 1.0, timeout: float = 30.0, s3_timeout: float = 120.0, s3_max_retries: int = 3, s3_retry_delay: float = 2.0)[source]\nInitialize Drime API client.\n\n\nArgs:api_key: Optional API key (uses config if not provided)\napi_url: Optional API URL (uses config if not provided)\nmax_retries: Maximum number of retry attempts for API requests (default: 3)\nretry_delay: Initial delay between retr…",
+          "lower": "class pydrime.api.drimeclient(api_key: str | none = none, api_url: str | none = none, max_retries: int = 3, retry_delay: float = 1.0, timeout: float = 30.0, s3_timeout: float = 120.0, s3_max_retries: int = 3, s3_retry_delay: float = 2.0)[source]\nbases: object\n\nclient for interacting with drime cloud api.\n\n\n\n__init__(api_key: str | none = none, api_url: str | none = none, max_retries: int = 3, retry_delay: float = 1.0, timeout: float = 30.0, s3_timeout: float = 120.0, s3_max_retries: int = 3, s3_retry_delay: float = 2.0)[source]\ninitialize drime api client.\n\n\nargs:api_key: optional api key (uses config if not provided)\napi_url: optional api url (uses config if not provided)\nmax_retries: maximum number of retry attempts for api requests (default: 3)\nretry_delay: initial delay between retr…"
+        },
+        {
+          "anchor": "",
+          "heading": "Quick Start",
+          "text": "from pydrime import DrimeClient\nfrom pathlib import Path\n\n# Initialize the client\nclient = DrimeClient(api_key=\"your_api_key_here\")\n\n# Or use environment variable DRIME_API_KEY\nclient = DrimeClient()",
+          "lower": "from pydrime import drimeclient\nfrom pathlib import path\n\n# initialize the client\nclient = drimeclient(api_key=\"your_api_key_here\")\n\n# or use environment variable drime_api_key\nclient = drimeclient()"
+        },
+        {
+          "anchor": "",
+          "heading": "Upload a File",
+          "text": "from pathlib import Path\n\n# Simple upload\nresult = client.upload_file(Path(\"myfile.txt\"))\nprint(f\"File uploaded: {result['fileEntry']['id']}\")\n\n# Upload with custom path\nresult = client.upload_file(\n    Path(\"myfile.txt\"),\n    relative_path=\"folder/subfolder/myfile.txt\"\n)\n\n# Upload to workspace\nresult = client.upload_file(\n    Path(\"myfile.txt\"),\n    workspace_id=123\n)",
+          "lower": "from pathlib import path\n\n# simple upload\nresult = client.upload_file(path(\"myfile.txt\"))\nprint(f\"file uploaded: {result['fileentry']['id']}\")\n\n# upload with custom path\nresult = client.upload_file(\n    path(\"myfile.txt\"),\n    relative_path=\"folder/subfolder/myfile.txt\"\n)\n\n# upload to workspace\nresult = client.upload_file(\n    path(\"myfile.txt\"),\n    workspace_id=123\n)"
+        },
+        {
+          "anchor": "",
+          "heading": "Upload with Progress Callback",
+          "text": "def progress_callback(bytes_uploaded, total_bytes):\n    percent = (bytes_uploaded / total_bytes) * 100\n    print(f\"Progress: {percent:.1f}%\")\n\nresult = client.upload_file(\n    Path(\"largefile.zip\"),\n    progress_callback=progress_callback\n)",
+          "lower": "def progress_callback(bytes_uploaded, total_bytes):\n    percent = (bytes_uploaded / total_bytes) * 100\n    print(f\"progress: {percent:.1f}%\")\n\nresult = client.upload_file(\n    path(\"largefile.zip\"),\n    progress_callback=progress_callback\n)"
+        },
+        {
+          "anchor": "",
+          "heading": "Multipart Upload",
+          "text": "For files larger than 30MB, multipart upload is used automatically:\n\n# Automatically uses multipart for large files\nresult = client.upload_file(Path(\"largefile.zip\"))\n\n# Force multipart upload threshold\nresult = client.upload_file(\n    Path(\"myfile.txt\"),\n    use_multipart_threshold=10 * 1024 * 1024  # 10MB\n)",
+          "lower": "for files larger than 30mb, multipart upload is used automatically:\n\n# automatically uses multipart for large files\nresult = client.upload_file(path(\"largefile.zip\"))\n\n# force multipart upload threshold\nresult = client.upload_file(\n    path(\"myfile.txt\"),\n    use_multipart_threshold=10 * 1024 * 1024  # 10mb\n)"
+        },
+        {
+          "anchor": "",
+          "heading": "List Files",
+          "text": "# List all files\nresult = client.get_file_entries()\nfor entry in result['data']:\n    print(f\"{entry['name']} - {entry['type']}\")\n\n# List files in specific folder\nresult = client.get_file_entries(parent_ids=[12345])\n\n# Search files\nresult = client.get_file_entries(query=\"report\")\n\n# Filter by type\nresult = client.get_file_entries(entry_type=\"image\")\n\n# Convenience method\nresult = client.list_files(parent_id=12345, query=\"test\")",
+          "lower": "# list all files\nresult = client.get_file_entries()\nfor entry in result['data']:\n    print(f\"{entry['name']} - {entry['type']}\")\n\n# list files in specific folder\nresult = client.get_file_entries(parent_ids=[12345])\n\n# search files\nresult = client.get_file_entries(query=\"report\")\n\n# filter by type\nresult = client.get_file_entries(entry_type=\"image\")\n\n# convenience method\nresult = client.list_files(parent_id=12345, query=\"test\")"
+        },
+        {
+          "anchor": "",
+          "heading": "Update File Entry",
+          "text": "# Rename file\nresult = client.update_file_entry(\n    entry_id=12345,\n    name=\"New Name.txt\"\n)\n\n# Update description\nresult = client.update_file_entry(\n    entry_id=12345,\n    description=\"Updated description\"\n)",
+          "lower": "# rename file\nresult = client.update_file_entry(\n    entry_id=12345,\n    name=\"new name.txt\"\n)\n\n# update description\nresult = client.update_file_entry(\n    entry_id=12345,\n    description=\"updated description\"\n)"
+        },
+        {
+          "anchor": "",
+          "heading": "Delete Files",
+          "text": "# Move to trash\nresult = client.delete_file_entries([12345, 67890])\n\n# Delete permanently\nresult = client.delete_file_entries(\n    [12345],\n    delete_forever=True\n)",
+          "lower": "# move to trash\nresult = client.delete_file_entries([12345, 67890])\n\n# delete permanently\nresult = client.delete_file_entries(\n    [12345],\n    delete_forever=true\n)"
+        },
+        {
+          "anchor": "",
+          "heading": "Move and Duplicate",
+          "text": "# Move files to folder\nresult = client.move_file_entries(\n    entry_ids=[12345, 67890],\n    destination_id=99999\n)\n\n# Move to root\nresult = client.move_file_entries(\n    entry_ids=[12345],\n    destination_id=None\n)\n\n# Duplicate files\nresult = client.duplicate_file_entries(\n    entry_ids=[12345],\n    destination_id=99999\n)",
+          "lower": "# move files to folder\nresult = client.move_file_entries(\n    entry_ids=[12345, 67890],\n    destination_id=99999\n)\n\n# move to root\nresult = client.move_file_entries(\n    entry_ids=[12345],\n    destination_id=none\n)\n\n# duplicate files\nresult = client.duplicate_file_entries(\n    entry_ids=[12345],\n    destination_id=99999\n)"
+        },
+        {
+          "anchor": "",
+          "heading": "Restore from Trash",
+          "text": "result = client.restore_file_entries([12345, 67890])",
+          "lower": "result = client.restore_file_entries([12345, 67890])"
+        },
+        {
+          "anchor": "",
+          "heading": "Create Folder",
+          "text": "# Create in root\nresult = client.create_folder(\"My Folder\")\nfolder_id = result['folder']['id']\n\n# Create in parent folder\nresult = client.create_folder(\n    name=\"Subfolder\",\n    parent_id=12345\n)\n\n# Convenience method\nresult = client.create_directory(\"My Directory\")",
+          "lower": "# create in root\nresult = client.create_folder(\"my folder\")\nfolder_id = result['folder']['id']\n\n# create in parent folder\nresult = client.create_folder(\n    name=\"subfolder\",\n    parent_id=12345\n)\n\n# convenience method\nresult = client.create_directory(\"my directory\")"
+        },
+        {
+          "anchor": "",
+          "heading": "Download File",
+          "text": "from pathlib import Path\n\n# Download by hash\nsaved_path = client.download_file(\"abc123hash\")\nprint(f\"Downloaded to: {saved_path}\")\n\n# Download to specific path\nsaved_path = client.download_file(\n    \"abc123hash\",\n    output_path=Path(\"/path/to/save/file.txt\")\n)",
+          "lower": "from pathlib import path\n\n# download by hash\nsaved_path = client.download_file(\"abc123hash\")\nprint(f\"downloaded to: {saved_path}\")\n\n# download to specific path\nsaved_path = client.download_file(\n    \"abc123hash\",\n    output_path=path(\"/path/to/save/file.txt\")\n)"
+        },
+        {
+          "anchor": "",
+          "heading": "Share with Users",
+          "text": "# Share file with users\nresult = client.share_entry(\n    entry_id=12345,\n    emails=[\"user1@example.com\", \"user2@example.com\"],\n    permissions=[\"view\", \"download\"]\n)\n\n# Change permissions\nresult = client.change_permissions(\n    entry_id=12345,\n    user_id=67890,\n    permissions=[\"view\", \"edit\", \"download\"]\n)\n\n# Unshare\nresult = client.unshare_entry(\n    entry_id=12345,\n    user_id=67890\n)",
+          "lower": "# share file with users\nresult = client.share_entry(\n    entry_id=12345,\n    emails=[\"user1@example.com\", \"user2@example.com\"],\n    permissions=[\"view\", \"download\"]\n)\n\n# change permissions\nresult = client.change_permissions(\n    entry_id=12345,\n    user_id=67890,\n    permissions=[\"view\", \"edit\", \"download\"]\n)\n\n# unshare\nresult = client.unshare_entry(\n    entry_id=12345,\n    user_id=67890\n)"
+        },
+        {
+          "anchor": "",
+          "heading": "Shareable Links",
+          "text": "# Create shareable link\nresult = client.create_shareable_link(entry_id=12345)\nlink_hash = result['link']['hash']\nprint(f\"Share link: https://dri.me/{link_hash}\")\n\n# With password\nresult = client.create_shareable_link(\n    entry_id=12345,\n    password=\"secret123\"\n)\n\n# With expiration\nresult = client.create_shareable_link(\n    entry_id=12345,\n    expires_at=\"2025-12-31T23:59:59.000000Z\"\n)\n\n# With permissions\nresult = client.create_shareable_link(\n    entry_id=12345,\n    allow_edit=True,\n    allow_download=True\n)\n\n# Get existing link\nresult = client.get_shareable_link(entry_id=12345)\n\n# Update link\nresult = client.update_shareable_link(\n    entry_id=12345,\n    password=\"newpassword\"\n)\n\n# Delete link\nresult = client.delete_shareable_link(entry_id=12345)",
+          "lower": "# create shareable link\nresult = client.create_shareable_link(entry_id=12345)\nlink_hash = result['link']['hash']\nprint(f\"share link: https://dri.me/{link_hash}\")\n\n# with password\nresult = client.create_shareable_link(\n    entry_id=12345,\n    password=\"secret123\"\n)\n\n# with expiration\nresult = client.create_shareable_link(\n    entry_id=12345,\n    expires_at=\"2025-12-31t23:59:59.000000z\"\n)\n\n# with permissions\nresult = client.create_shareable_link(\n    entry_id=12345,\n    allow_edit=true,\n    allow_download=true\n)\n\n# get existing link\nresult = client.get_shareable_link(entry_id=12345)\n\n# update link\nresult = client.update_shareable_link(\n    entry_id=12345,\n    password=\"newpassword\"\n)\n\n# delete link\nresult = client.delete_shareable_link(entry_id=12345)"
+        },
+        {
+          "anchor": "",
+          "heading": "Starring Operations",
+          "text": "# Star files\nresult = client.star_entries([12345, 67890])\n\n# Unstar files\nresult = client.unstar_entries([12345, 67890])\n\n# List starred files\nresult = client.get_file_entries(starred_only=True)",
+          "lower": "# star files\nresult = client.star_entries([12345, 67890])\n\n# unstar files\nresult = client.unstar_entries([12345, 67890])\n\n# list starred files\nresult = client.get_file_entries(starred_only=true)"
+        },
+        {
+          "anchor": "",
+          "heading": "Workspace Operations",
+          "text": "# Get user workspaces\nresult = client.get_workspaces()\nfor workspace in result['workspaces']:\n    print(f\"{workspace['name']} (ID: {workspace['id']})\")\n\n# Get logged user info\nuser_info = client.get_logged_user()\nprint(f\"Logged in as: {user_info['user']['email']}\")",
+          "lower": "# get user workspaces\nresult = client.get_workspaces()\nfor workspace in result['workspaces']:\n    print(f\"{workspace['name']} (id: {workspace['id']})\")\n\n# get logged user info\nuser_info = client.get_logged_user()\nprint(f\"logged in as: {user_info['user']['email']}\")"
+        },
+        {
+          "anchor": "",
+          "heading": "Login",
+          "text": "# Login to get access token\nresult = client.login(\n    email=\"user@example.com\",\n    password=\"password123\",\n    device_name=\"my-app\"\n)\naccess_token = result['user']['access_token']\n\n# Use token for subsequent requests\nclient = DrimeClient(api_key=access_token)",
+          "lower": "# login to get access token\nresult = client.login(\n    email=\"user@example.com\",\n    password=\"password123\",\n    device_name=\"my-app\"\n)\naccess_token = result['user']['access_token']\n\n# use token for subsequent requests\nclient = drimeclient(api_key=access_token)"
+        },
+        {
+          "anchor": "",
+          "heading": "Register",
+          "text": "# Register new account\nresult = client.register(\n    email=\"newuser@example.com\",\n    password=\"password123\",\n    device_name=\"my-app\"\n)\naccess_token = result['user']['access_token']",
+          "lower": "# register new account\nresult = client.register(\n    email=\"newuser@example.com\",\n    password=\"password123\",\n    device_name=\"my-app\"\n)\naccess_token = result['user']['access_token']"
+        },
+        {
+          "anchor": "",
+          "heading": "Custom API URL",
+          "text": "client = DrimeClient(\n    api_key=\"your_key\",\n    api_url=\"https://custom.api.url/v1\"\n)",
+          "lower": "client = drimeclient(\n    api_key=\"your_key\",\n    api_url=\"https://custom.api.url/v1\"\n)"
+        },
+        {
+          "anchor": "",
+          "heading": "Session Management",
+          "text": "The client uses a requests.Session object internally, which reuses connections for better performance:\n\n# The session is automatically managed\nclient = DrimeClient(api_key=\"your_key\")\n\n# Multiple requests reuse the same connection\nclient.upload_file(Path(\"file1.txt\"))\nclient.upload_file(Path(\"file2.txt\"))\nclient.upload_file(Path(\"file3.txt\"))",
+          "lower": "the client uses a requests.session object internally, which reuses connections for better performance:\n\n# the session is automatically managed\nclient = drimeclient(api_key=\"your_key\")\n\n# multiple requests reuse the same connection\nclient.upload_file(path(\"file1.txt\"))\nclient.upload_file(path(\"file2.txt\"))\nclient.upload_file(path(\"file3.txt\"))"
+        },
+        {
+          "anchor": "",
+          "heading": "Session Management",
+          "text": "The client manages HTTP connections automatically. For batch operations, you can\nexplicitly close the client to ensure all requests are completed:\n\nfrom pydrime import DrimeClient\nfrom pathlib import Path\n\nclient = DrimeClient(api_key=\"your_key\")\n\n# Upload multiple files\nfor file in files:\n    client.upload_file(file)\n\n# Close the client to ensure all uploads are complete\nclient.close()\n\n# The client can be reused after closing - it will reconnect automatically\nclient.list_files()",
+          "lower": "the client manages http connections automatically. for batch operations, you can\nexplicitly close the client to ensure all requests are completed:\n\nfrom pydrime import drimeclient\nfrom pathlib import path\n\nclient = drimeclient(api_key=\"your_key\")\n\n# upload multiple files\nfor file in files:\n    client.upload_file(file)\n\n# close the client to ensure all uploads are complete\nclient.close()\n\n# the client can be reused after closing - it will reconnect automatically\nclient.list_files()"
+        },
+        {
+          "anchor": "",
+          "heading": "Validate Uploads",
+          "text": "Before uploading, check for duplicates:\n\n# Validate files before upload\nfiles = [\n    {\"name\": \"example.txt\", \"size\": 1024, \"relativePath\": \"docs/\"},\n    {\"name\": \"image.jpg\", \"size\": 51200, \"relativePath\": \"\"},\n]\nresult = client.validate_uploads(files, workspace_id=0)\nduplicates = result.get(\"duplicates\", [])\n\nif duplicates:\n    print(f\"Duplicate files found: {duplicates}\")\n\n\n\n\nGet an available name when there’s a conflict:\n\n# Get available name for duplicate\nnew_name = client.get_available_name(\"document.pdf\", workspace_id=0)\nprint(new_name)  # \"document (1).pdf\"",
+          "lower": "before uploading, check for duplicates:\n\n# validate files before upload\nfiles = [\n    {\"name\": \"example.txt\", \"size\": 1024, \"relativepath\": \"docs/\"},\n    {\"name\": \"image.jpg\", \"size\": 51200, \"relativepath\": \"\"},\n]\nresult = client.validate_uploads(files, workspace_id=0)\nduplicates = result.get(\"duplicates\", [])\n\nif duplicates:\n    print(f\"duplicate files found: {duplicates}\")\n\n\n\n\nget an available name when there’s a conflict:\n\n# get available name for duplicate\nnew_name = client.get_available_name(\"document.pdf\", workspace_id=0)\nprint(new_name)  # \"document (1).pdf\""
+        },
+        {
+          "anchor": "",
+          "heading": "Get Folder Count",
+          "text": "# Get number of items in a folder\ncount = client.get_folder_count(folder_id=481967773)\nprint(f\"Folder contains {count} items\")",
+          "lower": "# get number of items in a folder\ncount = client.get_folder_count(folder_id=481967773)\nprint(f\"folder contains {count} items\")"
+        },
+        {
+          "anchor": "",
+          "heading": "Get Folder Path",
+          "text": "# Get folder path hierarchy\nresult = client.get_folder_path(\"NDgxMDAzNjAzfA\")\nfor folder in result[\"path\"]:\n    print(folder[\"name\"])\n\n# For vault folders\nresult = client.get_folder_path(\"MzQ0MzB8cGFkZA\", vault_id=784)",
+          "lower": "# get folder path hierarchy\nresult = client.get_folder_path(\"ndgxmdaznjazfa\")\nfor folder in result[\"path\"]:\n    print(folder[\"name\"])\n\n# for vault folders\nresult = client.get_folder_path(\"mzq0mzb8cgfkza\", vault_id=784)"
+        },
+        {
+          "anchor": "",
+          "heading": "Get Folder by Name",
+          "text": "# Find folder by name\nfolder = client.get_folder_by_name(\"Documents\")\nprint(f\"Folder ID: {folder['id']}\")\n\n# Search in specific parent folder\nfolder = client.get_folder_by_name(\"Subfolder\", parent_id=12345)\n\n# Case-insensitive search\nfolder = client.get_folder_by_name(\"docs\", case_sensitive=False)",
+          "lower": "# find folder by name\nfolder = client.get_folder_by_name(\"documents\")\nprint(f\"folder id: {folder['id']}\")\n\n# search in specific parent folder\nfolder = client.get_folder_by_name(\"subfolder\", parent_id=12345)\n\n# case-insensitive search\nfolder = client.get_folder_by_name(\"docs\", case_sensitive=false)"
+        },
+        {
+          "anchor": "",
+          "heading": "Resolve Identifiers",
+          "text": "# Resolve folder by ID or name\nfolder_id = client.resolve_folder_identifier(\"480432024\")  # Returns 480432024\nfolder_id = client.resolve_folder_identifier(\"Documents\")  # Looks up by name\n\n# Resolve any entry (file or folder) by ID or name\nentry_id = client.resolve_entry_identifier(\"test1.txt\")\nentry_id = client.resolve_entry_identifier(\"480432024\")",
+          "lower": "# resolve folder by id or name\nfolder_id = client.resolve_folder_identifier(\"480432024\")  # returns 480432024\nfolder_id = client.resolve_folder_identifier(\"documents\")  # looks up by name\n\n# resolve any entry (file or folder) by id or name\nentry_id = client.resolve_entry_identifier(\"test1.txt\")\nentry_id = client.resolve_entry_identifier(\"480432024\")"
+        },
+        {
+          "anchor": "",
+          "heading": "Notifications",
+          "text": "# Get user notifications\nresult = client.get_notifications(per_page=10, page=1, workspace_id=0)\nnotifications = result[\"pagination\"][\"data\"]\n\nfor notif in notifications:\n    print(notif[\"data\"][\"lines\"][0][\"content\"])",
+          "lower": "# get user notifications\nresult = client.get_notifications(per_page=10, page=1, workspace_id=0)\nnotifications = result[\"pagination\"][\"data\"]\n\nfor notif in notifications:\n    print(notif[\"data\"][\"lines\"][0][\"content\"])"
+        },
+        {
+          "anchor": "",
+          "heading": "Notes",
+          "text": "# Get all notes\nnotes = client.get_notes()\nfor note in notes:\n    print(f\"{note['title']}: {note['body']}\")\n\n# Get a single note by ID\nresult = client.get_note(note_id=1958, workspace_id=1593)\nnote = result[\"data\"]\nprint(f\"{note['title']}: {note['body']}\")\n\n# Update a note\nresult = client.update_note(\n    note_id=1958,\n    title=\"Updated Title\",\n    body=\"<p>Updated content</p>\"\n)\nprint(result[\"success\"])  # True\n\n# Update only the title\nresult = client.update_note_title(\n    note_id=1958,\n    title=\"New Title\",\n    token=\"your_token\"\n)\nprint(result[\"success\"])  # True",
+          "lower": "# get all notes\nnotes = client.get_notes()\nfor note in notes:\n    print(f\"{note['title']}: {note['body']}\")\n\n# get a single note by id\nresult = client.get_note(note_id=1958, workspace_id=1593)\nnote = result[\"data\"]\nprint(f\"{note['title']}: {note['body']}\")\n\n# update a note\nresult = client.update_note(\n    note_id=1958,\n    title=\"updated title\",\n    body=\"<p>updated content</p>\"\n)\nprint(result[\"success\"])  # true\n\n# update only the title\nresult = client.update_note_title(\n    note_id=1958,\n    title=\"new title\",\n    token=\"your_token\"\n)\nprint(result[\"success\"])  # true"
+        },
+        {
+          "anchor": "",
+          "heading": "Space Usage",
+          "text": "# Get storage usage information\nusage = client.get_space_usage()\nprint(f\"Used: {usage}\")",
+          "lower": "# get storage usage information\nusage = client.get_space_usage()\nprint(f\"used: {usage}\")"
+        },
+        {
+          "anchor": "",
+          "heading": "Vault Operations",
+          "text": "The vault provides encrypted file storage. Files are encrypted client-side before\nupload and decrypted after download.",
+          "lower": "the vault provides encrypted file storage. files are encrypted client-side before\nupload and decrypted after download."
+        },
+        {
+          "anchor": "",
+          "heading": "Get Vault Information",
+          "text": "# Get vault metadata\nresult = client.get_vault()\nvault = result[\"vault\"]\nprint(f\"Vault ID: {vault['id']}\")",
+          "lower": "# get vault metadata\nresult = client.get_vault()\nvault = result[\"vault\"]\nprint(f\"vault id: {vault['id']}\")"
+        },
+        {
+          "anchor": "",
+          "heading": "List Vault Files",
+          "text": "# List vault root\nresult = client.get_vault_file_entries()\nfor entry in result.get(\"pagination\", {}).get(\"data\", []):\n    print(entry[\"name\"])\n\n# List specific folder by hash\nresult = client.get_vault_file_entries(folder_hash=\"MzQ0MzB8cGFkZA\")\n\n# With pagination and sorting\nresult = client.get_vault_file_entries(\n    page=1,\n    per_page=50,\n    order_by=\"name\",\n    order_dir=\"asc\"\n)",
+          "lower": "# list vault root\nresult = client.get_vault_file_entries()\nfor entry in result.get(\"pagination\", {}).get(\"data\", []):\n    print(entry[\"name\"])\n\n# list specific folder by hash\nresult = client.get_vault_file_entries(folder_hash=\"mzq0mzb8cgfkza\")\n\n# with pagination and sorting\nresult = client.get_vault_file_entries(\n    page=1,\n    per_page=50,\n    order_by=\"name\",\n    order_dir=\"asc\"\n)"
+        },
+        {
+          "anchor": "",
+          "heading": "Download Vault Files",
+          "text": "# Download encrypted file from vault\npath = client.download_vault_file(\"MzQ0MzF8cGFkZA\")\nprint(f\"Downloaded to: {path}\")\n\n# Download to specific path\npath = client.download_vault_file(\n    \"MzQ0MzF8cGFkZA\",\n    output_path=Path(\"/path/to/save/file.txt\")\n)",
+          "lower": "# download encrypted file from vault\npath = client.download_vault_file(\"mzq0mzf8cgfkza\")\nprint(f\"downloaded to: {path}\")\n\n# download to specific path\npath = client.download_vault_file(\n    \"mzq0mzf8cgfkza\",\n    output_path=path(\"/path/to/save/file.txt\")\n)"
+        },
+        {
+          "anchor": "",
+          "heading": "Upload Vault Files",
+          "text": "Vault uploads require client-side encryption:\n\nfrom pydrime.vault_crypto import unlock_vault, encrypt_file, encrypt_filename\n\n# Get vault info and unlock\nvault = client.get_vault()[\"vault\"]\nvault_key = unlock_vault(\n    password=\"your_password\",\n    salt=vault[\"salt\"],\n    check=vault[\"check\"],\n    iv=vault[\"iv\"]\n)\n\n# Encrypt file content and name\nencrypted_content, content_iv = encrypt_file(vault_key, file_path)\nencrypted_name, name_iv = encrypt_filename(vault_key, \"secret.txt\")\n\n# Upload to vault\nresult = client.upload_vault_file(\n    file_path=Path(\"secret.txt\"),\n    encrypted_content=encrypted_content,\n    encrypted_name=encrypted_name,\n    name_iv=name_iv,\n    content_iv=content_iv,\n    vault_id=vault[\"id\"],\n    parent_id=None  # Upload to root\n)",
+          "lower": "vault uploads require client-side encryption:\n\nfrom pydrime.vault_crypto import unlock_vault, encrypt_file, encrypt_filename\n\n# get vault info and unlock\nvault = client.get_vault()[\"vault\"]\nvault_key = unlock_vault(\n    password=\"your_password\",\n    salt=vault[\"salt\"],\n    check=vault[\"check\"],\n    iv=vault[\"iv\"]\n)\n\n# encrypt file content and name\nencrypted_content, content_iv = encrypt_file(vault_key, file_path)\nencrypted_name, name_iv = encrypt_filename(vault_key, \"secret.txt\")\n\n# upload to vault\nresult = client.upload_vault_file(\n    file_path=path(\"secret.txt\"),\n    encrypted_content=encrypted_content,\n    encrypted_name=encrypted_name,\n    name_iv=name_iv,\n    content_iv=content_iv,\n    vault_id=vault[\"id\"],\n    parent_id=none  # upload to root\n)"
+        },
+        {
+          "anchor": "",
+          "heading": "Delete Vault Files",
+          "text": "# Move vault file to trash\nclient.delete_vault_file_entries([123])\n\n# Delete vault file permanently\nclient.delete_vault_file_entries([123], delete_forever=True)",
+          "lower": "# move vault file to trash\nclient.delete_vault_file_entries([123])\n\n# delete vault file permanently\nclient.delete_vault_file_entries([123], delete_forever=true)"
+        },
+        {
+          "anchor": "",
+          "heading": "Create Vault Folder",
+          "text": "# Create folder in vault\nresult = client.create_vault_folder(\"MyFolder\", vault_id=784)\nfolder_id = result[\"folder\"][\"id\"]\n\n# Create subfolder\nresult = client.create_vault_folder(\n    \"Subfolder\",\n    vault_id=784,\n    parent_id=folder_id\n)",
+          "lower": "# create folder in vault\nresult = client.create_vault_folder(\"myfolder\", vault_id=784)\nfolder_id = result[\"folder\"][\"id\"]\n\n# create subfolder\nresult = client.create_vault_folder(\n    \"subfolder\",\n    vault_id=784,\n    parent_id=folder_id\n)"
+        },
+        {
+          "anchor": "",
+          "heading": "Type Hints",
+          "text": "The API includes comprehensive type hints:\n\nfrom typing import Optional\nfrom pathlib import Path\nfrom pydrime import DrimeClient\n\ndef upload_files(client: DrimeClient, files: list[Path]) -> list[dict]:\n    results = []\n    for file_path in files:\n        result = client.upload_file(file_path)\n        results.append(result)\n    return results",
+          "lower": "the api includes comprehensive type hints:\n\nfrom typing import optional\nfrom pathlib import path\nfrom pydrime import drimeclient\n\ndef upload_files(client: drimeclient, files: list[path]) -> list[dict]:\n    results = []\n    for file_path in files:\n        result = client.upload_file(file_path)\n        results.append(result)\n    return results"
+        }
+      ]
+    },
+    {
+      "url": "/tools/pydrime/cli/",
+      "title": "pydrime Command Line Interface",
+      "snippet": "This page documents all available PyDrime CLI commands.\nThese options can be used with any command:\n\npydrime [OPTIONS] COMMAND [ARGS]... …",
+      "sections": [
+        {
+          "anchor": "",
+          "heading": "Command Line Interface",
+          "text": "This page documents all available PyDrime CLI commands.",
+          "lower": "this page documents all available pydrime cli commands."
+        },
+        {
+          "anchor": "",
+          "heading": "Global Options",
+          "text": "These options can be used with any command:\n\npydrime [OPTIONS] COMMAND [ARGS]...\n\n\n\n\nOptions:\n\n\n-k, --api-key TEXT - Drime Cloud API key\n\n\n-q, --quiet - Suppress non-essential output\n\n\n--json - Output in JSON format\n\n\n-v, --verbose - Enable verbose/debug logging output\n\n\n--validate-schema - Enable API schema validation warnings (for debugging)\n\n\n--version - Show version and exit\n\n\n--help - Show help message",
+          "lower": "these options can be used with any command:\n\npydrime [options] command [args]...\n\n\n\n\noptions:\n\n\n-k, --api-key text - drime cloud api key\n\n\n-q, --quiet - suppress non-essential output\n\n\n--json - output in json format\n\n\n-v, --verbose - enable verbose/debug logging output\n\n\n--validate-schema - enable api schema validation warnings (for debugging)\n\n\n--version - show version and exit\n\n\n--help - show help message"
+        },
+        {
+          "anchor": "",
+          "heading": "init",
+          "text": "Initialize Drime Cloud configuration.\n\npydrime init [OPTIONS]\n\n\n\n\nOptions:\n\n\n-k, --api-key TEXT - Drime Cloud API key (will prompt if not provided)\n\n\n\nDescription:\n\nStores your API key securely in ~/.config/pydrime/config for future use. The command validates the API key before saving.\n\nExample:\n\npydrime init\n# or provide key directly\npydrime init --api-key \"your_key_here\"",
+          "lower": "initialize drime cloud configuration.\n\npydrime init [options]\n\n\n\n\noptions:\n\n\n-k, --api-key text - drime cloud api key (will prompt if not provided)\n\n\n\ndescription:\n\nstores your api key securely in ~/.config/pydrime/config for future use. the command validates the api key before saving.\n\nexample:\n\npydrime init\n# or provide key directly\npydrime init --api-key \"your_key_here\""
+        },
+        {
+          "anchor": "",
+          "heading": "status",
+          "text": "Check API key validity and connection status.\n\npydrime status [OPTIONS]\n\n\n\n\nOptions:\n\n\n-k, --api-key TEXT - Drime Cloud API key\n\n\n\nDescription:\n\nVerifies that your API key is valid and displays information about the logged-in user.\n\nExample:\n\npydrime status",
+          "lower": "check api key validity and connection status.\n\npydrime status [options]\n\n\n\n\noptions:\n\n\n-k, --api-key text - drime cloud api key\n\n\n\ndescription:\n\nverifies that your api key is valid and displays information about the logged-in user.\n\nexample:\n\npydrime status"
+        },
+        {
+          "anchor": "",
+          "heading": "upload",
+          "text": "Upload a file or directory to Drime Cloud.\n\npydrime upload [OPTIONS] PATH\n\n\n\n\nArguments:\n\n\nPATH - Local file or directory to upload\n\n\n\nOptions:\n\n\n-r, --remote-path TEXT - Remote destination path with folder structure\n\n\n-w, --workspace INTEGER - Workspace ID (default: 0 for personal space)\n\n\n-j, --workers INTEGER - Number of parallel upload workers (default: 5, range: 1-20)\n\n\n--chunk-size INTEGER - Chunk size in MB for multipart uploads (default: 25MB, range: 5-100MB)\n\n\n--multipart-threshold INTEGER - File size threshold in MB for using multipart upload (default: 30MB, minimum: 1MB)\n\n\n--on-duplicate [skip|rename|replace|ask] - How to handle duplicate files (default: skip)\n\n\n--simple-progress - Use simple text progress display (CI/CD friendly)\n\n\n--no-progress - Disable progress display\n\n\n--…",
+          "lower": "upload a file or directory to drime cloud.\n\npydrime upload [options] path\n\n\n\n\narguments:\n\n\npath - local file or directory to upload\n\n\n\noptions:\n\n\n-r, --remote-path text - remote destination path with folder structure\n\n\n-w, --workspace integer - workspace id (default: 0 for personal space)\n\n\n-j, --workers integer - number of parallel upload workers (default: 5, range: 1-20)\n\n\n--chunk-size integer - chunk size in mb for multipart uploads (default: 25mb, range: 5-100mb)\n\n\n--multipart-threshold integer - file size threshold in mb for using multipart upload (default: 30mb, minimum: 1mb)\n\n\n--on-duplicate [skip|rename|replace|ask] - how to handle duplicate files (default: skip)\n\n\n--simple-progress - use simple text progress display (ci/cd friendly)\n\n\n--no-progress - disable progress display\n\n\n--…"
+        },
+        {
+          "anchor": "",
+          "heading": "ls",
+          "text": "List files and folders in a Drime Cloud directory.\n\npydrime ls [OPTIONS] [PARENT_IDENTIFIER]\n\n\n\n\nArguments:\n\n\nPARENT_IDENTIFIER - ID or name of parent folder (omit to list current directory or root)\n\n\n\nOptions:\n\n\n-d, --deleted - Show deleted files\n\n\n-s, --starred - Show starred files\n\n\n-r, --recent - Show recent files\n\n\n-S, --shared - Show shared files\n\n\n-p, --page TEXT - Display files in specified folder hash/page\n\n\n-w, --workspace INTEGER - Workspace ID\n\n\n-q, --query TEXT - Search by name\n\n\n-t, --type [folder|image|text|audio|video|pdf] - Filter by file type\n\n\n--recursive - List files recursively\n\n\n-k, --api-key TEXT - Drime Cloud API key\n\n\n\nDescription:\n\nSimilar to Unix ls command, displays file and folder names in a columnar format.\nFor detailed disk usage information including file s…",
+          "lower": "list files and folders in a drime cloud directory.\n\npydrime ls [options] [parent_identifier]\n\n\n\n\narguments:\n\n\nparent_identifier - id or name of parent folder (omit to list current directory or root)\n\n\n\noptions:\n\n\n-d, --deleted - show deleted files\n\n\n-s, --starred - show starred files\n\n\n-r, --recent - show recent files\n\n\n-s, --shared - show shared files\n\n\n-p, --page text - display files in specified folder hash/page\n\n\n-w, --workspace integer - workspace id\n\n\n-q, --query text - search by name\n\n\n-t, --type [folder|image|text|audio|video|pdf] - filter by file type\n\n\n--recursive - list files recursively\n\n\n-k, --api-key text - drime cloud api key\n\n\n\ndescription:\n\nsimilar to unix ls command, displays file and folder names in a columnar format.\nfor detailed disk usage information including file s…"
+        },
+        {
+          "anchor": "",
+          "heading": "du",
+          "text": "Show disk usage information for files and folders.\n\npydrime du [OPTIONS] [PARENT_IDENTIFIER]\n\n\n\n\nArguments:\n\n\nPARENT_IDENTIFIER - ID or name of parent folder (omit to show current directory or root)\n\n\n\nOptions:\n\n\n-d, --deleted - Show deleted files\n\n\n-s, --starred - Show starred files\n\n\n-r, --recent - Show recent files\n\n\n-S, --shared - Show shared files\n\n\n-p, --page TEXT - Display files in specified folder hash/page\n\n\n-w, --workspace INTEGER - Workspace ID\n\n\n-q, --query TEXT - Search by name\n\n\n-t, --type [folder|image|text|audio|video|pdf] - Filter by file type\n\n\n-k, --api-key TEXT - Drime Cloud API key\n\n\n\nDescription:\n\nSimilar to Unix du command, displays detailed information about files and folders\nincluding size, type, and metadata. Shows a summary with total size and file/folder counts…",
+          "lower": "show disk usage information for files and folders.\n\npydrime du [options] [parent_identifier]\n\n\n\n\narguments:\n\n\nparent_identifier - id or name of parent folder (omit to show current directory or root)\n\n\n\noptions:\n\n\n-d, --deleted - show deleted files\n\n\n-s, --starred - show starred files\n\n\n-r, --recent - show recent files\n\n\n-s, --shared - show shared files\n\n\n-p, --page text - display files in specified folder hash/page\n\n\n-w, --workspace integer - workspace id\n\n\n-q, --query text - search by name\n\n\n-t, --type [folder|image|text|audio|video|pdf] - filter by file type\n\n\n-k, --api-key text - drime cloud api key\n\n\n\ndescription:\n\nsimilar to unix du command, displays detailed information about files and folders\nincluding size, type, and metadata. shows a summary with total size and file/folder counts…"
+        },
+        {
+          "anchor": "",
+          "heading": "recent",
+          "text": "List recently accessed files.\n\npydrime recent [OPTIONS]\n\n\n\n\nOptions:\n\n\n-w, --workspace INTEGER - Workspace ID\n\n\n-p, --page INTEGER - Page number (1-based, default: 1)\n\n\n--page-size INTEGER - Number of items per page (default: 50)\n\n\n--order-by [created_at|updated_at|name|file_size] - Field to order by (default: created_at)\n\n\n--order-dir [asc|desc] - Order direction (default: desc)\n\n\n\nDescription:\n\nShows files that have been recently created or modified, ordered by date.\nSimilar to the ls --recent flag but as a dedicated command with more options.\n\nExamples:\n\n# List recent files\npydrime recent\n\n# List page 2 of recent files\npydrime recent --page 2\n\n# Order by last update time\npydrime recent --order-by updated_at\n\n# Order ascending (oldest first)\npydrime recent --order-dir asc\n\n# List recent…",
+          "lower": "list recently accessed files.\n\npydrime recent [options]\n\n\n\n\noptions:\n\n\n-w, --workspace integer - workspace id\n\n\n-p, --page integer - page number (1-based, default: 1)\n\n\n--page-size integer - number of items per page (default: 50)\n\n\n--order-by [created_at|updated_at|name|file_size] - field to order by (default: created_at)\n\n\n--order-dir [asc|desc] - order direction (default: desc)\n\n\n\ndescription:\n\nshows files that have been recently created or modified, ordered by date.\nsimilar to the ls --recent flag but as a dedicated command with more options.\n\nexamples:\n\n# list recent files\npydrime recent\n\n# list page 2 of recent files\npydrime recent --page 2\n\n# order by last update time\npydrime recent --order-by updated_at\n\n# order ascending (oldest first)\npydrime recent --order-dir asc\n\n# list recent…"
+        },
+        {
+          "anchor": "",
+          "heading": "trash",
+          "text": "List deleted files and folders in trash.\n\npydrime trash [OPTIONS]\n\n\n\n\nOptions:\n\n\n-w, --workspace INTEGER - Workspace ID\n\n\n-p, --page INTEGER - Page number (1-based, default: 1)\n\n\n--page-size INTEGER - Number of items per page (default: 50)\n\n\n--order-by [created_at|updated_at|name|file_size] - Field to order by (default: updated_at)\n\n\n--order-dir [asc|desc] - Order direction (default: desc)\n\n\n\nDescription:\n\nShows files and folders that have been deleted and are in the trash.\nSimilar to the ls --deleted flag but as a dedicated command with more options.\n\nExamples:\n\n# List trashed files\npydrime trash\n\n# List page 2 of trashed files\npydrime trash --page 2\n\n# Order by name\npydrime trash --order-by name\n\n# Order ascending\npydrime trash --order-dir asc\n\n# List trash in specific workspace\npydrime…",
+          "lower": "list deleted files and folders in trash.\n\npydrime trash [options]\n\n\n\n\noptions:\n\n\n-w, --workspace integer - workspace id\n\n\n-p, --page integer - page number (1-based, default: 1)\n\n\n--page-size integer - number of items per page (default: 50)\n\n\n--order-by [created_at|updated_at|name|file_size] - field to order by (default: updated_at)\n\n\n--order-dir [asc|desc] - order direction (default: desc)\n\n\n\ndescription:\n\nshows files and folders that have been deleted and are in the trash.\nsimilar to the ls --deleted flag but as a dedicated command with more options.\n\nexamples:\n\n# list trashed files\npydrime trash\n\n# list page 2 of trashed files\npydrime trash --page 2\n\n# order by name\npydrime trash --order-by name\n\n# order ascending\npydrime trash --order-dir asc\n\n# list trash in specific workspace\npydrime…"
+        },
+        {
+          "anchor": "",
+          "heading": "starred",
+          "text": "List starred files and folders.\n\npydrime starred [OPTIONS]\n\n\n\n\nOptions:\n\n\n-w, --workspace INTEGER - Workspace ID\n\n\n-p, --page INTEGER - Page number (1-based, default: 1)\n\n\n--page-size INTEGER - Number of items per page (default: 50)\n\n\n--order-by [created_at|updated_at|name|file_size] - Field to order by (default: updated_at)\n\n\n--order-dir [asc|desc] - Order direction (default: desc)\n\n\n\nDescription:\n\nShows files and folders that have been marked as starred/favorites.\nSimilar to the ls --starred flag but as a dedicated command with more options.\n\nExamples:\n\n# List starred files\npydrime starred\n\n# List page 2 of starred files\npydrime starred --page 2\n\n# Order by name\npydrime starred --order-by name\n\n# Order ascending\npydrime starred --order-dir asc\n\n# List starred files in specific workspace…",
+          "lower": "list starred files and folders.\n\npydrime starred [options]\n\n\n\n\noptions:\n\n\n-w, --workspace integer - workspace id\n\n\n-p, --page integer - page number (1-based, default: 1)\n\n\n--page-size integer - number of items per page (default: 50)\n\n\n--order-by [created_at|updated_at|name|file_size] - field to order by (default: updated_at)\n\n\n--order-dir [asc|desc] - order direction (default: desc)\n\n\n\ndescription:\n\nshows files and folders that have been marked as starred/favorites.\nsimilar to the ls --starred flag but as a dedicated command with more options.\n\nexamples:\n\n# list starred files\npydrime starred\n\n# list page 2 of starred files\npydrime starred --page 2\n\n# order by name\npydrime starred --order-by name\n\n# order ascending\npydrime starred --order-dir asc\n\n# list starred files in specific workspace…"
+        },
+        {
+          "anchor": "",
+          "heading": "mkdir",
+          "text": "Create a directory in Drime Cloud.\n\npydrime mkdir [OPTIONS] NAME\n\n\n\n\nArguments:\n\n\nNAME - Name of the directory to create\n\n\n\nOptions:\n\n\n-p, --parent-id INTEGER - Parent folder ID (omit to create in root)\n\n\n-k, --api-key TEXT - Drime Cloud API key\n\n\n\nExamples:\n\n# Create folder in root\npydrime mkdir \"My Folder\"\n\n# Create subfolder\npydrime mkdir \"Subfolder\" --parent-id 12345",
+          "lower": "create a directory in drime cloud.\n\npydrime mkdir [options] name\n\n\n\n\narguments:\n\n\nname - name of the directory to create\n\n\n\noptions:\n\n\n-p, --parent-id integer - parent folder id (omit to create in root)\n\n\n-k, --api-key text - drime cloud api key\n\n\n\nexamples:\n\n# create folder in root\npydrime mkdir \"my folder\"\n\n# create subfolder\npydrime mkdir \"subfolder\" --parent-id 12345"
+        },
+        {
+          "anchor": "",
+          "heading": "download",
+          "text": "Download file(s) or folder(s) from Drime Cloud.\n\npydrime download [OPTIONS] ENTRY_IDENTIFIERS...\n\n\n\n\nArguments:\n\n\nENTRY_IDENTIFIERS - One or more file/folder paths, names, hashes, or numeric IDs\n\n\n\nOptions:\n\n\n-o, --output TEXT - Output directory path (for folders or multiple files)\n\n\n-d, --on-duplicate [skip|overwrite|rename] - Action when file exists locally (default: overwrite)\n\n\n-j, --workers INTEGER - Number of parallel workers (default: 1, use 4-8 for parallel downloads)\n\n\n--no-progress - Disable progress bars\n\n\n-k, --api-key TEXT - Drime Cloud API key\n\n\n\nDescription:\n\nDownloads files and folders from Drime Cloud. Supports multiple identifier types:\n\n\nNames - File or folder names (resolved in current working directory)\n\n\nIDs - Numeric entry IDs\n\n\nHashes - Entry hash values\n\n\n\nFolders…",
+          "lower": "download file(s) or folder(s) from drime cloud.\n\npydrime download [options] entry_identifiers...\n\n\n\n\narguments:\n\n\nentry_identifiers - one or more file/folder paths, names, hashes, or numeric ids\n\n\n\noptions:\n\n\n-o, --output text - output directory path (for folders or multiple files)\n\n\n-d, --on-duplicate [skip|overwrite|rename] - action when file exists locally (default: overwrite)\n\n\n-j, --workers integer - number of parallel workers (default: 1, use 4-8 for parallel downloads)\n\n\n--no-progress - disable progress bars\n\n\n-k, --api-key text - drime cloud api key\n\n\n\ndescription:\n\ndownloads files and folders from drime cloud. supports multiple identifier types:\n\n\nnames - file or folder names (resolved in current working directory)\n\n\nids - numeric entry ids\n\n\nhashes - entry hash values\n\n\n\nfolders…"
+        },
+        {
+          "anchor": "",
+          "heading": "rename",
+          "text": "Rename a file or folder entry.\n\npydrime rename [OPTIONS] ENTRY_IDENTIFIER NEW_NAME\n\n\n\n\nArguments:\n\n\nENTRY_IDENTIFIER - ID or name of the entry to rename (names are resolved in the current working directory)\n\n\nNEW_NAME - New name for the entry\n\n\n\nOptions:\n\n\n-d, --description TEXT - New description for the entry\n\n\n-k, --api-key TEXT - Drime Cloud API key\n\n\n\nDescription:\n\nSupports both numeric IDs and file/folder names. Names are resolved in the current working directory.\n\nExamples:\n\n# Rename by ID\npydrime rename 12345 \"New File Name.txt\"\n\n# Rename by name\npydrime rename test.txt \"New File Name.txt\"\n\n# Rename folder by name\npydrime rename drime_test my_folder\n\n# Rename with description\npydrime rename 12345 \"New Name\" --description \"Updated file\"",
+          "lower": "rename a file or folder entry.\n\npydrime rename [options] entry_identifier new_name\n\n\n\n\narguments:\n\n\nentry_identifier - id or name of the entry to rename (names are resolved in the current working directory)\n\n\nnew_name - new name for the entry\n\n\n\noptions:\n\n\n-d, --description text - new description for the entry\n\n\n-k, --api-key text - drime cloud api key\n\n\n\ndescription:\n\nsupports both numeric ids and file/folder names. names are resolved in the current working directory.\n\nexamples:\n\n# rename by id\npydrime rename 12345 \"new file name.txt\"\n\n# rename by name\npydrime rename test.txt \"new file name.txt\"\n\n# rename folder by name\npydrime rename drime_test my_folder\n\n# rename with description\npydrime rename 12345 \"new name\" --description \"updated file\""
+        },
+        {
+          "anchor": "",
+          "heading": "rm",
+          "text": "Delete one or more file or folder entries.\n\npydrime rm [OPTIONS] ENTRY_IDENTIFIERS...\n\n\n\n\nArguments:\n\n\nENTRY_IDENTIFIERS - One or more entry IDs or names to delete (names are resolved in the current working directory)\n\n\n\nOptions:\n\n\n--permanent - Delete permanently (cannot be undone)\n\n\n-k, --api-key TEXT - Drime Cloud API key\n\n\n\nDescription:\n\nMoves entries to trash or deletes them permanently. Requires confirmation before deletion.\nSupports both numeric IDs and file/folder names resolved in the current working directory.\n\nExamples:\n\n# Move to trash by ID\npydrime rm 12345\n\n# Delete by name\npydrime rm test.txt\n\n# Delete folder by name\npydrime rm drime_test\n\n# Delete multiple files (mix IDs and names)\npydrime rm 12345 test.txt folder_name\n\n# Delete permanently\npydrime rm 12345 --permanent",
+          "lower": "delete one or more file or folder entries.\n\npydrime rm [options] entry_identifiers...\n\n\n\n\narguments:\n\n\nentry_identifiers - one or more entry ids or names to delete (names are resolved in the current working directory)\n\n\n\noptions:\n\n\n--permanent - delete permanently (cannot be undone)\n\n\n-k, --api-key text - drime cloud api key\n\n\n\ndescription:\n\nmoves entries to trash or deletes them permanently. requires confirmation before deletion.\nsupports both numeric ids and file/folder names resolved in the current working directory.\n\nexamples:\n\n# move to trash by id\npydrime rm 12345\n\n# delete by name\npydrime rm test.txt\n\n# delete folder by name\npydrime rm drime_test\n\n# delete multiple files (mix ids and names)\npydrime rm 12345 test.txt folder_name\n\n# delete permanently\npydrime rm 12345 --permanent"
+        },
+        {
+          "anchor": "",
+          "heading": "share",
+          "text": "Create a shareable link for a file or folder.\n\npydrime share [OPTIONS] ENTRY_IDENTIFIER\n\n\n\n\nArguments:\n\n\nENTRY_IDENTIFIER - ID or name of the entry to share (names are resolved in the current working directory)\n\n\n\nOptions:\n\n\n-p, --password TEXT - Optional password for the link\n\n\n-e, --expires TEXT - Expiration date (format: 2025-12-31T23:59:59.000000Z)\n\n\n--allow-edit - Allow editing through the link\n\n\n--allow-download - Allow downloading through the link (default: True)\n\n\n-k, --api-key TEXT - Drime Cloud API key\n\n\n\nDescription:\n\nCreates a public shareable link for a file or folder with optional password protection and expiration.\nSupports both numeric IDs and file/folder names resolved in the current working directory.\n\nExamples:\n\n# Simple share by ID\npydrime share 12345\n\n# Share by name…",
+          "lower": "create a shareable link for a file or folder.\n\npydrime share [options] entry_identifier\n\n\n\n\narguments:\n\n\nentry_identifier - id or name of the entry to share (names are resolved in the current working directory)\n\n\n\noptions:\n\n\n-p, --password text - optional password for the link\n\n\n-e, --expires text - expiration date (format: 2025-12-31t23:59:59.000000z)\n\n\n--allow-edit - allow editing through the link\n\n\n--allow-download - allow downloading through the link (default: true)\n\n\n-k, --api-key text - drime cloud api key\n\n\n\ndescription:\n\ncreates a public shareable link for a file or folder with optional password protection and expiration.\nsupports both numeric ids and file/folder names resolved in the current working directory.\n\nexamples:\n\n# simple share by id\npydrime share 12345\n\n# share by name…"
+        },
+        {
+          "anchor": "",
+          "heading": "cd",
+          "text": "Change the current working directory.\n\npydrime cd [OPTIONS] [FOLDER_IDENTIFIER]\n\n\n\n\nArguments:\n\n\nFOLDER_IDENTIFIER - Folder ID, name, or special value (omit for root, .. for parent, / for root)\n\n\n\nOptions:\n\n\n-k, --api-key TEXT - Drime Cloud API key\n\n\n\nDescription:\n\nChanges the current working directory context for subsequent commands. Similar to Unix cd command.\nThe current directory is saved in the configuration file and persists across sessions.\nSupports folder IDs, folder names (resolved in current directory), and special values.\n\nExamples:\n\n# Change to root directory\npydrime cd\n\n# Change to folder by ID\npydrime cd 12345\n\n# Change to folder by name\npydrime cd my_folder\n\n# Go to parent directory\npydrime cd ..\n\n# Go to root explicitly\npydrime cd /\npydrime cd 0",
+          "lower": "change the current working directory.\n\npydrime cd [options] [folder_identifier]\n\n\n\n\narguments:\n\n\nfolder_identifier - folder id, name, or special value (omit for root, .. for parent, / for root)\n\n\n\noptions:\n\n\n-k, --api-key text - drime cloud api key\n\n\n\ndescription:\n\nchanges the current working directory context for subsequent commands. similar to unix cd command.\nthe current directory is saved in the configuration file and persists across sessions.\nsupports folder ids, folder names (resolved in current directory), and special values.\n\nexamples:\n\n# change to root directory\npydrime cd\n\n# change to folder by id\npydrime cd 12345\n\n# change to folder by name\npydrime cd my_folder\n\n# go to parent directory\npydrime cd ..\n\n# go to root explicitly\npydrime cd /\npydrime cd 0"
+        },
+        {
+          "anchor": "",
+          "heading": "pwd",
+          "text": "Print current working directory.\n\npydrime pwd [OPTIONS]\n\n\n\n\nOptions:\n\n\n--id-only - Output only the folder ID\n\n\n-k, --api-key TEXT - Drime Cloud API key\n\n\n\nDescription:\n\nShows the current folder path with ID and default workspace. Similar to Unix pwd command.\nThe output includes the folder ID in the format /{folder_name} (ID: {id}) or / (ID: 0) for root.\n\nExamples:\n\n# Show current directory\npydrime pwd\n# Output: /Documents (ID: 12345)\n#         Workspace: 0\n\n# Show only the ID\npydrime pwd --id-only\n# Output: 12345\n\n# Show in JSON format\npydrime --json pwd\n# Output: {\"id\": 12345, \"name\": \"Documents\", \"workspace\": 0}",
+          "lower": "print current working directory.\n\npydrime pwd [options]\n\n\n\n\noptions:\n\n\n--id-only - output only the folder id\n\n\n-k, --api-key text - drime cloud api key\n\n\n\ndescription:\n\nshows the current folder path with id and default workspace. similar to unix pwd command.\nthe output includes the folder id in the format /{folder_name} (id: {id}) or / (id: 0) for root.\n\nexamples:\n\n# show current directory\npydrime pwd\n# output: /documents (id: 12345)\n#         workspace: 0\n\n# show only the id\npydrime pwd --id-only\n# output: 12345\n\n# show in json format\npydrime --json pwd\n# output: {\"id\": 12345, \"name\": \"documents\", \"workspace\": 0}"
+        },
+        {
+          "anchor": "",
+          "heading": "workspaces",
+          "text": "List all workspaces you have access to.\n\npydrime workspaces [OPTIONS]\n\n\n\n\nOptions:\n\n\n-k, --api-key TEXT - Drime Cloud API key\n\n\n\nDescription:\n\nShows workspace name, ID, your role, and owner information for all workspaces you have access to.\n\nExample:\n\npydrime workspaces",
+          "lower": "list all workspaces you have access to.\n\npydrime workspaces [options]\n\n\n\n\noptions:\n\n\n-k, --api-key text - drime cloud api key\n\n\n\ndescription:\n\nshows workspace name, id, your role, and owner information for all workspaces you have access to.\n\nexample:\n\npydrime workspaces"
+        },
+        {
+          "anchor": "",
+          "heading": "workspace",
+          "text": "Set or show the default workspace.\n\npydrime workspace [OPTIONS] [WORKSPACE_IDENTIFIER]\n\n\n\n\nArguments:\n\n\nWORKSPACE_IDENTIFIER - ID or name of the workspace to set as default (omit to show current default)\n\n\n\nOptions:\n\n\n-k, --api-key TEXT - Drime Cloud API key\n\n\n\nDescription:\n\nSets or displays the default workspace used for operations. The workspace setting persists across sessions.\nSupports both numeric workspace IDs and workspace names with case-insensitive matching.\n\nWhen displaying the current workspace, shows both the workspace name and ID for clarity.\n\nExamples:\n\n# Show current default workspace\npydrime workspace\n# Output: Default workspace: Personal (0)\n#     or: Default workspace: Team Workspace (5)\n\n# Set workspace by ID\npydrime workspace 5\n# Output: Set default workspace to: Team…",
+          "lower": "set or show the default workspace.\n\npydrime workspace [options] [workspace_identifier]\n\n\n\n\narguments:\n\n\nworkspace_identifier - id or name of the workspace to set as default (omit to show current default)\n\n\n\noptions:\n\n\n-k, --api-key text - drime cloud api key\n\n\n\ndescription:\n\nsets or displays the default workspace used for operations. the workspace setting persists across sessions.\nsupports both numeric workspace ids and workspace names with case-insensitive matching.\n\nwhen displaying the current workspace, shows both the workspace name and id for clarity.\n\nexamples:\n\n# show current default workspace\npydrime workspace\n# output: default workspace: personal (0)\n#     or: default workspace: team workspace (5)\n\n# set workspace by id\npydrime workspace 5\n# output: set default workspace to: team…"
+        },
+        {
+          "anchor": "",
+          "heading": "validate",
+          "text": "Validate that local files/folders are correctly uploaded to Drime Cloud.\n\npydrime validate [OPTIONS] PATHS...\n\n\n\n\nArguments:\n\n\nPATHS - One or more local file or directory paths to validate\n\n\n\nOptions:\n\n\n-w, --workspace INTEGER - Workspace ID (default: 0 for personal space)\n\n\n-r, --remote-path TEXT - Remote destination path\n\n\n-k, --api-key TEXT - Drime Cloud API key\n\n\n\nDescription:\n\nValidates that local files and folders exist on Drime Cloud with matching sizes.\nFor each local path, the command:\n\n\nChecks if a corresponding entry exists in Drime Cloud (by name)\n\n\nVerifies that files have matching sizes\n\n\nReports any missing or mismatched entries\n\n\n\nExit codes:\n\n\n0 - All files validated successfully\n\n\n1 - Validation issues found (missing files or size mismatches)\n\n\n\nExamples:\n\n# Validate a s…",
+          "lower": "validate that local files/folders are correctly uploaded to drime cloud.\n\npydrime validate [options] paths...\n\n\n\n\narguments:\n\n\npaths - one or more local file or directory paths to validate\n\n\n\noptions:\n\n\n-w, --workspace integer - workspace id (default: 0 for personal space)\n\n\n-r, --remote-path text - remote destination path\n\n\n-k, --api-key text - drime cloud api key\n\n\n\ndescription:\n\nvalidates that local files and folders exist on drime cloud with matching sizes.\nfor each local path, the command:\n\n\nchecks if a corresponding entry exists in drime cloud (by name)\n\n\nverifies that files have matching sizes\n\n\nreports any missing or mismatched entries\n\n\n\nexit codes:\n\n\n0 - all files validated successfully\n\n\n1 - validation issues found (missing files or size mismatches)\n\n\n\nexamples:\n\n# validate a s…"
+        },
+        {
+          "anchor": "",
+          "heading": "sync",
+          "text": "Sync files between local directory and Drime Cloud.\n\npydrime sync [OPTIONS] PATH\n\n\n\n\nArguments:\n\n\nPATH - Local directory to sync OR literal sync pair in format /local/path:syncMode:/remote/path\n\n\n\nOptions:\n\n\n-r, --remote-path TEXT - Remote destination path\n\n\n-w, --workspace INTEGER - Workspace ID (uses default workspace if not specified)\n\n\n-C, --config PATH - JSON config file with list of sync pairs\n\n\n--dry-run - Show what would be synced without syncing\n\n\n--no-progress - Disable progress bars\n\n\n-c, --chunk-size INTEGER - Chunk size in MB for multipart uploads (default: 25MB)\n\n\n-m, --multipart-threshold INTEGER - File size threshold in MB for using multipart upload (default: 30MB)\n\n\n-b, --batch-size INTEGER - Number of remote files to process per batch in streaming mode (default: 50)\n\n\n--…",
+          "lower": "sync files between local directory and drime cloud.\n\npydrime sync [options] path\n\n\n\n\narguments:\n\n\npath - local directory to sync or literal sync pair in format /local/path:syncmode:/remote/path\n\n\n\noptions:\n\n\n-r, --remote-path text - remote destination path\n\n\n-w, --workspace integer - workspace id (uses default workspace if not specified)\n\n\n-c, --config path - json config file with list of sync pairs\n\n\n--dry-run - show what would be synced without syncing\n\n\n--no-progress - disable progress bars\n\n\n-c, --chunk-size integer - chunk size in mb for multipart uploads (default: 25mb)\n\n\n-m, --multipart-threshold integer - file size threshold in mb for using multipart upload (default: 30mb)\n\n\n-b, --batch-size integer - number of remote files to process per batch in streaming mode (default: 50)\n\n\n--…"
+        },
+        {
+          "anchor": "",
+          "heading": "stat",
+          "text": "Show detailed statistics for a file or folder.\n\npydrime stat [OPTIONS] IDENTIFIER\n\n\n\n\nArguments:\n\n\nIDENTIFIER - File/folder path, name, hash, or numeric ID\n\n\n\nOptions:\n\n\n-k, --api-key TEXT - Drime Cloud API key\n\n\n\nDescription:\n\nDisplays detailed metadata for a file or folder including size, type, timestamps,\nowner, and other properties. Supports paths, names (resolved in current directory),\nnumeric IDs, and hashes.\n\nExamples:\n\n# By name in current folder\npydrime stat my-file.txt\n\n# By path\npydrime stat myfolder/my-file.txt\n\n# By numeric ID\npydrime stat 480424796\n\n# By hash\npydrime stat NDgwNDI0Nzk2fA\n\n# Folder by name\npydrime stat \"My Documents\"",
+          "lower": "show detailed statistics for a file or folder.\n\npydrime stat [options] identifier\n\n\n\n\narguments:\n\n\nidentifier - file/folder path, name, hash, or numeric id\n\n\n\noptions:\n\n\n-k, --api-key text - drime cloud api key\n\n\n\ndescription:\n\ndisplays detailed metadata for a file or folder including size, type, timestamps,\nowner, and other properties. supports paths, names (resolved in current directory),\nnumeric ids, and hashes.\n\nexamples:\n\n# by name in current folder\npydrime stat my-file.txt\n\n# by path\npydrime stat myfolder/my-file.txt\n\n# by numeric id\npydrime stat 480424796\n\n# by hash\npydrime stat ndgwndi0nzk2fa\n\n# folder by name\npydrime stat \"my documents\""
+        },
+        {
+          "anchor": "",
+          "heading": "cat",
+          "text": "Print file contents to standard output.\n\npydrime cat [OPTIONS] IDENTIFIER\n\n\n\n\nArguments:\n\n\nIDENTIFIER - File path, name, hash, or numeric ID\n\n\n\nOptions:\n\n\n-n, --number - Number all output lines\n\n\n-k, --api-key TEXT - Drime Cloud API key\n\n\n\nDescription:\n\nDisplays the entire contents of a cloud file. Similar to Unix cat command.\nFor binary files, use the download command instead.\n\nExamples:\n\n# By name\npydrime cat readme.txt\n\n# By path\npydrime cat folder/config.json\n\n# By numeric ID\npydrime cat 480424796\n\n# By hash\npydrime cat NDgwNDI0Nzk2fA\n\n# With line numbers\npydrime cat readme.txt -n\n\n# Output as JSON\npydrime --json cat readme.txt",
+          "lower": "print file contents to standard output.\n\npydrime cat [options] identifier\n\n\n\n\narguments:\n\n\nidentifier - file path, name, hash, or numeric id\n\n\n\noptions:\n\n\n-n, --number - number all output lines\n\n\n-k, --api-key text - drime cloud api key\n\n\n\ndescription:\n\ndisplays the entire contents of a cloud file. similar to unix cat command.\nfor binary files, use the download command instead.\n\nexamples:\n\n# by name\npydrime cat readme.txt\n\n# by path\npydrime cat folder/config.json\n\n# by numeric id\npydrime cat 480424796\n\n# by hash\npydrime cat ndgwndi0nzk2fa\n\n# with line numbers\npydrime cat readme.txt -n\n\n# output as json\npydrime --json cat readme.txt"
+        },
+        {
+          "anchor": "",
+          "heading": "head",
+          "text": "Print first lines of a file.\n\npydrime head [OPTIONS] IDENTIFIER\n\n\n\n\nArguments:\n\n\nIDENTIFIER - File path, name, hash, or numeric ID\n\n\n\nOptions:\n\n\n-n, --lines INTEGER - Number of lines to show (default: 10)\n\n\n-c, --bytes INTEGER - Number of bytes to show (overrides -n)\n\n\n-k, --api-key TEXT - Drime Cloud API key\n\n\n\nDescription:\n\nDisplays the first N lines (default: 10) or bytes of a cloud file.\nSimilar to Unix head command.\n\nExamples:\n\n# First 10 lines (default)\npydrime head readme.txt\n\n# First 20 lines\npydrime head readme.txt -n 20\n\n# First 100 bytes\npydrime head config.json -c 100\n\n# By path\npydrime head folder/file.txt",
+          "lower": "print first lines of a file.\n\npydrime head [options] identifier\n\n\n\n\narguments:\n\n\nidentifier - file path, name, hash, or numeric id\n\n\n\noptions:\n\n\n-n, --lines integer - number of lines to show (default: 10)\n\n\n-c, --bytes integer - number of bytes to show (overrides -n)\n\n\n-k, --api-key text - drime cloud api key\n\n\n\ndescription:\n\ndisplays the first n lines (default: 10) or bytes of a cloud file.\nsimilar to unix head command.\n\nexamples:\n\n# first 10 lines (default)\npydrime head readme.txt\n\n# first 20 lines\npydrime head readme.txt -n 20\n\n# first 100 bytes\npydrime head config.json -c 100\n\n# by path\npydrime head folder/file.txt"
+        },
+        {
+          "anchor": "",
+          "heading": "tail",
+          "text": "Print last lines of a file.\n\npydrime tail [OPTIONS] IDENTIFIER\n\n\n\n\nArguments:\n\n\nIDENTIFIER - File path, name, hash, or numeric ID\n\n\n\nOptions:\n\n\n-n, --lines INTEGER - Number of lines to show (default: 10)\n\n\n-c, --bytes INTEGER - Number of bytes to show (overrides -n)\n\n\n-k, --api-key TEXT - Drime Cloud API key\n\n\n\nDescription:\n\nDisplays the last N lines (default: 10) or bytes of a cloud file.\nSimilar to Unix tail command.\n\nExamples:\n\n# Last 10 lines (default)\npydrime tail logfile.log\n\n# Last 20 lines\npydrime tail readme.txt -n 20\n\n# Last 500 bytes\npydrime tail logfile.log -c 500\n\n# By path\npydrime tail folder/file.txt",
+          "lower": "print last lines of a file.\n\npydrime tail [options] identifier\n\n\n\n\narguments:\n\n\nidentifier - file path, name, hash, or numeric id\n\n\n\noptions:\n\n\n-n, --lines integer - number of lines to show (default: 10)\n\n\n-c, --bytes integer - number of bytes to show (overrides -n)\n\n\n-k, --api-key text - drime cloud api key\n\n\n\ndescription:\n\ndisplays the last n lines (default: 10) or bytes of a cloud file.\nsimilar to unix tail command.\n\nexamples:\n\n# last 10 lines (default)\npydrime tail logfile.log\n\n# last 20 lines\npydrime tail readme.txt -n 20\n\n# last 500 bytes\npydrime tail logfile.log -c 500\n\n# by path\npydrime tail folder/file.txt"
+        },
+        {
+          "anchor": "",
+          "heading": "folders",
+          "text": "List all folders in a workspace.\n\npydrime folders [OPTIONS]\n\n\n\n\nOptions:\n\n\n-w, --workspace INTEGER - Workspace ID (default: 0 for personal workspace)\n\n\n-k, --api-key TEXT - Drime Cloud API key\n\n\n\nDescription:\n\nShows folder ID, name, parent ID, and path for all folders accessible to the\ncurrent user in the specified workspace.\n\nExample:\n\npydrime folders\npydrime folders --workspace 5",
+          "lower": "list all folders in a workspace.\n\npydrime folders [options]\n\n\n\n\noptions:\n\n\n-w, --workspace integer - workspace id (default: 0 for personal workspace)\n\n\n-k, --api-key text - drime cloud api key\n\n\n\ndescription:\n\nshows folder id, name, parent id, and path for all folders accessible to the\ncurrent user in the specified workspace.\n\nexample:\n\npydrime folders\npydrime folders --workspace 5"
+        },
+        {
+          "anchor": "",
+          "heading": "usage",
+          "text": "Display storage space usage information.\n\npydrime usage [OPTIONS]\n\n\n\n\nOptions:\n\n\n-k, --api-key TEXT - Drime Cloud API key\n\n\n\nDescription:\n\nShows how much storage you’ve used and how much is available, including\na percentage usage indicator.\n\nExample:\n\npydrime usage",
+          "lower": "display storage space usage information.\n\npydrime usage [options]\n\n\n\n\noptions:\n\n\n-k, --api-key text - drime cloud api key\n\n\n\ndescription:\n\nshows how much storage you’ve used and how much is available, including\na percentage usage indicator.\n\nexample:\n\npydrime usage"
+        },
+        {
+          "anchor": "",
+          "heading": "find-duplicates",
+          "text": "Find and optionally delete duplicate files.\n\npydrime find-duplicates [OPTIONS]\n\n\n\n\nOptions:\n\n\n-w, --workspace INTEGER - Workspace ID (0 for personal workspace)\n\n\n-f, --folder TEXT - Folder ID or name to scan (omit for root folder)\n\n\n-r, --recursive - Scan recursively into subfolders\n\n\n--dry-run - Show duplicates without deleting (default)\n\n\n--delete - Actually delete duplicate files (moves to trash)\n\n\n--keep-newest - Keep newest file instead of oldest (default: keep oldest)\n\n\n-k, --api-key TEXT - Drime Cloud API key\n\n\n\nDescription:\n\nDuplicates are identified by having identical filename, size, and parent folder.\nBy default, the oldest file (lowest ID) is kept and newer duplicates are deleted.\n\nExamples:\n\n# Dry run (show duplicates without deleting)\npydrime find-duplicates\n\n# Find duplicat…",
+          "lower": "find and optionally delete duplicate files.\n\npydrime find-duplicates [options]\n\n\n\n\noptions:\n\n\n-w, --workspace integer - workspace id (0 for personal workspace)\n\n\n-f, --folder text - folder id or name to scan (omit for root folder)\n\n\n-r, --recursive - scan recursively into subfolders\n\n\n--dry-run - show duplicates without deleting (default)\n\n\n--delete - actually delete duplicate files (moves to trash)\n\n\n--keep-newest - keep newest file instead of oldest (default: keep oldest)\n\n\n-k, --api-key text - drime cloud api key\n\n\n\ndescription:\n\nduplicates are identified by having identical filename, size, and parent folder.\nby default, the oldest file (lowest id) is kept and newer duplicates are deleted.\n\nexamples:\n\n# dry run (show duplicates without deleting)\npydrime find-duplicates\n\n# find duplicat…"
+        },
+        {
+          "anchor": "",
+          "heading": "Vault Commands",
+          "text": "The vault provides encrypted file storage. Access vault commands via pydrime vault.",
+          "lower": "the vault provides encrypted file storage. access vault commands via pydrime vault."
+        },
+        {
+          "anchor": "",
+          "heading": "vault show",
+          "text": "Show vault information.\n\npydrime vault show [OPTIONS]\n\n\n\n\nOptions:\n\n\n-k, --api-key TEXT - Drime Cloud API key\n\n\n\nDescription:\n\nDisplays metadata about your encrypted vault including ID and timestamps.\n\nExample:\n\npydrime vault show",
+          "lower": "show vault information.\n\npydrime vault show [options]\n\n\n\n\noptions:\n\n\n-k, --api-key text - drime cloud api key\n\n\n\ndescription:\n\ndisplays metadata about your encrypted vault including id and timestamps.\n\nexample:\n\npydrime vault show"
+        },
+        {
+          "anchor": "",
+          "heading": "vault unlock",
+          "text": "Unlock the vault for the current shell session.\n\npydrime vault unlock [OPTIONS]\n\n\n\n\nOptions:\n\n\n-k, --api-key TEXT - Drime Cloud API key\n\n\n\nDescription:\n\nPrompts for your vault password and outputs shell commands to set an environment\nvariable. The password is stored in memory only and never written to disk.\n\nUsage:\n\n# bash/zsh\neval $(pydrime vault unlock)\n\n# fish\npydrime vault unlock | source\n\n\n\n\nAfter unlocking, vault commands won’t prompt for password.\nUse pydrime vault lock to clear the password from your session.",
+          "lower": "unlock the vault for the current shell session.\n\npydrime vault unlock [options]\n\n\n\n\noptions:\n\n\n-k, --api-key text - drime cloud api key\n\n\n\ndescription:\n\nprompts for your vault password and outputs shell commands to set an environment\nvariable. the password is stored in memory only and never written to disk.\n\nusage:\n\n# bash/zsh\neval $(pydrime vault unlock)\n\n# fish\npydrime vault unlock | source\n\n\n\n\nafter unlocking, vault commands won’t prompt for password.\nuse pydrime vault lock to clear the password from your session."
+        },
+        {
+          "anchor": "",
+          "heading": "vault lock",
+          "text": "Lock the vault and clear password from shell session.\n\npydrime vault lock\n\n\n\n\nDescription:\n\nOutputs shell commands to unset the vault password environment variable.\n\nUsage:\n\n# bash/zsh\neval $(pydrime vault lock)\n\n# fish\npydrime vault lock | source",
+          "lower": "lock the vault and clear password from shell session.\n\npydrime vault lock\n\n\n\n\ndescription:\n\noutputs shell commands to unset the vault password environment variable.\n\nusage:\n\n# bash/zsh\neval $(pydrime vault lock)\n\n# fish\npydrime vault lock | source"
+        },
+        {
+          "anchor": "",
+          "heading": "vault ls",
+          "text": "List files and folders in the vault.\n\npydrime vault ls [OPTIONS] [FOLDER_IDENTIFIER]\n\n\n\n\nArguments:\n\n\nFOLDER_IDENTIFIER - Folder name, ID, or hash to list (default: root)\n\n\n\nOptions:\n\n\n-p, --page INTEGER - Page number (default: 1)\n\n\n--page-size INTEGER - Number of items per page (default: 50)\n\n\n--order-by [updated_at|created_at|name|file_size] - Field to order by (default: updated_at)\n\n\n--order [asc|desc] - Order direction (default: desc)\n\n\n-k, --api-key TEXT - Drime Cloud API key\n\n\n\nExamples:\n\n# List root vault folder\npydrime vault ls\n\n# List folder by name\npydrime vault ls Test1\n\n# List folder by ID\npydrime vault ls 34430\n\n# List folder by hash\npydrime vault ls MzQ0MzB8cGFkZA\n\n# Show page 2 of results\npydrime vault ls --page 2\n\n# Sort by name\npydrime vault ls --order-by name",
+          "lower": "list files and folders in the vault.\n\npydrime vault ls [options] [folder_identifier]\n\n\n\n\narguments:\n\n\nfolder_identifier - folder name, id, or hash to list (default: root)\n\n\n\noptions:\n\n\n-p, --page integer - page number (default: 1)\n\n\n--page-size integer - number of items per page (default: 50)\n\n\n--order-by [updated_at|created_at|name|file_size] - field to order by (default: updated_at)\n\n\n--order [asc|desc] - order direction (default: desc)\n\n\n-k, --api-key text - drime cloud api key\n\n\n\nexamples:\n\n# list root vault folder\npydrime vault ls\n\n# list folder by name\npydrime vault ls test1\n\n# list folder by id\npydrime vault ls 34430\n\n# list folder by hash\npydrime vault ls mzq0mzb8cgfkza\n\n# show page 2 of results\npydrime vault ls --page 2\n\n# sort by name\npydrime vault ls --order-by name"
+        },
+        {
+          "anchor": "",
+          "heading": "vault download",
+          "text": "Download a file from the vault.\n\npydrime vault download [OPTIONS] FILE_IDENTIFIER\n\n\n\n\nArguments:\n\n\nFILE_IDENTIFIER - File path, name, ID, or hash to download\n\n\n\nOptions:\n\n\n-o, --output PATH - Output file path (default: current directory with original filename)\n\n\n-p, --password TEXT - Vault password (will prompt if not provided)\n\n\n-k, --api-key TEXT - Drime Cloud API key\n\n\n\nDescription:\n\nDownloads an encrypted file from your vault and decrypts it locally.\nYou will be prompted for your vault password if not provided.\n\nExamples:\n\n# Download from root\npydrime vault download document.pdf\n\n# Download from subfolder\npydrime vault download Test1/document.pdf\n\n# Download by ID\npydrime vault download 34431\n\n# Download by hash\npydrime vault download MzQ0MzF8cGFkZA\n\n# Download to specific path\npydrim…",
+          "lower": "download a file from the vault.\n\npydrime vault download [options] file_identifier\n\n\n\n\narguments:\n\n\nfile_identifier - file path, name, id, or hash to download\n\n\n\noptions:\n\n\n-o, --output path - output file path (default: current directory with original filename)\n\n\n-p, --password text - vault password (will prompt if not provided)\n\n\n-k, --api-key text - drime cloud api key\n\n\n\ndescription:\n\ndownloads an encrypted file from your vault and decrypts it locally.\nyou will be prompted for your vault password if not provided.\n\nexamples:\n\n# download from root\npydrime vault download document.pdf\n\n# download from subfolder\npydrime vault download test1/document.pdf\n\n# download by id\npydrime vault download 34431\n\n# download by hash\npydrime vault download mzq0mzf8cgfkza\n\n# download to specific path\npydrim…"
+        },
+        {
+          "anchor": "",
+          "heading": "vault upload",
+          "text": "Upload a file to the vault with encryption.\n\npydrime vault upload [OPTIONS] FILE_PATH\n\n\n\n\nArguments:\n\n\nFILE_PATH - Path to the local file to upload\n\n\n\nOptions:\n\n\n-f, --folder TEXT - Target folder name, ID, or hash in vault (default: root)\n\n\n-p, --password TEXT - Vault password (will prompt if not provided)\n\n\n-k, --api-key TEXT - Drime Cloud API key\n\n\n\nDescription:\n\nEncrypts a local file and uploads it to your encrypted vault.\nYou will be prompted for your vault password if not provided.\n\nExamples:\n\n# Upload to vault root\npydrime vault upload secret.txt\n\n# Upload to folder\npydrime vault upload document.pdf -f MyFolder\n\n# With password option\npydrime vault upload photo.jpg -p mypassword",
+          "lower": "upload a file to the vault with encryption.\n\npydrime vault upload [options] file_path\n\n\n\n\narguments:\n\n\nfile_path - path to the local file to upload\n\n\n\noptions:\n\n\n-f, --folder text - target folder name, id, or hash in vault (default: root)\n\n\n-p, --password text - vault password (will prompt if not provided)\n\n\n-k, --api-key text - drime cloud api key\n\n\n\ndescription:\n\nencrypts a local file and uploads it to your encrypted vault.\nyou will be prompted for your vault password if not provided.\n\nexamples:\n\n# upload to vault root\npydrime vault upload secret.txt\n\n# upload to folder\npydrime vault upload document.pdf -f myfolder\n\n# with password option\npydrime vault upload photo.jpg -p mypassword"
+        },
+        {
+          "anchor": "",
+          "heading": "vault rm",
+          "text": "Delete a file or folder from the vault.\n\npydrime vault rm [OPTIONS] FILE_IDENTIFIER\n\n\n\n\nArguments:\n\n\nFILE_IDENTIFIER - File or folder name, ID, or hash to delete\n\n\n\nOptions:\n\n\n--no-trash - Delete permanently instead of moving to trash\n\n\n-y, --yes - Skip confirmation prompt\n\n\n-k, --api-key TEXT - Drime Cloud API key\n\n\n\nDescription:\n\nBy default, files are moved to trash. Use --no-trash to delete permanently.\n\nExamples:\n\n# Move to trash\npydrime vault rm secret.txt\n\n# Delete permanently\npydrime vault rm secret.txt --no-trash\n\n# Delete by ID\npydrime vault rm 34431\n\n# Delete by hash\npydrime vault rm MzQ0MzF8cGFkZA\n\n# Skip confirmation\npydrime vault rm MyFolder -y\n\n\n\n\n\nNote\n\nServer Features Moved to Separate Packages\n\nWebDAV and REST server functionality has been moved to dedicated packages:\n\n\np…",
+          "lower": "delete a file or folder from the vault.\n\npydrime vault rm [options] file_identifier\n\n\n\n\narguments:\n\n\nfile_identifier - file or folder name, id, or hash to delete\n\n\n\noptions:\n\n\n--no-trash - delete permanently instead of moving to trash\n\n\n-y, --yes - skip confirmation prompt\n\n\n-k, --api-key text - drime cloud api key\n\n\n\ndescription:\n\nby default, files are moved to trash. use --no-trash to delete permanently.\n\nexamples:\n\n# move to trash\npydrime vault rm secret.txt\n\n# delete permanently\npydrime vault rm secret.txt --no-trash\n\n# delete by id\npydrime vault rm 34431\n\n# delete by hash\npydrime vault rm mzq0mzf8cgfkza\n\n# skip confirmation\npydrime vault rm myfolder -y\n\n\n\n\n\nnote\n\nserver features moved to separate packages\n\nwebdav and rest server functionality has been moved to dedicated packages:\n\n\np…"
+        }
+      ]
+    },
+    {
+      "url": "/tools/pydrime/exceptions/",
+      "title": "pydrime Exception Handling",
+      "snippet": "PyDrime provides a comprehensive exception hierarchy for fine-grained error handling.\nAll PyDrime exceptions inherit from DrimeAPIError:\n\nDr …",
+      "sections": [
+        {
+          "anchor": "",
+          "heading": "Exception Handling",
+          "text": "PyDrime provides a comprehensive exception hierarchy for fine-grained error handling.",
+          "lower": "pydrime provides a comprehensive exception hierarchy for fine-grained error handling."
+        },
+        {
+          "anchor": "",
+          "heading": "Exception Hierarchy",
+          "text": "All PyDrime exceptions inherit from DrimeAPIError:\n\nDrimeAPIError (base exception)\n├── DrimeConfigError - Configuration/setup issues\n├── DrimeAuthenticationError - Authentication failures (401)\n├── DrimePermissionError - Permission/authorization errors (403)\n├── DrimeNotFoundError - Resource not found (404)\n├── DrimeRateLimitError - Rate limit exceeded (429)\n├── DrimeNetworkError - Network-related errors\n├── DrimeUploadError - File upload errors\n├── DrimeDownloadError - File download errors\n├── DrimeInvalidResponseError - Invalid/unexpected server responses\n└── DrimeFileNotFoundError - Local file not found",
+          "lower": "all pydrime exceptions inherit from drimeapierror:\n\ndrimeapierror (base exception)\n├── drimeconfigerror - configuration/setup issues\n├── drimeauthenticationerror - authentication failures (401)\n├── drimepermissionerror - permission/authorization errors (403)\n├── drimenotfounderror - resource not found (404)\n├── drimeratelimiterror - rate limit exceeded (429)\n├── drimenetworkerror - network-related errors\n├── drimeuploaderror - file upload errors\n├── drimedownloaderror - file download errors\n├── drimeinvalidresponseerror - invalid/unexpected server responses\n└── drimefilenotfounderror - local file not found"
+        },
+        {
+          "anchor": "",
+          "heading": "Exception Classes",
+          "text": "Exceptions for Drime Cloud API client.",
+          "lower": "exceptions for drime cloud api client."
+        },
+        {
+          "anchor": "",
+          "heading": "Exception Hierarchy",
+          "text": "DrimeAPIError (base exception)\n├── DrimeConfigError - Configuration/setup issues\n├── DrimeAuthenticationError - Authentication failures (401)\n├── DrimePermissionError - Permission/authorization errors (403)\n├── DrimeNotFoundError - Resource not found (404)\n├── DrimeRateLimitError - Rate limit exceeded (429)\n├── DrimeNetworkError - Network-related errors\n├── DrimeUploadError - File upload errors\n├── DrimeDownloadError - File download errors\n├── DrimeInvalidResponseError - Invalid/unexpected server responses\n└── DrimeFileNotFoundError - Local file not found",
+          "lower": "drimeapierror (base exception)\n├── drimeconfigerror - configuration/setup issues\n├── drimeauthenticationerror - authentication failures (401)\n├── drimepermissionerror - permission/authorization errors (403)\n├── drimenotfounderror - resource not found (404)\n├── drimeratelimiterror - rate limit exceeded (429)\n├── drimenetworkerror - network-related errors\n├── drimeuploaderror - file upload errors\n├── drimedownloaderror - file download errors\n├── drimeinvalidresponseerror - invalid/unexpected server responses\n└── drimefilenotfounderror - local file not found"
+        },
+        {
+          "anchor": "",
+          "heading": "Usage",
+          "text": "All exceptions inherit from DrimeAPIError, so you can catch all API-related\nerrors with a single except clause:\n\n\n\ntry:client.upload_file(path)\n\n\nexcept DrimeAPIError as e:print(f”API error: {e}”)\n\n\n\n\n\nOr catch specific exceptions for fine-grained error handling:\n\n\n\ntry:client.upload_file(path)\n\n\nexcept DrimeAuthenticationError:print(“Invalid API key”)\n\n\nexcept DrimeUploadError as e:print(f”Upload failed: {e}”)\n\n\nexcept DrimeAPIError as e:print(f”Other API error: {e}”)\n\n\n\n\n\n\n\n\nexception pydrime.exceptions.DrimeAPIError[source]\nBases: Exception\n\nBase exception for all Drime API errors.\n\nAll other Drime exceptions inherit from this class, allowing\nusers to catch all API-related errors with a single handler.\n\n\n\n\n\nexception pydrime.exceptions.DrimeConfigError[source]\nBases: DrimeAPIError\n\nE…",
+          "lower": "all exceptions inherit from drimeapierror, so you can catch all api-related\nerrors with a single except clause:\n\n\n\ntry:client.upload_file(path)\n\n\nexcept drimeapierror as e:print(f”api error: {e}”)\n\n\n\n\n\nor catch specific exceptions for fine-grained error handling:\n\n\n\ntry:client.upload_file(path)\n\n\nexcept drimeauthenticationerror:print(“invalid api key”)\n\n\nexcept drimeuploaderror as e:print(f”upload failed: {e}”)\n\n\nexcept drimeapierror as e:print(f”other api error: {e}”)\n\n\n\n\n\n\n\n\nexception pydrime.exceptions.drimeapierror[source]\nbases: exception\n\nbase exception for all drime api errors.\n\nall other drime exceptions inherit from this class, allowing\nusers to catch all api-related errors with a single handler.\n\n\n\n\n\nexception pydrime.exceptions.drimeconfigerror[source]\nbases: drimeapierror\n\ne…"
+        },
+        {
+          "anchor": "",
+          "heading": "Catch All Errors",
+          "text": "from pydrime import DrimeClient, DrimeAPIError\n\ntry:\n    client = DrimeClient(api_key=\"your_key\")\n    result = client.upload_file(Path(\"myfile.txt\"))\nexcept DrimeAPIError as e:\n    print(f\"API error: {e}\")\n\n\n\n\nThis catches all PyDrime-related errors.",
+          "lower": "from pydrime import drimeclient, drimeapierror\n\ntry:\n    client = drimeclient(api_key=\"your_key\")\n    result = client.upload_file(path(\"myfile.txt\"))\nexcept drimeapierror as e:\n    print(f\"api error: {e}\")\n\n\n\n\nthis catches all pydrime-related errors."
+        },
+        {
+          "anchor": "",
+          "heading": "Authentication Errors",
+          "text": "from pydrime import DrimeClient, DrimeAuthenticationError\n\ntry:\n    client = DrimeClient(api_key=\"invalid_key\")\n    result = client.get_logged_user()\nexcept DrimeAuthenticationError:\n    print(\"Invalid API key! Please check your credentials.\")",
+          "lower": "from pydrime import drimeclient, drimeauthenticationerror\n\ntry:\n    client = drimeclient(api_key=\"invalid_key\")\n    result = client.get_logged_user()\nexcept drimeauthenticationerror:\n    print(\"invalid api key! please check your credentials.\")"
+        },
+        {
+          "anchor": "",
+          "heading": "Configuration Errors",
+          "text": "from pydrime import DrimeClient, DrimeConfigError\n\ntry:\n    # No API key provided\n    client = DrimeClient()\nexcept DrimeConfigError as e:\n    print(f\"Configuration error: {e}\")\n    print(\"Please set DRIME_API_KEY environment variable\")",
+          "lower": "from pydrime import drimeclient, drimeconfigerror\n\ntry:\n    # no api key provided\n    client = drimeclient()\nexcept drimeconfigerror as e:\n    print(f\"configuration error: {e}\")\n    print(\"please set drime_api_key environment variable\")"
+        },
+        {
+          "anchor": "",
+          "heading": "Permission Errors",
+          "text": "from pydrime import DrimeClient, DrimePermissionError\n\ntry:\n    client = DrimeClient(api_key=\"your_key\")\n    result = client.delete_file_entries([12345], delete_forever=True)\nexcept DrimePermissionError:\n    print(\"You don't have permission to delete this file\")",
+          "lower": "from pydrime import drimeclient, drimepermissionerror\n\ntry:\n    client = drimeclient(api_key=\"your_key\")\n    result = client.delete_file_entries([12345], delete_forever=true)\nexcept drimepermissionerror:\n    print(\"you don't have permission to delete this file\")"
+        },
+        {
+          "anchor": "",
+          "heading": "Not Found Errors",
+          "text": "from pydrime import DrimeClient, DrimeNotFoundError\n\ntry:\n    client = DrimeClient(api_key=\"your_key\")\n    result = client.download_file(\"nonexistent_hash\")\nexcept DrimeNotFoundError:\n    print(\"File not found on server\")",
+          "lower": "from pydrime import drimeclient, drimenotfounderror\n\ntry:\n    client = drimeclient(api_key=\"your_key\")\n    result = client.download_file(\"nonexistent_hash\")\nexcept drimenotfounderror:\n    print(\"file not found on server\")"
+        },
+        {
+          "anchor": "",
+          "heading": "Upload Errors",
+          "text": "from pydrime import DrimeClient, DrimeUploadError, DrimeFileNotFoundError\n\ntry:\n    client = DrimeClient(api_key=\"your_key\")\n    result = client.upload_file(Path(\"myfile.txt\"))\nexcept DrimeFileNotFoundError as e:\n    print(f\"Local file not found: {e.file_path}\")\nexcept DrimeUploadError as e:\n    print(f\"Upload failed: {e}\")",
+          "lower": "from pydrime import drimeclient, drimeuploaderror, drimefilenotfounderror\n\ntry:\n    client = drimeclient(api_key=\"your_key\")\n    result = client.upload_file(path(\"myfile.txt\"))\nexcept drimefilenotfounderror as e:\n    print(f\"local file not found: {e.file_path}\")\nexcept drimeuploaderror as e:\n    print(f\"upload failed: {e}\")"
+        },
+        {
+          "anchor": "",
+          "heading": "Download Errors",
+          "text": "from pydrime import DrimeClient, DrimeDownloadError\n\ntry:\n    client = DrimeClient(api_key=\"your_key\")\n    saved_path = client.download_file(\"abc123hash\")\nexcept DrimeDownloadError as e:\n    print(f\"Download failed: {e}\")",
+          "lower": "from pydrime import drimeclient, drimedownloaderror\n\ntry:\n    client = drimeclient(api_key=\"your_key\")\n    saved_path = client.download_file(\"abc123hash\")\nexcept drimedownloaderror as e:\n    print(f\"download failed: {e}\")"
+        },
+        {
+          "anchor": "",
+          "heading": "Network Errors",
+          "text": "from pydrime import DrimeClient, DrimeNetworkError\n\ntry:\n    client = DrimeClient(api_key=\"your_key\")\n    result = client.list_files()\nexcept DrimeNetworkError as e:\n    print(f\"Network error: {e}\")\n    print(\"Please check your internet connection\")",
+          "lower": "from pydrime import drimeclient, drimenetworkerror\n\ntry:\n    client = drimeclient(api_key=\"your_key\")\n    result = client.list_files()\nexcept drimenetworkerror as e:\n    print(f\"network error: {e}\")\n    print(\"please check your internet connection\")"
+        },
+        {
+          "anchor": "",
+          "heading": "Rate Limit Errors",
+          "text": "from pydrime import DrimeClient, DrimeRateLimitError\nimport time\n\ntry:\n    client = DrimeClient(api_key=\"your_key\")\n    result = client.list_files()\nexcept DrimeRateLimitError:\n    print(\"Rate limit exceeded. Waiting 60 seconds...\")\n    time.sleep(60)\n    # Retry the request\n    result = client.list_files()",
+          "lower": "from pydrime import drimeclient, drimeratelimiterror\nimport time\n\ntry:\n    client = drimeclient(api_key=\"your_key\")\n    result = client.list_files()\nexcept drimeratelimiterror:\n    print(\"rate limit exceeded. waiting 60 seconds...\")\n    time.sleep(60)\n    # retry the request\n    result = client.list_files()"
+        },
+        {
+          "anchor": "",
+          "heading": "Multi-Level Error Handling",
+          "text": "from pydrime import (\n    DrimeClient,\n    DrimeAPIError,\n    DrimeAuthenticationError,\n    DrimeUploadError,\n    DrimeNetworkError,\n)\nfrom pathlib import Path\n\ndef upload_with_retry(client, file_path, max_retries=3):\n    \"\"\"Upload a file with retry logic.\"\"\"\n    for attempt in range(max_retries):\n        try:\n            return client.upload_file(file_path)\n        except DrimeAuthenticationError:\n            # Don't retry auth errors\n            print(\"Authentication failed - check your API key\")\n            raise\n        except DrimeNetworkError as e:\n            # Retry network errors\n            if attempt < max_retries - 1:\n                print(f\"Network error, retrying... (attempt {attempt + 1})\")\n                time.sleep(2 ** attempt)  # Exponential backoff\n            else:…",
+          "lower": "from pydrime import (\n    drimeclient,\n    drimeapierror,\n    drimeauthenticationerror,\n    drimeuploaderror,\n    drimenetworkerror,\n)\nfrom pathlib import path\n\ndef upload_with_retry(client, file_path, max_retries=3):\n    \"\"\"upload a file with retry logic.\"\"\"\n    for attempt in range(max_retries):\n        try:\n            return client.upload_file(file_path)\n        except drimeauthenticationerror:\n            # don't retry auth errors\n            print(\"authentication failed - check your api key\")\n            raise\n        except drimenetworkerror as e:\n            # retry network errors\n            if attempt < max_retries - 1:\n                print(f\"network error, retrying... (attempt {attempt + 1})\")\n                time.sleep(2 ** attempt)  # exponential backoff\n            else:…"
+        },
+        {
+          "anchor": "",
+          "heading": "Best Practices",
+          "text": "Catch Specific Exceptions First\n\nAlways catch more specific exceptions before the base exception:\n\ntry:\n    result = client.upload_file(Path(\"file.txt\"))\nexcept DrimeAuthenticationError:\n    # Handle auth error\n    pass\nexcept DrimeUploadError:\n    # Handle upload error\n    pass\nexcept DrimeAPIError:\n    # Handle any other API error\n    pass\n\n\n\n\n\n\nUse Context Managers for Resources\n\nfrom pathlib import Path\n\ntry:\n    result = client.upload_file(Path(\"file.txt\"))\nexcept DrimeAPIError as e:\n    logging.error(f\"Upload failed: {e}\")\n    raise\n\n\n\n\n\n\nLog Errors Appropriately\n\nimport logging\n\ntry:\n    result = client.upload_file(Path(\"file.txt\"))\nexcept DrimeAuthenticationError as e:\n    logging.error(f\"Authentication failed: {e}\")\nexcept DrimeNetworkError as e:\n    logging.warning(f\"Network iss…",
+          "lower": "catch specific exceptions first\n\nalways catch more specific exceptions before the base exception:\n\ntry:\n    result = client.upload_file(path(\"file.txt\"))\nexcept drimeauthenticationerror:\n    # handle auth error\n    pass\nexcept drimeuploaderror:\n    # handle upload error\n    pass\nexcept drimeapierror:\n    # handle any other api error\n    pass\n\n\n\n\n\n\nuse context managers for resources\n\nfrom pathlib import path\n\ntry:\n    result = client.upload_file(path(\"file.txt\"))\nexcept drimeapierror as e:\n    logging.error(f\"upload failed: {e}\")\n    raise\n\n\n\n\n\n\nlog errors appropriately\n\nimport logging\n\ntry:\n    result = client.upload_file(path(\"file.txt\"))\nexcept drimeauthenticationerror as e:\n    logging.error(f\"authentication failed: {e}\")\nexcept drimenetworkerror as e:\n    logging.warning(f\"network iss…"
+        },
+        {
+          "anchor": "",
+          "heading": "CLI Error Handling",
+          "text": "The CLI automatically handles exceptions and displays user-friendly error messages:\n\n$ pydrime upload missing_file.txt\nError: File not found: missing_file.txt\n\n$ pydrime --api-key invalid_key status\nError: Invalid API key or unauthorized access\n\n$ pydrime upload file.txt --workspace 99999\nError: Resource not found",
+          "lower": "the cli automatically handles exceptions and displays user-friendly error messages:\n\n$ pydrime upload missing_file.txt\nerror: file not found: missing_file.txt\n\n$ pydrime --api-key invalid_key status\nerror: invalid api key or unauthorized access\n\n$ pydrime upload file.txt --workspace 99999\nerror: resource not found"
+        },
+        {
+          "anchor": "",
+          "heading": "Custom Exception Attributes",
+          "text": "Some exceptions provide additional attributes:",
+          "lower": "some exceptions provide additional attributes:"
+        },
+        {
+          "anchor": "",
+          "heading": "DrimeFileNotFoundError",
+          "text": "try:\n    result = client.upload_file(Path(\"missing.txt\"))\nexcept DrimeFileNotFoundError as e:\n    print(f\"File path: {e.file_path}\")\n    print(f\"Error message: {str(e)}\")",
+          "lower": "try:\n    result = client.upload_file(path(\"missing.txt\"))\nexcept drimefilenotfounderror as e:\n    print(f\"file path: {e.file_path}\")\n    print(f\"error message: {str(e)}\")"
+        }
+      ]
+    },
+    {
+      "url": "/tools/pydrime/",
+      "title": "PyDrime Documentation",
+      "snippet": "PyDrime is a Python command-line tool and API client for uploading, downloading, and managing files on Drime Cloud.\n\n\nWarning\n\nDisclaimer\n\nP …",
+      "sections": [
+        {
+          "anchor": "",
+          "heading": "PyDrime Documentation",
+          "text": "PyDrime is a Python command-line tool and API client for uploading, downloading, and managing files on Drime Cloud.\n\n\nWarning\n\nDisclaimer\n\nPyDrime is an unofficial, community-developed library and is not affiliated with, endorsed by, or supported by Drime or the Drime Cloud service.\n\nThis software is provided “as is”, without warranty of any kind, express or implied, including but not limited to the warranties of merchantability, fitness for a particular purpose and noninfringement. In no event shall the authors or copyright holders be liable for any claim, damages or other liability, whether in an action of contract, tort or otherwise, arising from, out of or in connection with the software or the use or other dealings in the software.\n\nUse at your own risk. The authors are not responsib…",
+          "lower": "pydrime is a python command-line tool and api client for uploading, downloading, and managing files on drime cloud.\n\n\nwarning\n\ndisclaimer\n\npydrime is an unofficial, community-developed library and is not affiliated with, endorsed by, or supported by drime or the drime cloud service.\n\nthis software is provided “as is”, without warranty of any kind, express or implied, including but not limited to the warranties of merchantability, fitness for a particular purpose and noninfringement. in no event shall the authors or copyright holders be liable for any claim, damages or other liability, whether in an action of contract, tort or otherwise, arising from, out of or in connection with the software or the use or other dealings in the software.\n\nuse at your own risk. the authors are not responsib…"
+        },
+        {
+          "anchor": "",
+          "heading": "Features",
+          "text": "Upload individual files or entire directories\n\n\nDownload files by hash or ID\n\n\nCreate and manage folders with navigation (cd/pwd)\n\n\nRename, delete, and share files by name or ID\n\n\nList and search files with flexible filtering\n\n\nMultipart upload for large files (>30MB)\n\n\nRich terminal output with progress tracking\n\n\nJSON output for programmatic processing\n\n\nContext-aware file operations (current directory support)\n\n\nSync - Bidirectional and one-way sync between local and cloud\n\n\nEncrypted Vault - Client-side encryption for sensitive files\n\n\nDuplicate Finder - Find and remove duplicate files\n\n\nStorage Usage - Monitor your cloud storage usage",
+          "lower": "upload individual files or entire directories\n\n\ndownload files by hash or id\n\n\ncreate and manage folders with navigation (cd/pwd)\n\n\nrename, delete, and share files by name or id\n\n\nlist and search files with flexible filtering\n\n\nmultipart upload for large files (>30mb)\n\n\nrich terminal output with progress tracking\n\n\njson output for programmatic processing\n\n\ncontext-aware file operations (current directory support)\n\n\nsync - bidirectional and one-way sync between local and cloud\n\n\nencrypted vault - client-side encryption for sensitive files\n\n\nduplicate finder - find and remove duplicate files\n\n\nstorage usage - monitor your cloud storage usage"
+        },
+        {
+          "anchor": "",
+          "heading": "Server Features",
+          "text": "WebDAV and REST server functionality has been moved to separate packages:\n\n\npywebdavserver - Mount Drime Cloud as a network drive via WebDAV\n\n\npyrestserver - Use Drime Cloud as a restic backup destination\n\n\n\nThese can be installed separately if needed. See their respective documentation for more information.",
+          "lower": "webdav and rest server functionality has been moved to separate packages:\n\n\npywebdavserver - mount drime cloud as a network drive via webdav\n\n\npyrestserver - use drime cloud as a restic backup destination\n\n\n\nthese can be installed separately if needed. see their respective documentation for more information."
+        },
+        {
+          "anchor": "",
+          "heading": "Quick Example",
+          "text": "Upload a file:\n\npydrime upload myfile.txt\n\n\n\n\nUpload a directory:\n\npydrime upload /path/to/directory\n\n\n\n\nDownload a file:\n\npydrime download abc123hash\n\n\n\n\nSync a directory:\n\npydrime sync ./my_folder\n\n\n\n\nUsing the Python API:\n\nfrom pydrime import DrimeClient\nfrom pathlib import Path\n\n# Initialize client\nclient = DrimeClient(api_key=\"your_api_key_here\")\n\n# Upload a file\nresult = client.upload_file(Path(\"myfile.txt\"))\nprint(f\"Uploaded: {result}\")\n\n# List files\nfiles = client.list_files()\nfor file in files.get(\"data\", []):\n    print(f\"{file['name']} ({file['type']})\")",
+          "lower": "upload a file:\n\npydrime upload myfile.txt\n\n\n\n\nupload a directory:\n\npydrime upload /path/to/directory\n\n\n\n\ndownload a file:\n\npydrime download abc123hash\n\n\n\n\nsync a directory:\n\npydrime sync ./my_folder\n\n\n\n\nusing the python api:\n\nfrom pydrime import drimeclient\nfrom pathlib import path\n\n# initialize client\nclient = drimeclient(api_key=\"your_api_key_here\")\n\n# upload a file\nresult = client.upload_file(path(\"myfile.txt\"))\nprint(f\"uploaded: {result}\")\n\n# list files\nfiles = client.list_files()\nfor file in files.get(\"data\", []):\n    print(f\"{file['name']} ({file['type']})\")"
+        },
+        {
+          "anchor": "",
+          "heading": "Indices and tables",
+          "text": "Index\n\n\nModule Index\n\n\nSearch Page",
+          "lower": "index\n\n\nmodule index\n\n\nsearch page"
+        }
+      ]
+    },
+    {
+      "url": "/tools/pydrime/installation/",
+      "title": "pydrime Installation",
+      "snippet": "Python 3.9 or higher\n\n\npip or uv package manager\nClone the repository and install:\n\ngit clone https://github.com/holgern/pydrime.git\ncd pydr …",
+      "sections": [
+        {
+          "anchor": "",
+          "heading": "Requirements",
+          "text": "Python 3.9 or higher\n\n\npip or uv package manager",
+          "lower": "python 3.9 or higher\n\n\npip or uv package manager"
+        },
+        {
+          "anchor": "",
+          "heading": "From Source",
+          "text": "Clone the repository and install:\n\ngit clone https://github.com/holgern/pydrime.git\ncd pydrime\n\n# Using pip\npip install -e .\n\n# Or using uv (recommended)\nuv pip install -e .",
+          "lower": "clone the repository and install:\n\ngit clone https://github.com/holgern/pydrime.git\ncd pydrime\n\n# using pip\npip install -e .\n\n# or using uv (recommended)\nuv pip install -e ."
+        },
+        {
+          "anchor": "",
+          "heading": "With Development Dependencies",
+          "text": "To install with development dependencies (for testing and linting):\n\n# Using pip\npip install -e \".[dev]\"\n\n# Or using uv\nuv pip install -e \".[dev]\"",
+          "lower": "to install with development dependencies (for testing and linting):\n\n# using pip\npip install -e \".[dev]\"\n\n# or using uv\nuv pip install -e \".[dev]\""
+        },
+        {
+          "anchor": "",
+          "heading": "Verify Installation",
+          "text": "Check that pydrime is installed correctly:\n\npydrime --version\npydrime --help",
+          "lower": "check that pydrime is installed correctly:\n\npydrime --version\npydrime --help"
+        },
+        {
+          "anchor": "",
+          "heading": "Configuration",
+          "text": "Before using pydrime, you need to configure your Drime Cloud API key. See Quick Start for configuration instructions.",
+          "lower": "before using pydrime, you need to configure your drime cloud api key. see quick start for configuration instructions."
+        }
+      ]
+    },
+    {
+      "url": "/tools/pydrime/quickstart/",
+      "title": "pydrime Quick Start",
+      "snippet": "This guide will help you get started with PyDrime quickly.\nThe easiest way to set up PyDrime is using the init command:\n\npydrime init\n\n\n\n\nTh …",
+      "sections": [
+        {
+          "anchor": "",
+          "heading": "Quick Start",
+          "text": "This guide will help you get started with PyDrime quickly.",
+          "lower": "this guide will help you get started with pydrime quickly."
+        },
+        {
+          "anchor": "",
+          "heading": "Configure your API key",
+          "text": "The easiest way to set up PyDrime is using the init command:\n\npydrime init\n\n\n\n\nThis will:\n\n\nPrompt you for your Drime Cloud API key\n\n\nValidate the key with Drime Cloud\n\n\nStore it securely in ~/.config/pydrime/config\n\n\nSet appropriate file permissions (owner read/write only)",
+          "lower": "the easiest way to set up pydrime is using the init command:\n\npydrime init\n\n\n\n\nthis will:\n\n\nprompt you for your drime cloud api key\n\n\nvalidate the key with drime cloud\n\n\nstore it securely in ~/.config/pydrime/config\n\n\nset appropriate file permissions (owner read/write only)"
+        },
+        {
+          "anchor": "",
+          "heading": "Alternative Configuration Methods",
+          "text": "Environment Variable:\n\nexport DRIME_API_KEY=\"your_api_key_here\"\n\n\n\n\nConfiguration File:\n\nCreate or edit ~/.config/pydrime/config:\n\nDRIME_API_KEY=your_api_key_here\n\n\n\n\nCommand-line Argument:\n\npydrime --api-key \"your_api_key_here\" upload myfile.txt",
+          "lower": "environment variable:\n\nexport drime_api_key=\"your_api_key_here\"\n\n\n\n\nconfiguration file:\n\ncreate or edit ~/.config/pydrime/config:\n\ndrime_api_key=your_api_key_here\n\n\n\n\ncommand-line argument:\n\npydrime --api-key \"your_api_key_here\" upload myfile.txt"
+        },
+        {
+          "anchor": "",
+          "heading": "Configuration Priority",
+          "text": "The tool checks for API keys in the following order (highest to lowest priority):\n\n\nCommand-line --api-key argument\n\n\nDRIME_API_KEY environment variable\n\n\n~/.config/pydrime/config file\n\n\nLocal .env file",
+          "lower": "the tool checks for api keys in the following order (highest to lowest priority):\n\n\ncommand-line --api-key argument\n\n\ndrime_api_key environment variable\n\n\n~/.config/pydrime/config file\n\n\nlocal .env file"
+        },
+        {
+          "anchor": "",
+          "heading": "Check Status",
+          "text": "Verify your API key and connection:\n\npydrime status",
+          "lower": "verify your api key and connection:\n\npydrime status"
+        },
+        {
+          "anchor": "",
+          "heading": "Upload a File",
+          "text": "pydrime upload /path/to/file.txt\n\n\n\n\nUpload to a specific workspace:\n\npydrime upload /path/to/file.txt --workspace 123",
+          "lower": "pydrime upload /path/to/file.txt\n\n\n\n\nupload to a specific workspace:\n\npydrime upload /path/to/file.txt --workspace 123"
+        },
+        {
+          "anchor": "",
+          "heading": "Upload a Directory",
+          "text": "pydrime upload /path/to/directory\n\n\n\n\nSpecify a remote path:\n\npydrime upload /path/to/file.txt --remote-path \"folder/file.txt\"",
+          "lower": "pydrime upload /path/to/directory\n\n\n\n\nspecify a remote path:\n\npydrime upload /path/to/file.txt --remote-path \"folder/file.txt\""
+        },
+        {
+          "anchor": "",
+          "heading": "Advanced Upload Options",
+          "text": "Progress Tracking\n\nBy default, uploads show an interactive progress bar with file-level details. For CI/CD environments or log files, use simple text progress:\n\n# CI/CD friendly progress (line-by-line updates)\npydrime upload /path/to/directory --simple-progress\n\n# Silent mode (no progress output)\npydrime upload /path/to/directory --no-progress\n\n\n\n\nParallel Uploads\n\nSpeed up directory uploads by uploading multiple files in parallel:\n\n# Upload with 10 parallel workers (default is 5, max is 20)\npydrime upload /path/to/directory -j 10\n\n# Maximum parallelism\npydrime upload /path/to/directory -j 20\n\n\n\n\nDuplicate Handling\n\nControl what happens when a file with the same name already exists:\n\n# Skip existing files (fastest for incremental uploads)\npydrime upload /path/to/directory --on-duplicate s…",
+          "lower": "progress tracking\n\nby default, uploads show an interactive progress bar with file-level details. for ci/cd environments or log files, use simple text progress:\n\n# ci/cd friendly progress (line-by-line updates)\npydrime upload /path/to/directory --simple-progress\n\n# silent mode (no progress output)\npydrime upload /path/to/directory --no-progress\n\n\n\n\nparallel uploads\n\nspeed up directory uploads by uploading multiple files in parallel:\n\n# upload with 10 parallel workers (default is 5, max is 20)\npydrime upload /path/to/directory -j 10\n\n# maximum parallelism\npydrime upload /path/to/directory -j 20\n\n\n\n\nduplicate handling\n\ncontrol what happens when a file with the same name already exists:\n\n# skip existing files (fastest for incremental uploads)\npydrime upload /path/to/directory --on-duplicate s…"
+        },
+        {
+          "anchor": "",
+          "heading": "List Files",
+          "text": "List files in root:\n\npydrime ls\n\n\n\n\nList files in a specific folder by ID:\n\npydrime ls 12345\n\n\n\n\nList files in a specific folder by name:\n\npydrime ls Documents\n\n\n\n\nSearch for files:\n\npydrime ls --query \"report\"",
+          "lower": "list files in root:\n\npydrime ls\n\n\n\n\nlist files in a specific folder by id:\n\npydrime ls 12345\n\n\n\n\nlist files in a specific folder by name:\n\npydrime ls documents\n\n\n\n\nsearch for files:\n\npydrime ls --query \"report\""
+        },
+        {
+          "anchor": "",
+          "heading": "Download Files",
+          "text": "Download a file by name:\n\npydrime download test.txt\n\n\n\n\nDownload a file by hash:\n\npydrime download abc123hash\n\n\n\n\nDownload a file by ID:\n\npydrime download 480424796\n\n\n\n\nDownload a folder (automatically includes all contents):\n\npydrime download my_folder\n\n\n\n\nDownload to a specific location:\n\npydrime download my_folder --output /path/to/save\n\n\n\n\nDownload multiple files:\n\npydrime download file1.txt file2.txt folder1\n\n\n\n\nSkip existing files (useful for incremental downloads):\n\npydrime download my_folder --on-duplicate skip\n\n\n\n\nRename duplicates to keep both versions:\n\npydrime download test.txt --on-duplicate rename\n\n\n\n\nOverwrite existing files (default):\n\npydrime download test.txt --on-duplicate overwrite",
+          "lower": "download a file by name:\n\npydrime download test.txt\n\n\n\n\ndownload a file by hash:\n\npydrime download abc123hash\n\n\n\n\ndownload a file by id:\n\npydrime download 480424796\n\n\n\n\ndownload a folder (automatically includes all contents):\n\npydrime download my_folder\n\n\n\n\ndownload to a specific location:\n\npydrime download my_folder --output /path/to/save\n\n\n\n\ndownload multiple files:\n\npydrime download file1.txt file2.txt folder1\n\n\n\n\nskip existing files (useful for incremental downloads):\n\npydrime download my_folder --on-duplicate skip\n\n\n\n\nrename duplicates to keep both versions:\n\npydrime download test.txt --on-duplicate rename\n\n\n\n\noverwrite existing files (default):\n\npydrime download test.txt --on-duplicate overwrite"
+        },
+        {
+          "anchor": "",
+          "heading": "Create Directory",
+          "text": "pydrime mkdir \"My Folder\"\n\n\n\n\nCreate in a specific parent folder:\n\npydrime mkdir \"Subfolder\" --parent-id 12345",
+          "lower": "pydrime mkdir \"my folder\"\n\n\n\n\ncreate in a specific parent folder:\n\npydrime mkdir \"subfolder\" --parent-id 12345"
+        },
+        {
+          "anchor": "",
+          "heading": "Navigate Directories",
+          "text": "Change to a directory:\n\n# By ID\npydrime cd 12345\n\n# By name\npydrime cd \"My Folder\"\n\n# Go to parent\npydrime cd ..\n\n# Go to root\npydrime cd\n\n\n\n\nShow current directory:\n\npydrime pwd",
+          "lower": "change to a directory:\n\n# by id\npydrime cd 12345\n\n# by name\npydrime cd \"my folder\"\n\n# go to parent\npydrime cd ..\n\n# go to root\npydrime cd\n\n\n\n\nshow current directory:\n\npydrime pwd"
+        },
+        {
+          "anchor": "",
+          "heading": "Rename Files",
+          "text": "# Rename by ID\npydrime rename 12345 \"New Name.txt\"\n\n# Rename by name\npydrime rename \"oldname.txt\" \"newname.txt\"",
+          "lower": "# rename by id\npydrime rename 12345 \"new name.txt\"\n\n# rename by name\npydrime rename \"oldname.txt\" \"newname.txt\""
+        },
+        {
+          "anchor": "",
+          "heading": "Delete Files",
+          "text": "# Delete by ID\npydrime rm 12345\n\n# Delete by name\npydrime rm test.txt\n\n# Delete folder by name\npydrime rm my_folder",
+          "lower": "# delete by id\npydrime rm 12345\n\n# delete by name\npydrime rm test.txt\n\n# delete folder by name\npydrime rm my_folder"
+        },
+        {
+          "anchor": "",
+          "heading": "Share Files",
+          "text": "Create a shareable link:\n\n# Share by ID\npydrime share 12345\n\n# Share by name\npydrime share test.txt\n\n\n\n\nWith password protection:\n\npydrime share 12345 --password \"mypassword\"\n\n\n\n\nWith expiration:\n\npydrime share 12345 --expires \"2025-12-31T23:59:59.000000Z\"",
+          "lower": "create a shareable link:\n\n# share by id\npydrime share 12345\n\n# share by name\npydrime share test.txt\n\n\n\n\nwith password protection:\n\npydrime share 12345 --password \"mypassword\"\n\n\n\n\nwith expiration:\n\npydrime share 12345 --expires \"2025-12-31t23:59:59.000000z\""
+        },
+        {
+          "anchor": "",
+          "heading": "Validate Uploads",
+          "text": "After uploading files, verify they exist in Drime Cloud with correct sizes:\n\n# Validate a single file\npydrime validate test.txt\n\n# Validate a folder\npydrime validate my_folder\n\n# Validate multiple paths\npydrime validate file1.txt folder1 file2.txt\n\n# Use in scripts (check exit code)\npydrime validate uploaded_files && echo \"All files validated successfully\"\n\n\n\n\nThe validate command is particularly useful for:\n\n\nVerifying uploads completed successfully\n\n\nCI/CD pipelines to ensure data integrity\n\n\nChecking backups match local files",
+          "lower": "after uploading files, verify they exist in drime cloud with correct sizes:\n\n# validate a single file\npydrime validate test.txt\n\n# validate a folder\npydrime validate my_folder\n\n# validate multiple paths\npydrime validate file1.txt folder1 file2.txt\n\n# use in scripts (check exit code)\npydrime validate uploaded_files && echo \"all files validated successfully\"\n\n\n\n\nthe validate command is particularly useful for:\n\n\nverifying uploads completed successfully\n\n\nci/cd pipelines to ensure data integrity\n\n\nchecking backups match local files"
+        },
+        {
+          "anchor": "",
+          "heading": "Sync Files",
+          "text": "Synchronize local directory with Drime Cloud:\n\n# Default two-way sync\npydrime sync ./my_folder\n\n# Sync with specific remote path\npydrime sync ./docs -r remote_docs\n\n# Using sync modes explicitly\npydrime sync /home/user/docs:twoWay:/Documents\npydrime sync ./backup:localBackup:/Backup\n\n\n\n\nAvailable sync modes:\n\n\ntwoWay (tw) - Mirror changes in both directions\n\n\nlocalToCloud (ltc) - Upload local changes only\n\n\nlocalBackup (lb) - Upload to cloud, never delete\n\n\ncloudToLocal (ctl) - Download cloud changes only\n\n\ncloudBackup (cb) - Download from cloud, never delete\n\n\n\nPreview sync changes without syncing:\n\npydrime sync ./data --dry-run",
+          "lower": "synchronize local directory with drime cloud:\n\n# default two-way sync\npydrime sync ./my_folder\n\n# sync with specific remote path\npydrime sync ./docs -r remote_docs\n\n# using sync modes explicitly\npydrime sync /home/user/docs:twoway:/documents\npydrime sync ./backup:localbackup:/backup\n\n\n\n\navailable sync modes:\n\n\ntwoway (tw) - mirror changes in both directions\n\n\nlocaltocloud (ltc) - upload local changes only\n\n\nlocalbackup (lb) - upload to cloud, never delete\n\n\ncloudtolocal (ctl) - download cloud changes only\n\n\ncloudbackup (cb) - download from cloud, never delete\n\n\n\npreview sync changes without syncing:\n\npydrime sync ./data --dry-run"
+        },
+        {
+          "anchor": "",
+          "heading": "Find Duplicates",
+          "text": "Find and optionally delete duplicate files:\n\n# Show duplicates (dry run)\npydrime find-duplicates\n\n# Find in specific folder\npydrime find-duplicates --folder \"My Documents\" --recursive\n\n# Actually delete duplicates\npydrime find-duplicates --delete",
+          "lower": "find and optionally delete duplicate files:\n\n# show duplicates (dry run)\npydrime find-duplicates\n\n# find in specific folder\npydrime find-duplicates --folder \"my documents\" --recursive\n\n# actually delete duplicates\npydrime find-duplicates --delete"
+        },
+        {
+          "anchor": "",
+          "heading": "Storage Usage",
+          "text": "Check your storage usage:\n\npydrime usage",
+          "lower": "check your storage usage:\n\npydrime usage"
+        },
+        {
+          "anchor": "",
+          "heading": "Server Features",
+          "text": "WebDAV and REST server functionality has been moved to separate packages:\n\n\npywebdavserver - Mount Drime Cloud as a network drive\n\n\npyrestserver - Use Drime Cloud as a restic backup destination\n\n\n\nInstall them separately if needed:\n\npip install pywebdavserver\npip install pyrestserver\n\n\n\n\nSee their respective documentation for usage instructions.",
+          "lower": "webdav and rest server functionality has been moved to separate packages:\n\n\npywebdavserver - mount drime cloud as a network drive\n\n\npyrestserver - use drime cloud as a restic backup destination\n\n\n\ninstall them separately if needed:\n\npip install pywebdavserver\npip install pyrestserver\n\n\n\n\nsee their respective documentation for usage instructions."
+        },
+        {
+          "anchor": "",
+          "heading": "Basic Example",
+          "text": "from pydrime import DrimeClient\nfrom pathlib import Path\n\n# Initialize client\nclient = DrimeClient(api_key=\"your_api_key_here\")\n\n# Upload a file\nresult = client.upload_file(Path(\"myfile.txt\"))\nprint(f\"Uploaded: {result}\")\n\n# List files\nfiles = client.list_files()\nfor file in files.get(\"data\", []):\n    print(f\"{file['name']} - {file['type']}\")\n\n# Download a file\nsaved_path = client.download_file(\"abc123hash\")\nprint(f\"Downloaded to: {saved_path}\")",
+          "lower": "from pydrime import drimeclient\nfrom pathlib import path\n\n# initialize client\nclient = drimeclient(api_key=\"your_api_key_here\")\n\n# upload a file\nresult = client.upload_file(path(\"myfile.txt\"))\nprint(f\"uploaded: {result}\")\n\n# list files\nfiles = client.list_files()\nfor file in files.get(\"data\", []):\n    print(f\"{file['name']} - {file['type']}\")\n\n# download a file\nsaved_path = client.download_file(\"abc123hash\")\nprint(f\"downloaded to: {saved_path}\")"
+        },
+        {
+          "anchor": "",
+          "heading": "Error Handling",
+          "text": "from pydrime import DrimeClient, DrimeAPIError, DrimeAuthenticationError\n\ntry:\n    client = DrimeClient(api_key=\"your_api_key_here\")\n    result = client.upload_file(Path(\"myfile.txt\"))\nexcept DrimeAuthenticationError:\n    print(\"Invalid API key!\")\nexcept DrimeAPIError as e:\n    print(f\"API error: {e}\")",
+          "lower": "from pydrime import drimeclient, drimeapierror, drimeauthenticationerror\n\ntry:\n    client = drimeclient(api_key=\"your_api_key_here\")\n    result = client.upload_file(path(\"myfile.txt\"))\nexcept drimeauthenticationerror:\n    print(\"invalid api key!\")\nexcept drimeapierror as e:\n    print(f\"api error: {e}\")"
+        },
+        {
+          "anchor": "",
+          "heading": "Next Steps",
+          "text": "See Command Line Interface for complete CLI reference\n\n\nSee Python API Reference for Python API documentation\n\n\nSee Exception Handling for error handling",
+          "lower": "see command line interface for complete cli reference\n\n\nsee python api reference for python api documentation\n\n\nsee exception handling for error handling"
+        }
+      ]
+    }
+  ]
+}

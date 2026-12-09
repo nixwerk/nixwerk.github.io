@@ -10,3 +10,5 @@ vendor/bundle/
 .idea/
 .vscode/
 .ruby-lsp/
+.sphinxpress/
+dist/

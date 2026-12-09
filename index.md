@@ -12,7 +12,7 @@ I write about developer setups, reproducible environments, terminal workflows, a
 
 ## Tool documentation
 
-Explore the [pydrime and syncengine documentation]({{ '/tools/' | relative_url }}).
+Explore the [pydrime, syncengine, and vaultconfig documentation]({{ '/tools/' | relative_url }}).
 
 ## Recent posts
 

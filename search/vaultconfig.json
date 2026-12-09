@@ -1,0 +1,588 @@
+{
+  "_generated_by": "sphinxpress",
+  "tool": "vaultconfig",
+  "entries": [
+    {
+      "url": "/tools/vaultconfig/agent/",
+      "title": "vaultconfig Local secret agent",
+      "snippet": "VaultConfig’s optional POSIX agent holds unlocked FileVault sessions for CLI operations.\nIt exposes a private Unix-domain socket to processe …",
+      "sections": [
+        {
+          "anchor": "",
+          "heading": "Local secret agent",
+          "text": "VaultConfig’s optional POSIX agent holds unlocked FileVault sessions for CLI operations.\nIt exposes a private Unix-domain socket to processes running as the same OS user. It\ndoes not open a TCP or HTTP listener, store a passphrase, or unlock a vault\nautomatically. The agent starts locked after every process start or reboot.\n\nThe framed protocol limits requests to 64 KiB and responses to 16 MiB. The response cap\nis separate so valid larger FileVault secrets remain readable without enlarging the\nrequest limit. Accepted sockets time out after 250 ms without I/O progress; a client\nthat stalls mid-frame is dropped so session expiry and other requests remain\nserviceable.",
+          "lower": "vaultconfig’s optional posix agent holds unlocked filevault sessions for cli operations.\nit exposes a private unix-domain socket to processes running as the same os user. it\ndoes not open a tcp or http listener, store a passphrase, or unlock a vault\nautomatically. the agent starts locked after every process start or reboot.\n\nthe framed protocol limits requests to 64 kib and responses to 16 mib. the response cap\nis separate so valid larger filevault secrets remain readable without enlarging the\nrequest limit. accepted sockets time out after 250 ms without i/o progress; a client\nthat stalls mid-frame is dropped so session expiry and other requests remain\nserviceable."
+        },
+        {
+          "anchor": "",
+          "heading": "Configure a metadata-only vault profile",
+          "text": "Create a V2 FileVault at a protected path. The passphrase is entered at a hidden prompt\nand is not stored by the agent:\n\nvaultconfig secret init --vault-file /home/backupsvc/private/backup.vault\n\n\n\n\nAdd a profile to ~/.config/vaultconfig/vaults.toml:\n\n[backup]\nbackend = \"file\"\npath = \"/home/backupsvc/private/backup.vault\"\nagent = true\n\n\n\n\nProfiles contain only selection metadata. Keep the profile and vault readable only by\nthe account that operates the backup. Explicit --vault-file PATH selection takes\nprecedence over a named profile. Use --config-dir PATH to select a non-default profile\ndirectory.\n\nPopulate secrets with hidden prompts or explicit stdin/file-descriptor input:\n\nvaultconfig secret create --vault backup imap/personal\nvaultconfig secret set --vault backup github/personal --st…",
+          "lower": "create a v2 filevault at a protected path. the passphrase is entered at a hidden prompt\nand is not stored by the agent:\n\nvaultconfig secret init --vault-file /home/backupsvc/private/backup.vault\n\n\n\n\nadd a profile to ~/.config/vaultconfig/vaults.toml:\n\n[backup]\nbackend = \"file\"\npath = \"/home/backupsvc/private/backup.vault\"\nagent = true\n\n\n\n\nprofiles contain only selection metadata. keep the profile and vault readable only by\nthe account that operates the backup. explicit --vault-file path selection takes\nprecedence over a named profile. use --config-dir path to select a non-default profile\ndirectory.\n\npopulate secrets with hidden prompts or explicit stdin/file-descriptor input:\n\nvaultconfig secret create --vault backup imap/personal\nvaultconfig secret set --vault backup github/personal --st…"
+        },
+        {
+          "anchor": "",
+          "heading": "Runtime directory and lifecycle",
+          "text": "The agent runtime directory contains the socket and lock files. It must be a user-owned\ndirectory with mode 0700. Set VAULTCONFIG_RUNTIME_DIR to choose an explicit path, or\npass --runtime-dir PATH to agent commands. Otherwise the agent uses\n$XDG_RUNTIME_DIR/vaultconfig when XDG_RUNTIME_DIR is set, and a per-user directory\nunder the system temporary directory as a fallback. The runtime path is validated for\nownership, permissions, and symlinks.\n\nStart the agent in the foreground for a supervised interactive session, or in the\nbackground for a scheduler boot task:\n\nvaultconfig agent start\nvaultconfig agent start --background\n\n\n\n\nThe background process starts locked. Unlock each configured vault interactively after\nstartup or reboot:\n\nvaultconfig agent unlock backup --ttl 8h\nvaultconfig agen…",
+          "lower": "the agent runtime directory contains the socket and lock files. it must be a user-owned\ndirectory with mode 0700. set vaultconfig_runtime_dir to choose an explicit path, or\npass --runtime-dir path to agent commands. otherwise the agent uses\n$xdg_runtime_dir/vaultconfig when xdg_runtime_dir is set, and a per-user directory\nunder the system temporary directory as a fallback. the runtime path is validated for\nownership, permissions, and symlinks.\n\nstart the agent in the foreground for a supervised interactive session, or in the\nbackground for a scheduler boot task:\n\nvaultconfig agent start\nvaultconfig agent start --background\n\n\n\n\nthe background process starts locked. unlock each configured vault interactively after\nstartup or reboot:\n\nvaultconfig agent unlock backup --ttl 8h\nvaultconfig agen…"
+        },
+        {
+          "anchor": "",
+          "heading": "Process-runner injection",
+          "text": "secret run resolves all requested secrets before creating a child. It never uses a\nshell or substitutes a secret into argv. Choose only the channels the child program\nneeds:\n\nvaultconfig secret run --vault backup --agent-required \\\n    --env GH_TOKEN=github/personal -- github-backup\nvaultconfig secret run --vault backup --agent-required \\\n    --stdin imap/password -- mbsync -a\nvaultconfig secret run --vault backup --agent-required \\\n    --fd 3=signing/key -- signer\n\n\n\n\nEnvironment injection exposes the value to the child and its descendants. Use stdin or\nan inherited file descriptor when supported. On supported POSIX systems, --fd uses an\nanonymous memory-backed file. For path-only programs, --runtime-file NAME=secret\ncreates an exclusive random owner-only file under the private runtime d…",
+          "lower": "secret run resolves all requested secrets before creating a child. it never uses a\nshell or substitutes a secret into argv. choose only the channels the child program\nneeds:\n\nvaultconfig secret run --vault backup --agent-required \\\n    --env gh_token=github/personal -- github-backup\nvaultconfig secret run --vault backup --agent-required \\\n    --stdin imap/password -- mbsync -a\nvaultconfig secret run --vault backup --agent-required \\\n    --fd 3=signing/key -- signer\n\n\n\n\nenvironment injection exposes the value to the child and its descendants. use stdin or\nan inherited file descriptor when supported. on supported posix systems, --fd uses an\nanonymous memory-backed file. for path-only programs, --runtime-file name=secret\ncreates an exclusive random owner-only file under the private runtime d…"
+        }
+      ]
+    },
+    {
+      "url": "/tools/vaultconfig/api/",
+      "title": "vaultconfig API reference",
+      "snippet": "The public secret-storage classes and protocol are documented in Secret storage API.\n\nvaultconfig.secrets.DEFAULT_MIN_PASSPHRASE_LENGTH is t …",
+      "sections": [
+        {
+          "anchor": "",
+          "heading": "Secret-storage API",
+          "text": "The public secret-storage classes and protocol are documented in Secret storage API.\n\nvaultconfig.secrets.DEFAULT_MIN_PASSPHRASE_LENGTH is the public default value (12).\nPassphrase length-policy violations raise the structured VaultPassphrasePolicyError, a\nVaultError subclass.",
+          "lower": "the public secret-storage classes and protocol are documented in secret storage api.\n\nvaultconfig.secrets.default_min_passphrase_length is the public default value (12).\npassphrase length-policy violations raise the structured vaultpassphrasepolicyerror, a\nvaulterror subclass."
+        },
+        {
+          "anchor": "",
+          "heading": "Migration from 0.2.x",
+          "text": "The 0.3 line adds the separate vaultconfig.secrets API. Existing V1 configuration\nencryption remains a distinct format; VaultConfig does not convert V1 files to V2 secret\nvaults automatically.\n\nvaultconfig init creates a directory. Its --format option applies to that invocation\nand is not saved as a directory setting. If automation previously passed\ninit --encrypt, remove that option and choose an explicit configuration-encryption\noperation such as create --encrypted or encrypt set.\n\nThe ConfigManager API remains available. Review the command-specific help when\nupdating scripts because directory option aliases differ by command. The run command\nsupports both --uppercase and --no-uppercase; the default environment-variable\nprefix is empty.",
+          "lower": "the 0.3 line adds the separate vaultconfig.secrets api. existing v1 configuration\nencryption remains a distinct format; vaultconfig does not convert v1 files to v2 secret\nvaults automatically.\n\nvaultconfig init creates a directory. its --format option applies to that invocation\nand is not saved as a directory setting. if automation previously passed\ninit --encrypt, remove that option and choose an explicit configuration-encryption\noperation such as create --encrypted or encrypt set.\n\nthe configmanager api remains available. review the command-specific help when\nupdating scripts because directory option aliases differ by command. the run command\nsupports both --uppercase and --no-uppercase; the default environment-variable\nprefix is empty."
+        }
+      ]
+    },
+    {
+      "url": "/tools/vaultconfig/architecture/",
+      "title": "vaultconfig Architecture Documentation",
+      "snippet": "Generated from archledger records. Do not edit this generated file directly.\nVaultConfig is a Python library and local CLI for managing name …",
+      "sections": [
+        {
+          "anchor": "",
+          "heading": "Architecture Documentation",
+          "text": "Generated from archledger records. Do not edit this generated file directly.",
+          "lower": "generated from archledger records. do not edit this generated file directly."
+        },
+        {
+          "anchor": "",
+          "heading": "Introduction and Goals",
+          "text": "VaultConfig is a Python library and local CLI for managing named application\nconfigurations, validating their contents, and optionally encrypting configuration files\nat rest. It also provides a separate Python API for storing individual named secrets\nwithout embedding them in application configuration.\n\nApplication developers use the Python API to load validated settings and retrieve\nsecrets. Operators use the CLI to inspect, modify, encrypt, and export configuration or\nsupply it to a child process. Maintainers need changes to preserve compatibility with\nexisting configuration files and keep optional integrations isolated.\n\nThe optional CLI also provides a per-user POSIX agent for FileVault sessions and a\nsecret run process runner. The agent starts locked, accepts manual unlocks, and serv…",
+          "lower": "vaultconfig is a python library and local cli for managing named application\nconfigurations, validating their contents, and optionally encrypting configuration files\nat rest. it also provides a separate python api for storing individual named secrets\nwithout embedding them in application configuration.\n\napplication developers use the python api to load validated settings and retrieve\nsecrets. operators use the cli to inspect, modify, encrypt, and export configuration or\nsupply it to a child process. maintainers need changes to preserve compatibility with\nexisting configuration files and keep optional integrations isolated.\n\nthe optional cli also provides a per-user posix agent for filevault sessions and a\nsecret run process runner. the agent starts locked, accepts manual unlocks, and serv…"
+        },
+        {
+          "anchor": "",
+          "heading": "Architecture Constraints",
+          "text": "The package supports Python 3.10 and later. TOML and INI are available in the core\ninstall. YAML requires the yaml extra.\n\n\nA ConfigManager uses one format per instance. The config name is the file stem, and\nthe format handler supplies the allowed extensions. JSON is supported by shared\nmapping I/O, not as a managed configuration format.\n\n\nV1 configuration files and V2 secret vaults have separate wire formats. Neither\nimplementation automatically migrates data to the other.\n\n\nThe optional local agent is POSIX-only and uses a private Unix-domain socket. It has\nno TCP or HTTP listener, starts locked, and never persists a vault passphrase.\n\n\nAgent access is scoped to the current OS user, not to an individual process or secret.\n\n\nsecret run resolves all secrets before spawning, uses no shell,…",
+          "lower": "the package supports python 3.10 and later. toml and ini are available in the core\ninstall. yaml requires the yaml extra.\n\n\na configmanager uses one format per instance. the config name is the file stem, and\nthe format handler supplies the allowed extensions. json is supported by shared\nmapping i/o, not as a managed configuration format.\n\n\nv1 configuration files and v2 secret vaults have separate wire formats. neither\nimplementation automatically migrates data to the other.\n\n\nthe optional local agent is posix-only and uses a private unix-domain socket. it has\nno tcp or http listener, starts locked, and never persists a vault passphrase.\n\n\nagent access is scoped to the current os user, not to an individual process or secret.\n\n\nsecret run resolves all secrets before spawning, uses no shell,…"
+        },
+        {
+          "anchor": "",
+          "heading": "Context and Scope",
+          "text": "VaultConfig runs in the calling application or CLI process. It manages local files and\ndelegates keyring operations to a supported OS backend. It does not provide remote\nsynchronization, shared access policy, or credential recovery.\n\nThe optional POSIX local agent adds a per-user process that keeps unlocked FileVault\nsessions and serves bounded requests over a private Unix-domain socket. It starts locked\nand requires an explicit manual unlock. Separate OS accounts remain the intended\nisolation boundary between backup automation and unrelated workloads.",
+          "lower": "vaultconfig runs in the calling application or cli process. it manages local files and\ndelegates keyring operations to a supported os backend. it does not provide remote\nsynchronization, shared access policy, or credential recovery.\n\nthe optional posix local agent adds a per-user process that keeps unlocked filevault\nsessions and serves bounded requests over a private unix-domain socket. it starts locked\nand requires an explicit manual unlock. separate os accounts remain the intended\nisolation boundary between backup automation and unrelated workloads."
+        },
+        {
+          "anchor": "",
+          "heading": "Solution Strategy",
+          "text": "The configuration path normalizes format-specific input to Python mappings, optionally\nvalidates those mappings against a schema, and serializes them independently of\nencryption. The secret-storage path instead exposes a small SecretStore protocol for\nnamed strings. This keeps callers independent of the selected secret backend without\ncoupling secret storage to configuration parsing.\n\nThe CLI keeps named vault profiles as metadata separate from V2 vault contents. The\noptional local agent exposes manual-unlock sessions only to same-user Unix-socket\nclients. A process runner resolves every requested value before starting a child and\nuses only explicitly requested environment, stdin, descriptor, or runtime-file\ninjection. Runtime files are opt-in and volatile-storage enforcement fails closed.",
+          "lower": "the configuration path normalizes format-specific input to python mappings, optionally\nvalidates those mappings against a schema, and serializes them independently of\nencryption. the secret-storage path instead exposes a small secretstore protocol for\nnamed strings. this keeps callers independent of the selected secret backend without\ncoupling secret storage to configuration parsing.\n\nthe cli keeps named vault profiles as metadata separate from v2 vault contents. the\noptional local agent exposes manual-unlock sessions only to same-user unix-socket\nclients. a process runner resolves every requested value before starting a child and\nuses only explicitly requested environment, stdin, descriptor, or runtime-file\ninjection. runtime files are opt-in and volatile-storage enforcement fails closed."
+        },
+        {
+          "anchor": "",
+          "heading": "Building Block View",
+          "text": "Component\n\nResponsibility\n\n\n\n\n\nvaultconfig.cli\n\nClick entry point for configuration management, import and export, encryption, and process launch.\n\n\n\nConfigManager and ConfigEntry\n\nResolve and persist named files, cache loaded entries, and read values by dotted path.\n\n\n\nformats and io\n\nAdapt TOML, INI, and optional YAML to mappings. Shared I/O handles JSON as well.\n\n\n\nschema\n\nWrap Pydantic validation and identify sensitive paths, including nested fields.\n\n\n\ncrypt and obscure\n\nEncrypt complete configuration byte streams or reversibly conceal selected string values, respectively.\n\n\n\nenv_export\n\nFlatten and filter configuration values and format them for shell export or use in a child process.\n\n\n\nsecrets\n\nDefine SecretStore, implement FileVault and KeyringVault, and keep envelope parsing, cr…",
+          "lower": "component\n\nresponsibility\n\n\n\n\n\nvaultconfig.cli\n\nclick entry point for configuration management, import and export, encryption, and process launch.\n\n\n\nconfigmanager and configentry\n\nresolve and persist named files, cache loaded entries, and read values by dotted path.\n\n\n\nformats and io\n\nadapt toml, ini, and optional yaml to mappings. shared i/o handles json as well.\n\n\n\nschema\n\nwrap pydantic validation and identify sensitive paths, including nested fields.\n\n\n\ncrypt and obscure\n\nencrypt complete configuration byte streams or reversibly conceal selected string values, respectively.\n\n\n\nenv_export\n\nflatten and filter configuration values and format them for shell export or use in a child process.\n\n\n\nsecrets\n\ndefine secretstore, implement filevault and keyringvault, and keep envelope parsing, cr…"
+        },
+        {
+          "anchor": "",
+          "heading": "Runtime View",
+          "text": "Load a configuration. ConfigManager resolves the configured name and extension,\nreads the bytes, decrypts V1 data if present, parses with the selected format\nhandler, and validates with the optional schema before caching a ConfigEntry.\n\n\nSave a configuration. The manager validates the mapping, obscures schema-marked\nstrings when requested, serializes the result, and encrypts it if a password is\nconfigured. It writes a temporary file beside the destination and replaces the\ndestination atomically.\n\n\nUpdate a file vault. The caller supplies the passphrase to FileVault.open(). A\nmodifying operation checks under the vault lock that the file still matches the\nunlocked session’s snapshot, writes a new encrypted envelope by atomic replacement,\nand rejects stale sessions. Leaving the context close…",
+          "lower": "load a configuration. configmanager resolves the configured name and extension,\nreads the bytes, decrypts v1 data if present, parses with the selected format\nhandler, and validates with the optional schema before caching a configentry.\n\n\nsave a configuration. the manager validates the mapping, obscures schema-marked\nstrings when requested, serializes the result, and encrypts it if a password is\nconfigured. it writes a temporary file beside the destination and replaces the\ndestination atomically.\n\n\nupdate a file vault. the caller supplies the passphrase to filevault.open(). a\nmodifying operation checks under the vault lock that the file still matches the\nunlocked session’s snapshot, writes a new encrypted envelope by atomic replacement,\nand rejects stale sessions. leaving the context close…"
+        },
+        {
+          "anchor": "",
+          "heading": "Deployment View",
+          "text": "Install vaultconfig into the application environment. The same package exposes the\nvaultconfig console script. No database or server deployment is required.\n\n\nConfiguration files: The CLI chooses an explicit directory first, then\nVAULTCONFIG_DIR, then the platform default. Defaults use APPDATA on Windows or\nXDG_CONFIG_HOME on other platforms when set, with home-directory fallbacks. Python\ncallers pass the directory directly to ConfigManager.\n\n\nFile vault: The application chooses a writable, protected directory. The backend\nchecks ownership and permissions on POSIX. On Windows, the deployment must supply\nappropriate access controls.\n\n\nOS keyring: Install the keyring extra and provide a supported native backend in\nthe current user session. An unavailable or unsupported backend fails rather…",
+          "lower": "install vaultconfig into the application environment. the same package exposes the\nvaultconfig console script. no database or server deployment is required.\n\n\nconfiguration files: the cli chooses an explicit directory first, then\nvaultconfig_dir, then the platform default. defaults use appdata on windows or\nxdg_config_home on other platforms when set, with home-directory fallbacks. python\ncallers pass the directory directly to configmanager.\n\n\nfile vault: the application chooses a writable, protected directory. the backend\nchecks ownership and permissions on posix. on windows, the deployment must supply\nappropriate access controls.\n\n\nos keyring: install the keyring extra and provide a supported native backend in\nthe current user session. an unavailable or unsupported backend fails rather…"
+        },
+        {
+          "anchor": "",
+          "heading": "Cross-cutting Concepts",
+          "text": "Protection\n\nScope and boundary\n\n\n\n\n\nObscuring\n\nReversible concealment of selected strings. It is not encryption and does not provide protection at rest.\n\n\n\nV1 configuration encryption\n\nPBKDF2-HMAC-SHA256 and NaCl SecretBox protect a complete configuration byte stream. The configuration format is parsed only after decryption.\n\n\n\nV2 file vault\n\nArgon2id and NaCl SecretBox protect named secret entries. The envelope validates size and KDF bounds before deriving the key. Public metadata includes the entry count, not the names or values.\n\n\n\nOS keyring\n\nKeyringVault delegates storage and access control to the selected native backend. It does not use the V2 envelope.\n\n\n\nLocal agent\n\nA private same-user Unix socket serves manually unlocked sessions. The boundary is the OS account, not a process or…",
+          "lower": "protection\n\nscope and boundary\n\n\n\n\n\nobscuring\n\nreversible concealment of selected strings. it is not encryption and does not provide protection at rest.\n\n\n\nv1 configuration encryption\n\npbkdf2-hmac-sha256 and nacl secretbox protect a complete configuration byte stream. the configuration format is parsed only after decryption.\n\n\n\nv2 file vault\n\nargon2id and nacl secretbox protect named secret entries. the envelope validates size and kdf bounds before deriving the key. public metadata includes the entry count, not the names or values.\n\n\n\nos keyring\n\nkeyringvault delegates storage and access control to the selected native backend. it does not use the v2 envelope.\n\n\n\nlocal agent\n\na private same-user unix socket serves manually unlocked sessions. the boundary is the os account, not a process or…"
+        },
+        {
+          "anchor": "",
+          "heading": "Architecture Decisions",
+          "text": "These decisions describe the current implementation:\n\n\n\nDecision\n\nConsequence\n\n\n\n\n\nKeep format handling behind adapters.\n\nThe manager can share validation and encryption across formats. Supported types and round-trip behavior still depend on the selected adapter.\n\n\n\nKeep V1 encrypted configuration separate from V2 secret storage.\n\nExisting configurations remain readable. Moving credentials into a secret vault requires an explicit application or operator workflow.\n\n\n\nUpdate local files through atomic replacement.\n\nEach replacement is atomic. Multi-file configuration updates use backups and best-effort rollback rather than a single atomic directory transaction.\n\n\n\nKeep vault profiles metadata-only.\n\nProfiles identify backend and path but contain no passphrases or secret values; explicit pat…",
+          "lower": "these decisions describe the current implementation:\n\n\n\ndecision\n\nconsequence\n\n\n\n\n\nkeep format handling behind adapters.\n\nthe manager can share validation and encryption across formats. supported types and round-trip behavior still depend on the selected adapter.\n\n\n\nkeep v1 encrypted configuration separate from v2 secret storage.\n\nexisting configurations remain readable. moving credentials into a secret vault requires an explicit application or operator workflow.\n\n\n\nupdate local files through atomic replacement.\n\neach replacement is atomic. multi-file configuration updates use backups and best-effort rollback rather than a single atomic directory transaction.\n\n\n\nkeep vault profiles metadata-only.\n\nprofiles identify backend and path but contain no passphrases or secret values; explicit pat…"
+        },
+        {
+          "anchor": "",
+          "heading": "Quality Requirements",
+          "text": "The test suite exercises configuration and format behavior, V1 encryption, strict V2\nenvelope parsing, file-vault persistence, keyring backend selection, and the optional\nlocal agent and process runner. CI runs the suite on Linux, Windows, and macOS across\nPython 3.10 through 3.14. Agent behavior is POSIX-specific.\n\n\n\nScenario\n\nExpected result\n\n\n\n\n\nA caller reloads an existing V1 file with the correct password.\n\nThe manager returns the parsed configuration without converting its encryption format.\n\n\n\nTwo unlocked file-vault sessions attempt to modify the same vault.\n\nOnce one session writes an update, the stale session raises VaultConflictError rather than overwriting it.\n\n\n\nThe OS keyring is unavailable or unsupported.\n\nThe operation raises SecretStoreUnavailableError rather than reporti…",
+          "lower": "the test suite exercises configuration and format behavior, v1 encryption, strict v2\nenvelope parsing, file-vault persistence, keyring backend selection, and the optional\nlocal agent and process runner. ci runs the suite on linux, windows, and macos across\npython 3.10 through 3.14. agent behavior is posix-specific.\n\n\n\nscenario\n\nexpected result\n\n\n\n\n\na caller reloads an existing v1 file with the correct password.\n\nthe manager returns the parsed configuration without converting its encryption format.\n\n\n\ntwo unlocked file-vault sessions attempt to modify the same vault.\n\nonce one session writes an update, the stale session raises vaultconflicterror rather than overwriting it.\n\n\n\nthe os keyring is unavailable or unsupported.\n\nthe operation raises secretstoreunavailableerror rather than reporti…"
+        },
+        {
+          "anchor": "",
+          "heading": "Risks and Technical Debt",
+          "text": "Runtime exposure: Decrypted values exist in the calling process. Closing a\nfile-vault session clears its mapping but cannot guarantee wiping Python strings or\ncopies. Treat rendered output and child-process environments as disclosures when they\ninclude sensitive values.\n\n\nRecovery: A lost file-vault passphrase cannot be reset. Keep a protected encrypted\nbackup and retain the passphrase under separate controls. Keyring availability and\nrecovery depend on the OS backend.\n\n\nMulti-file scope: Manager-level encryption changes act on loaded entries.\nAuto-loading logs individual failures and can leave entries unloaded. Verify the\nexpected file set and encryption status before and after a bulk change.\n\n\nAgent trust boundary: Same-user processes may be able to access the private agent\nsocket or in…",
+          "lower": "runtime exposure: decrypted values exist in the calling process. closing a\nfile-vault session clears its mapping but cannot guarantee wiping python strings or\ncopies. treat rendered output and child-process environments as disclosures when they\ninclude sensitive values.\n\n\nrecovery: a lost file-vault passphrase cannot be reset. keep a protected encrypted\nbackup and retain the passphrase under separate controls. keyring availability and\nrecovery depend on the os backend.\n\n\nmulti-file scope: manager-level encryption changes act on loaded entries.\nauto-loading logs individual failures and can leave entries unloaded. verify the\nexpected file set and encryption status before and after a bulk change.\n\n\nagent trust boundary: same-user processes may be able to access the private agent\nsocket or in…"
+        },
+        {
+          "anchor": "",
+          "heading": "Glossary",
+          "text": "Term\n\nMeaning\n\n\n\n\n\nConfig entry\n\nA named configuration mapping held by ConfigManager.\n\n\n\nSensitive path\n\nA schema-derived dotted path that identifies a value for optional obscuring.\n\n\n\nSecret store\n\nA backend that reads, writes, and deletes opaque string values by name.\n\n\n\nEnvelope\n\nThe versioned on-disk representation of a V2 file vault, containing metadata and ciphertext.\n\n\n\nVault profile\n\nNon-secret metadata naming a backend and path for a vault.\n\n\n\nLocal agent\n\nA locked-on-start POSIX process that serves unlocked FileVault sessions over a private Unix socket.\n\n\n\nAgent-required\n\nA CLI mode that uses only the local agent and fails without prompting or direct-vault fallback.\n\n\n\nRuntime secret file\n\nAn opt-in random owner-only file that temporarily carries a secret to a path-only child pr…",
+          "lower": "term\n\nmeaning\n\n\n\n\n\nconfig entry\n\na named configuration mapping held by configmanager.\n\n\n\nsensitive path\n\na schema-derived dotted path that identifies a value for optional obscuring.\n\n\n\nsecret store\n\na backend that reads, writes, and deletes opaque string values by name.\n\n\n\nenvelope\n\nthe versioned on-disk representation of a v2 file vault, containing metadata and ciphertext.\n\n\n\nvault profile\n\nnon-secret metadata naming a backend and path for a vault.\n\n\n\nlocal agent\n\na locked-on-start posix process that serves unlocked filevault sessions over a private unix socket.\n\n\n\nagent-required\n\na cli mode that uses only the local agent and fails without prompting or direct-vault fallback.\n\n\n\nruntime secret file\n\nan opt-in random owner-only file that temporarily carries a secret to a path-only child pr…"
+        }
+      ]
+    },
+    {
+      "url": "/tools/vaultconfig/changelog/",
+      "title": "vaultconfig Changelog",
+      "snippet": "Added encrypted FileVault secrets and a locked-on-start local agent with controlled child-process secret delivery\nChanged core CLI imports t …",
+      "sections": [
+        {
+          "anchor": "",
+          "heading": "Added",
+          "text": "Added encrypted FileVault secrets and a locked-on-start local agent with controlled child-process secret delivery",
+          "lower": "added encrypted filevault secrets and a locked-on-start local agent with controlled child-process secret delivery"
+        },
+        {
+          "anchor": "",
+          "heading": "Changed",
+          "text": "Changed core CLI imports to remain available on Windows while keeping the optional agent POSIX-only\n\n\nChanged the minimum Click dependency to 8.2 for current CLI behavior",
+          "lower": "changed core cli imports to remain available on windows while keeping the optional agent posix-only\n\n\nchanged the minimum click dependency to 8.2 for current cli behavior"
+        },
+        {
+          "anchor": "",
+          "heading": "Security",
+          "text": "Secured agent frame handling with 64 KiB requests, 16 MiB responses, and a 250 ms stalled-client timeout",
+          "lower": "secured agent frame handling with 64 kib requests, 16 mib responses, and a 250 ms stalled-client timeout"
+        },
+        {
+          "anchor": "",
+          "heading": "Documentation",
+          "text": "Documented agent security, platform boundaries, and supported secret-delivery behavior\n\n\nDocumented example links to the current Markdown documentation pages",
+          "lower": "documented agent security, platform boundaries, and supported secret-delivery behavior\n\n\ndocumented example links to the current markdown documentation pages"
+        },
+        {
+          "anchor": "",
+          "heading": "Added",
+          "text": "Added a configurable FileVault minimum passphrase length, defaulting to 12, with structured policy errors",
+          "lower": "added a configurable filevault minimum passphrase length, defaulting to 12, with structured policy errors"
+        },
+        {
+          "anchor": "",
+          "heading": "Added",
+          "text": "Added safe FileVault metadata inspection and create-only secret creation",
+          "lower": "added safe filevault metadata inspection and create-only secret creation"
+        },
+        {
+          "anchor": "",
+          "heading": "Changed",
+          "text": "Changed new-vault Argon2id policy to pin defaults at 2 operations and 64 MiB while preserving V2 compatibility\n\n\nChanged KeyringVault to probe backend availability without secrets and delete without a pre-read",
+          "lower": "changed new-vault argon2id policy to pin defaults at 2 operations and 64 mib while preserving v2 compatibility\n\n\nchanged keyringvault to probe backend availability without secrets and delete without a pre-read"
+        },
+        {
+          "anchor": "",
+          "heading": "Added",
+          "text": "Added FileVault and optional KeyringVault for storing named secrets outside\nconfiguration files",
+          "lower": "added filevault and optional keyringvault for storing named secrets outside\nconfiguration files"
+        },
+        {
+          "anchor": "",
+          "heading": "Changed",
+          "text": "BREAKING: Changed CLI format detection to require --format in directories with\nmixed configuration formats",
+          "lower": "breaking: changed cli format detection to require --format in directories with\nmixed configuration formats"
+        },
+        {
+          "anchor": "",
+          "heading": "Fixed",
+          "text": "Fixed handling of schema-marked sensitive fields inside nested configuration values\n\n\nFixed partial bulk encryption updates by attempting to restore files after a write\nfailure",
+          "lower": "fixed handling of schema-marked sensitive fields inside nested configuration values\n\n\nfixed partial bulk encryption updates by attempting to restore files after a write\nfailure"
+        },
+        {
+          "anchor": "",
+          "heading": "Removed",
+          "text": "BREAKING: Removed support for Python runtimes older than 3.10\n\n\nBREAKING: Removed vaultconfig init --encrypt; use encrypt-dir or\nencrypt-file instead",
+          "lower": "breaking: removed support for python runtimes older than 3.10\n\n\nbreaking: removed vaultconfig init --encrypt; use encrypt-dir or\nencrypt-file instead"
+        },
+        {
+          "anchor": "",
+          "heading": "Security",
+          "text": "Secured V1 parsing against trailing data and limited password-provider commands to 30\nseconds",
+          "lower": "secured v1 parsing against trailing data and limited password-provider commands to 30\nseconds"
+        },
+        {
+          "anchor": "",
+          "heading": "Documentation",
+          "text": "Documented how configuration, encrypted files, and the two secret backends fit\ntogether",
+          "lower": "documented how configuration, encrypted files, and the two secret backends fit\ntogether"
+        }
+      ]
+    },
+    {
+      "url": "/tools/vaultconfig/cli/",
+      "title": "vaultconfig Command-line reference",
+      "snippet": "The vaultconfig command manages configuration files. Run vaultconfig --help or\nvaultconfig <command> --help for the options supported by the …",
+      "sections": [
+        {
+          "anchor": "",
+          "heading": "Command-line reference",
+          "text": "The vaultconfig command manages configuration files. Run vaultconfig --help or\nvaultconfig <command> --help for the options supported by the installed version.",
+          "lower": "the vaultconfig command manages configuration files. run vaultconfig --help or\nvaultconfig <command> --help for the options supported by the installed version."
+        },
+        {
+          "anchor": "",
+          "heading": "Directory and format selection",
+          "text": "If no directory is supplied, the CLI uses its platform default: ~/.config/vaultconfig\non Linux and macOS, or %APPDATA%\\vaultconfig on Windows. VAULTCONFIG_DIR overrides\nthat default.\n\nCommands expose different directory option aliases: for example, init and set use\n-d, while get, create, and export use -C. Most accept the long option\n--config-dir; list instead uses --dir and also accepts a positional directory.\nCheck the command-specific help rather than assuming short aliases are uniform.\n\nCommands that autodetect the configuration format accept a single format in the\ndirectory. If multiple formats are present, specify --format. TOML is used as the\ndefault when no format is detected. Managed YAML files support .yaml and .yml.",
+          "lower": "if no directory is supplied, the cli uses its platform default: ~/.config/vaultconfig\non linux and macos, or %appdata%\\vaultconfig on windows. vaultconfig_dir overrides\nthat default.\n\ncommands expose different directory option aliases: for example, init and set use\n-d, while get, create, and export use -c. most accept the long option\n--config-dir; list instead uses --dir and also accepts a positional directory.\ncheck the command-specific help rather than assuming short aliases are uniform.\n\ncommands that autodetect the configuration format accept a single format in the\ndirectory. if multiple formats are present, specify --format. toml is used as the\ndefault when no format is detected. managed yaml files support .yaml and .yml."
+        },
+        {
+          "anchor": "",
+          "heading": "Create and read configurations",
+          "text": "vaultconfig init --config-dir ./app-config --format toml\nvaultconfig set --config-dir ./app-config --create database host=localhost port=5432\nvaultconfig get --config-dir ./app-config database host\nvaultconfig show --config-dir ./app-config database --output json\nvaultconfig list --dir ./app-config --output plain\n\n\n\n\ninit creates the directory and reports the format used for that invocation. It does\nnot persist a format setting or enable encryption. set --create creates the\nconfiguration when it is absent. get and show can reveal values that were previously\nobscured when passed --reveal.\n\nUse --obscure only when you explicitly want reversible concealment of an assigned\nstring:\n\nvaultconfig set --config-dir ./app-config --obscure database password=VALUE\n\n\n\n\nThis is not a substitute for enc…",
+          "lower": "vaultconfig init --config-dir ./app-config --format toml\nvaultconfig set --config-dir ./app-config --create database host=localhost port=5432\nvaultconfig get --config-dir ./app-config database host\nvaultconfig show --config-dir ./app-config database --output json\nvaultconfig list --dir ./app-config --output plain\n\n\n\n\ninit creates the directory and reports the format used for that invocation. it does\nnot persist a format setting or enable encryption. set --create creates the\nconfiguration when it is absent. get and show can reveal values that were previously\nobscured when passed --reveal.\n\nuse --obscure only when you explicitly want reversible concealment of an assigned\nstring:\n\nvaultconfig set --config-dir ./app-config --obscure database password=value\n\n\n\n\nthis is not a substitute for enc…"
+        },
+        {
+          "anchor": "",
+          "heading": "Import and export",
+          "text": "vaultconfig import --config-dir ./app-config database --from-file database.json\nvaultconfig export --config-dir ./app-config database --export-format json --output database.json\n\n\n\n\nImport accepts JSON, YAML, TOML, or INI. It autodetects the input format when\n--import-format is omitted and refuses to replace an existing configuration unless\n--overwrite is supplied. Export supports JSON, YAML, and TOML. Both commands support\nrepeated --include and --exclude filters; export also supports --reveal.",
+          "lower": "vaultconfig import --config-dir ./app-config database --from-file database.json\nvaultconfig export --config-dir ./app-config database --export-format json --output database.json\n\n\n\n\nimport accepts json, yaml, toml, or ini. it autodetects the input format when\n--import-format is omitted and refuses to replace an existing configuration unless\n--overwrite is supplied. export supports json, yaml, and toml. both commands support\nrepeated --include and --exclude filters; export also supports --reveal."
+        },
+        {
+          "anchor": "",
+          "heading": "Execute with environment variables",
+          "text": "run flattens nested values, normalizes dotted and hyphenated keys to underscores, and\nconverts keys to uppercase by default. Its prefix defaults to the empty string, not the\nconfiguration name.\n\nvaultconfig run --config-dir ./app-config --prefix DB_ database python app.py\nvaultconfig run --config-dir ./app-config --no-uppercase database python app.py\nvaultconfig run --config-dir ./app-config --no-override database python app.py\n\n\n\n\nexport-env supports Bash, Zsh, Fish, Nushell, and PowerShell. Use --dry-run to\ninspect a preview before evaluating generated shell commands. Its default prefix is also\nempty.\n\nvaultconfig export-env --config-dir ./app-config database --prefix DB_ --shell bash --dry-run\n\n\n\n\nBoth run and export-env support --uppercase and --no-uppercase.",
+          "lower": "run flattens nested values, normalizes dotted and hyphenated keys to underscores, and\nconverts keys to uppercase by default. its prefix defaults to the empty string, not the\nconfiguration name.\n\nvaultconfig run --config-dir ./app-config --prefix db_ database python app.py\nvaultconfig run --config-dir ./app-config --no-uppercase database python app.py\nvaultconfig run --config-dir ./app-config --no-override database python app.py\n\n\n\n\nexport-env supports bash, zsh, fish, nushell, and powershell. use --dry-run to\ninspect a preview before evaluating generated shell commands. its default prefix is also\nempty.\n\nvaultconfig export-env --config-dir ./app-config database --prefix db_ --shell bash --dry-run\n\n\n\n\nboth run and export-env support --uppercase and --no-uppercase."
+        },
+        {
+          "anchor": "",
+          "heading": "Configuration-file encryption",
+          "text": "The CLI provides V1 configuration-file encryption separately from directory\ninitialization. create --encrypted creates one encrypted configuration. encrypt set\nsets or changes directory-level encryption for the loaded configurations;\nencrypt check reports status, and encrypt remove removes encryption. The\nencrypt-file, decrypt-file, encrypt-dir, and decrypt-dir commands offer file-\nand directory-level operations.\n\nvaultconfig create --config-dir ./app-config --encrypted database\nvaultconfig encrypt set --config-dir ./app-config\nvaultconfig encrypt check --config-dir ./app-config\n\n\n\n\nPassword prompts and password-related environment variables are described in\nSecurity model. V1 configuration encryption is distinct from the V2 FileVault format.",
+          "lower": "the cli provides v1 configuration-file encryption separately from directory\ninitialization. create --encrypted creates one encrypted configuration. encrypt set\nsets or changes directory-level encryption for the loaded configurations;\nencrypt check reports status, and encrypt remove removes encryption. the\nencrypt-file, decrypt-file, encrypt-dir, and decrypt-dir commands offer file-\nand directory-level operations.\n\nvaultconfig create --config-dir ./app-config --encrypted database\nvaultconfig encrypt set --config-dir ./app-config\nvaultconfig encrypt check --config-dir ./app-config\n\n\n\n\npassword prompts and password-related environment variables are described in\nsecurity model. v1 configuration encryption is distinct from the v2 filevault format."
+        },
+        {
+          "anchor": "",
+          "heading": "FileVault secrets and local agent",
+          "text": "secret init creates an empty V2 FileVault. Use --vault-file PATH for an explicit\npath or --vault NAME for a metadata-only profile in vaults.toml. secret create\nrefuses to replace an existing name, while secret set may replace it. Values are\nentered at a hidden prompt by default, or supplied through --stdin or --fd FD.\nSecret values are not accepted as positional or option arguments.\n\nsecret get NAME checks for the named secret without printing its value. Add --stdout\nonly when the receiving command or pipeline should receive the value. Add\n--agent-required to fail immediately if the local agent is unavailable or locked. That\nmode never prompts and never falls back to opening FileVault directly. secret list,\nsecret inspect, secret delete, and secret passwd list names, report non-secret\nvau…",
+          "lower": "secret init creates an empty v2 filevault. use --vault-file path for an explicit\npath or --vault name for a metadata-only profile in vaults.toml. secret create\nrefuses to replace an existing name, while secret set may replace it. values are\nentered at a hidden prompt by default, or supplied through --stdin or --fd fd.\nsecret values are not accepted as positional or option arguments.\n\nsecret get name checks for the named secret without printing its value. add --stdout\nonly when the receiving command or pipeline should receive the value. add\n--agent-required to fail immediately if the local agent is unavailable or locked. that\nmode never prompts and never falls back to opening filevault directly. secret list,\nsecret inspect, secret delete, and secret passwd list names, report non-secret\nvau…"
+        }
+      ]
+    },
+    {
+      "url": "/tools/vaultconfig/examples/synology-backup/",
+      "title": "vaultconfig Synology DSM backup deployment",
+      "snippet": "This guide describes a deployment pattern, not a claim that VaultConfig has been run on\nevery DSM version or Synology model. Verify filesyst …",
+      "sections": [
+        {
+          "anchor": "",
+          "heading": "Synology DSM backup deployment",
+          "text": "This guide describes a deployment pattern, not a claim that VaultConfig has been run on\nevery DSM version or Synology model. Verify filesystem permissions, runtime mounts,\nscheduler environments, and package paths on the target NAS.",
+          "lower": "this guide describes a deployment pattern, not a claim that vaultconfig has been run on\nevery dsm version or synology model. verify filesystem permissions, runtime mounts,\nscheduler environments, and package paths on the target nas."
+        },
+        {
+          "anchor": "",
+          "heading": "Separate operating-system users",
+          "text": "Use one account for backup data and credentials, such as backupsvc, and a different\naccount for coding tools, such as pisvc. Do not grant the coding account access to the\nbackup vault or agent runtime directory. The agent’s access boundary is the OS user, not\nan individual process or secret.\n\n\n\nResource\n\nbackupsvc\n\npisvc\n\n\n\n\n\nBackup FileVault and profile\n\nRead/write\n\nNone\n\n\n\nAgent socket and runtime directory\n\nRead/write\n\nNone\n\n\n\nIMAP, GitHub, and ChatGPT backup data\n\nRequired access\n\nNone unless explicitly needed\n\n\n\nCoding projects\n\nNone unless explicitly needed\n\nRead/write\n\n\n\nBackup credentials\n\nYes\n\nNo\n\n\n\n\n\nCreate the V2 FileVault and profile as backupsvc. Keep the encrypted vault, profile,\nand parent directories accessible only to that account. The profile contains metadata\nonly:\n\n[ba…",
+          "lower": "use one account for backup data and credentials, such as backupsvc, and a different\naccount for coding tools, such as pisvc. do not grant the coding account access to the\nbackup vault or agent runtime directory. the agent’s access boundary is the os user, not\nan individual process or secret.\n\n\n\nresource\n\nbackupsvc\n\npisvc\n\n\n\n\n\nbackup filevault and profile\n\nread/write\n\nnone\n\n\n\nagent socket and runtime directory\n\nread/write\n\nnone\n\n\n\nimap, github, and chatgpt backup data\n\nrequired access\n\nnone unless explicitly needed\n\n\n\ncoding projects\n\nnone unless explicitly needed\n\nread/write\n\n\n\nbackup credentials\n\nyes\n\nno\n\n\n\n\n\ncreate the v2 filevault and profile as backupsvc. keep the encrypted vault, profile,\nand parent directories accessible only to that account. the profile contains metadata\nonly:\n\n[ba…"
+        },
+        {
+          "anchor": "",
+          "heading": "Runtime directory setup",
+          "text": "All agent and client invocations must use the same runtime directory. Set\nVAULTCONFIG_RUNTIME_DIR in the boot task, manual unlock session, and scheduled jobs.\nFor example, an administrator may choose a per-user path below /tmp:\n\nexport VAULTCONFIG_RUNTIME_DIR=/tmp/vaultconfig-backupsvc\n\n\n\n\nCheck that the chosen path and its parent components are not symlinks, that the agent\ncan create it, and that the final directory is owned by backupsvc with mode 0700.\nThe agent rejects unsafe permissions and paths. Do not assume that a path named /tmp\nis volatile on a particular DSM release. The --require-volatile-runtime option accepts\nonly Linux mount information that verifies the selected runtime directory is on tmpfs\nor ramfs.\n\nA boot wrapper can set the environment and start the agent. Configure t…",
+          "lower": "all agent and client invocations must use the same runtime directory. set\nvaultconfig_runtime_dir in the boot task, manual unlock session, and scheduled jobs.\nfor example, an administrator may choose a per-user path below /tmp:\n\nexport vaultconfig_runtime_dir=/tmp/vaultconfig-backupsvc\n\n\n\n\ncheck that the chosen path and its parent components are not symlinks, that the agent\ncan create it, and that the final directory is owned by backupsvc with mode 0700.\nthe agent rejects unsafe permissions and paths. do not assume that a path named /tmp\nis volatile on a particular dsm release. the --require-volatile-runtime option accepts\nonly linux mount information that verifies the selected runtime directory is on tmpfs\nor ramfs.\n\na boot wrapper can set the environment and start the agent. configure t…"
+        },
+        {
+          "anchor": "",
+          "heading": "Manual unlock after reboot",
+          "text": "After reboot, connect as backupsvc and unlock the vault interactively. Use the same\nruntime directory selected by the boot task:\n\nexport VAULTCONFIG_RUNTIME_DIR=/tmp/vaultconfig-backupsvc\n/path/to/backupsvc/venv/bin/vaultconfig agent status\n/path/to/backupsvc/venv/bin/vaultconfig agent unlock backup\n\n\n\n\nThe passphrase prompt does not echo the input. The default TTL is 0, meaning no\nautomatic expiry. To limit an unlock session, pass a duration such as --ttl 8h.\nagent lock locks all sessions, and agent stop locks sessions before stopping the\nagent. Scheduled jobs using --agent-required fail without prompting if the service is\nstopped or locked.",
+          "lower": "after reboot, connect as backupsvc and unlock the vault interactively. use the same\nruntime directory selected by the boot task:\n\nexport vaultconfig_runtime_dir=/tmp/vaultconfig-backupsvc\n/path/to/backupsvc/venv/bin/vaultconfig agent status\n/path/to/backupsvc/venv/bin/vaultconfig agent unlock backup\n\n\n\n\nthe passphrase prompt does not echo the input. the default ttl is 0, meaning no\nautomatic expiry. to limit an unlock session, pass a duration such as --ttl 8h.\nagent lock locks all sessions, and agent stop locks sessions before stopping the\nagent. scheduled jobs using --agent-required fail without prompting if the service is\nstopped or locked."
+        },
+        {
+          "anchor": "",
+          "heading": "DSM Task Scheduler examples",
+          "text": "Ensure each task runs as backupsvc, uses the same profile and runtime configuration,\nand invokes the intended virtual environment executable.",
+          "lower": "ensure each task runs as backupsvc, uses the same profile and runtime configuration,\nand invokes the intended virtual environment executable."
+        },
+        {
+          "anchor": "",
+          "heading": "Hourly IMAP synchronization",
+          "text": "Configure mbsync with a PassCmd that explicitly asks the agent for the password. For\nexample:\n\nIMAPAccount personal\nHost imap.example.net\nUser backup@example.net\nPassCmd \"env VAULTCONFIG_RUNTIME_DIR=/tmp/vaultconfig-backupsvc /path/to/backupsvc/venv/bin/vaultconfig secret get --vault backup --agent-required --stdout imap/personal\"\nTLSType IMAPS\n\n\n\n\nStdout is the deliberate boundary that delivers the secret to mbsync. The scheduler\ntask can run:\n\n/path/to/backupsvc/venv/bin/mbsync -a",
+          "lower": "configure mbsync with a passcmd that explicitly asks the agent for the password. for\nexample:\n\nimapaccount personal\nhost imap.example.net\nuser backup@example.net\npasscmd \"env vaultconfig_runtime_dir=/tmp/vaultconfig-backupsvc /path/to/backupsvc/venv/bin/vaultconfig secret get --vault backup --agent-required --stdout imap/personal\"\ntlstype imaps\n\n\n\n\nstdout is the deliberate boundary that delivers the secret to mbsync. the scheduler\ntask can run:\n\n/path/to/backupsvc/venv/bin/mbsync -a"
+        },
+        {
+          "anchor": "",
+          "heading": "Daily GitHub backup",
+          "text": "If the backup program accepts an environment variable, inject only the token it needs:\n\nexport VAULTCONFIG_RUNTIME_DIR=/tmp/vaultconfig-backupsvc\n/path/to/backupsvc/venv/bin/vaultconfig secret run \\\n    --vault backup \\\n    --agent-required \\\n    --env GH_TOKEN=github/personal \\\n    -- /path/to/github-backup --output /volume1/backup/github\n\n\n\n\nThe child and its descendants can read or copy GH_TOKEN. Prefer stdin or a supported\nfile descriptor when the program offers those interfaces. VaultConfig does not\nsubstitute secrets into argv or invoke a shell for the child.",
+          "lower": "if the backup program accepts an environment variable, inject only the token it needs:\n\nexport vaultconfig_runtime_dir=/tmp/vaultconfig-backupsvc\n/path/to/backupsvc/venv/bin/vaultconfig secret run \\\n    --vault backup \\\n    --agent-required \\\n    --env gh_token=github/personal \\\n    -- /path/to/github-backup --output /volume1/backup/github\n\n\n\n\nthe child and its descendants can read or copy gh_token. prefer stdin or a supported\nfile descriptor when the program offers those interfaces. vaultconfig does not\nsubstitute secrets into argv or invoke a shell for the child."
+        },
+        {
+          "anchor": "",
+          "heading": "ChatGPT exporter",
+          "text": "Use the exporter’s supported secret input. If it accepts an environment variable:\n\nexport VAULTCONFIG_RUNTIME_DIR=/tmp/vaultconfig-backupsvc\n/path/to/backupsvc/venv/bin/vaultconfig secret run \\\n    --vault backup \\\n    --agent-required \\\n    --env CHATGPT_TOKEN=chatgpt/session \\\n    -- /path/to/chatgpt-exporter --output /volume1/backup/chatgpt\n\n\n\n\nUse stdin or a file descriptor instead when supported. If the exporter requires a path,\na runtime file is a last resort:\n\n/path/to/backupsvc/venv/bin/vaultconfig secret run \\\n    --vault backup \\\n    --agent-required \\\n    --runtime-file CHATGPT_TOKEN_FILE=chatgpt/session \\\n    --require-volatile-runtime \\\n    -- /path/to/chatgpt-exporter\n\n\n\n\nThe exporter must use CHATGPT_TOKEN_FILE as its token-file path. secret run sets\nthis variable for the c…",
+          "lower": "use the exporter’s supported secret input. if it accepts an environment variable:\n\nexport vaultconfig_runtime_dir=/tmp/vaultconfig-backupsvc\n/path/to/backupsvc/venv/bin/vaultconfig secret run \\\n    --vault backup \\\n    --agent-required \\\n    --env chatgpt_token=chatgpt/session \\\n    -- /path/to/chatgpt-exporter --output /volume1/backup/chatgpt\n\n\n\n\nuse stdin or a file descriptor instead when supported. if the exporter requires a path,\na runtime file is a last resort:\n\n/path/to/backupsvc/venv/bin/vaultconfig secret run \\\n    --vault backup \\\n    --agent-required \\\n    --runtime-file chatgpt_token_file=chatgpt/session \\\n    --require-volatile-runtime \\\n    -- /path/to/chatgpt-exporter\n\n\n\n\nthe exporter must use chatgpt_token_file as its token-file path. secret run sets\nthis variable for the c…"
+        },
+        {
+          "anchor": "",
+          "heading": "Deployment checks on the target NAS",
+          "text": "Before relying on scheduled backups, verify these items on the actual DSM installation:\n\n\nThe boot task runs as backupsvc and starts the agent locked.\n\n\nThe profile, vault, and runtime directory have the intended owner and permissions.\n\n\nThe same VAULTCONFIG_RUNTIME_DIR is used by startup, unlock, and jobs.\n\n\nManual post-reboot unlock works and does not leave a passphrase in a script, argument\nlist, or environment variable.\n\n\nagent lock blocks a subsequent secret get --agent-required request.\n\n\nIMAP, GitHub, and ChatGPT jobs fail closed when the agent is unavailable or locked,\nand complete only after manual unlock.\n\n\nThe runtime mount is verified through /proc/self/mountinfo before enabling\n--require-volatile-runtime.\n\n\nEncrypted vault backups can be restored with the separately protected…",
+          "lower": "before relying on scheduled backups, verify these items on the actual dsm installation:\n\n\nthe boot task runs as backupsvc and starts the agent locked.\n\n\nthe profile, vault, and runtime directory have the intended owner and permissions.\n\n\nthe same vaultconfig_runtime_dir is used by startup, unlock, and jobs.\n\n\nmanual post-reboot unlock works and does not leave a passphrase in a script, argument\nlist, or environment variable.\n\n\nagent lock blocks a subsequent secret get --agent-required request.\n\n\nimap, github, and chatgpt jobs fail closed when the agent is unavailable or locked,\nand complete only after manual unlock.\n\n\nthe runtime mount is verified through /proc/self/mountinfo before enabling\n--require-volatile-runtime.\n\n\nencrypted vault backups can be restored with the separately protected…"
+        }
+      ]
+    },
+    {
+      "url": "/tools/vaultconfig/examples/",
+      "title": "vaultconfig Examples",
+      "snippet": "These examples use APIs and commands included in VaultConfig. For complete behavior and\nsecurity limits, see Quick start, Command-line refer …",
+      "sections": [
+        {
+          "anchor": "",
+          "heading": "Examples",
+          "text": "These examples use APIs and commands included in VaultConfig. For complete behavior and\nsecurity limits, see Quick start, Command-line reference, and Security model.\n\nFor the dedicated-user Synology Task Scheduler pattern, see\nSynology DSM backup deployment.",
+          "lower": "these examples use apis and commands included in vaultconfig. for complete behavior and\nsecurity limits, see quick start, command-line reference, and security model.\n\nfor the dedicated-user synology task scheduler pattern, see\nsynology dsm backup deployment."
+        },
+        {
+          "anchor": "",
+          "heading": "Schema-marked sensitive configuration",
+          "text": "A schema must explicitly mark a value sensitive. That value is then obscured when saved\nand revealed by ConfigEntry.get:\n\nfrom pathlib import Path\nfrom vaultconfig import ConfigManager, FieldDef, create_simple_schema\n\nschema = create_simple_schema({\"password\": FieldDef(str, sensitive=True)})\nmanager = ConfigManager(\n    config_dir=Path(\"./app-config\"),\n    format=\"toml\",\n    schema=schema,\n)\nmanager.add_config(\"database\", {\"password\": \"value supplied by the application\"})\n\nentry = manager.get_config(\"database\")\nif entry is not None:\n    password = entry.get(\"password\")\n\n\n\n\nObscuring is reversible and does not protect the value from someone who can read the\nfile and use the package. Use encrypted storage when protection at rest is required.",
+          "lower": "a schema must explicitly mark a value sensitive. that value is then obscured when saved\nand revealed by configentry.get:\n\nfrom pathlib import path\nfrom vaultconfig import configmanager, fielddef, create_simple_schema\n\nschema = create_simple_schema({\"password\": fielddef(str, sensitive=true)})\nmanager = configmanager(\n    config_dir=path(\"./app-config\"),\n    format=\"toml\",\n    schema=schema,\n)\nmanager.add_config(\"database\", {\"password\": \"value supplied by the application\"})\n\nentry = manager.get_config(\"database\")\nif entry is not none:\n    password = entry.get(\"password\")\n\n\n\n\nobscuring is reversible and does not protect the value from someone who can read the\nfile and use the package. use encrypted storage when protection at rest is required."
+        },
+        {
+          "anchor": "",
+          "heading": "Import, inspect, and execute from the CLI",
+          "text": "vaultconfig import --config-dir ./app-config database --from-file database.yaml\nvaultconfig show --config-dir ./app-config database --output json\nvaultconfig run --config-dir ./app-config --prefix DB_ database python app.py\n\n\n\n\nThe run prefix defaults to the empty string. Use vaultconfig run --help for the\ncurrent options.",
+          "lower": "vaultconfig import --config-dir ./app-config database --from-file database.yaml\nvaultconfig show --config-dir ./app-config database --output json\nvaultconfig run --config-dir ./app-config --prefix db_ database python app.py\n\n\n\n\nthe run prefix defaults to the empty string. use vaultconfig run --help for the\ncurrent options."
+        },
+        {
+          "anchor": "",
+          "heading": "Store a secret in a file vault",
+          "text": "Initialize a new vault once, then explicitly unlock it for operations:\n\nfrom getpass import getpass\nfrom pathlib import Path\nfrom vaultconfig.secrets import FileVault\n\nvault = FileVault(Path.home() / \".local/share/example/credentials.vault\")\nvault.initialize(getpass(\"Choose a passphrase: \"))\n\nwith vault.open(getpass(\"Unlock the vault: \")) as store:\n    store.set_secret(\"service-token\", \"value supplied by the application\")\n\n\n\n\nInitialization refuses to overwrite an existing vault. For repeatedly run programs,\nprovision the vault separately and do not call initialize on every startup.",
+          "lower": "initialize a new vault once, then explicitly unlock it for operations:\n\nfrom getpass import getpass\nfrom pathlib import path\nfrom vaultconfig.secrets import filevault\n\nvault = filevault(path.home() / \".local/share/example/credentials.vault\")\nvault.initialize(getpass(\"choose a passphrase: \"))\n\nwith vault.open(getpass(\"unlock the vault: \")) as store:\n    store.set_secret(\"service-token\", \"value supplied by the application\")\n\n\n\n\ninitialization refuses to overwrite an existing vault. for repeatedly run programs,\nprovision the vault separately and do not call initialize on every startup."
+        },
+        {
+          "anchor": "",
+          "heading": "Use an OS keyring",
+          "text": "from vaultconfig.secrets import KeyringVault\n\nstore = KeyringVault(service=\"example:mail\")\nstore.set_secret(\"alice@example.net\", \"value supplied by the application\")\nsecret = store.get_secret(\"alice@example.net\")\n\n\n\n\nInstall vaultconfig[keyring] and configure an accepted native OS keyring before using\nthis example. Keyring availability and access policy depend on the operating system and\nuser session.",
+          "lower": "from vaultconfig.secrets import keyringvault\n\nstore = keyringvault(service=\"example:mail\")\nstore.set_secret(\"alice@example.net\", \"value supplied by the application\")\nsecret = store.get_secret(\"alice@example.net\")\n\n\n\n\ninstall vaultconfig[keyring] and configure an accepted native os keyring before using\nthis example. keyring availability and access policy depend on the operating system and\nuser session."
+        }
+      ]
+    },
+    {
+      "url": "/tools/vaultconfig/",
+      "title": "VaultConfig documentation",
+      "snippet": "VaultConfig manages named application configuration files and provides a separate API\nfor storing secrets. TOML and INI are available with t …",
+      "sections": [
+        {
+          "anchor": "",
+          "heading": "VaultConfig documentation",
+          "text": "VaultConfig manages named application configuration files and provides a separate API\nfor storing secrets. TOML and INI are available with the core installation. YAML support\nis optional.\n\nConfiguration values are not automatically protected just because they are passwords.\nSchema-marked sensitive fields and explicit CLI obscuring use reversible concealment.\nUse configuration-file encryption or the dedicated secret-storage APIs when protection\nat rest is required.",
+          "lower": "vaultconfig manages named application configuration files and provides a separate api\nfor storing secrets. toml and ini are available with the core installation. yaml support\nis optional.\n\nconfiguration values are not automatically protected just because they are passwords.\nschema-marked sensitive fields and explicit cli obscuring use reversible concealment.\nuse configuration-file encryption or the dedicated secret-storage apis when protection\nat rest is required."
+        },
+        {
+          "anchor": "",
+          "heading": "Short example",
+          "text": "This doctest creates a temporary TOML configuration, reads it back, and removes the\ntemporary directory when finished:\n\n>>> from tempfile import TemporaryDirectory\n>>> from vaultconfig import ConfigManager\n>>> with TemporaryDirectory() as directory:\n...     manager = ConfigManager(directory)\n...     manager.add_config(\"demo\", {\"endpoint\": \"https://example.test\"})\n...     entry = manager.get_config(\"demo\")\n...     print(entry.get(\"endpoint\"))\nhttps://example.test\n\n\n\n\n\nUser guide\n\n\nInstallation\nOptional extras\n\nDevelopment and documentation\n\nVerify the installation\n\n\n\n\nQuick start\nManage configuration\n\nMark sensitive fields\n\nUse the CLI\n\nStore application secrets separately\n\n\n\n\nCommand-line reference\nDirectory and format selection\n\nCreate and read configurations\n\nImport and export\n\nExecute…",
+          "lower": "this doctest creates a temporary toml configuration, reads it back, and removes the\ntemporary directory when finished:\n\n>>> from tempfile import temporarydirectory\n>>> from vaultconfig import configmanager\n>>> with temporarydirectory() as directory:\n...     manager = configmanager(directory)\n...     manager.add_config(\"demo\", {\"endpoint\": \"https://example.test\"})\n...     entry = manager.get_config(\"demo\")\n...     print(entry.get(\"endpoint\"))\nhttps://example.test\n\n\n\n\n\nuser guide\n\n\ninstallation\noptional extras\n\ndevelopment and documentation\n\nverify the installation\n\n\n\n\nquick start\nmanage configuration\n\nmark sensitive fields\n\nuse the cli\n\nstore application secrets separately\n\n\n\n\ncommand-line reference\ndirectory and format selection\n\ncreate and read configurations\n\nimport and export\n\nexecute…"
+        }
+      ]
+    },
+    {
+      "url": "/tools/vaultconfig/installation/",
+      "title": "vaultconfig Installation",
+      "snippet": "VaultConfig supports Python 3.10 and later. Install the core package with pip:\n\npip install vaultconfig\n\n\n\n\nThe core installation includes T …",
+      "sections": [
+        {
+          "anchor": "",
+          "heading": "Installation",
+          "text": "VaultConfig supports Python 3.10 and later. Install the core package with pip:\n\npip install vaultconfig\n\n\n\n\nThe core installation includes TOML and INI handlers. Install optional integrations only\nwhen needed.",
+          "lower": "vaultconfig supports python 3.10 and later. install the core package with pip:\n\npip install vaultconfig\n\n\n\n\nthe core installation includes toml and ini handlers. install optional integrations only\nwhen needed."
+        },
+        {
+          "anchor": "",
+          "heading": "Optional extras",
+          "text": "pip install 'vaultconfig[yaml]'      # YAML configuration files\npip install 'vaultconfig[keyring]'   # KeyringVault integration\n\n\n\n\nYAML files may use either .yaml or .yml. KeyringVault also requires an available\nnative OS keyring backend accepted by VaultConfig. Installing the Python integration\ndoes not configure the operating-system keyring.",
+          "lower": "pip install 'vaultconfig[yaml]'      # yaml configuration files\npip install 'vaultconfig[keyring]'   # keyringvault integration\n\n\n\n\nyaml files may use either .yaml or .yml. keyringvault also requires an available\nnative os keyring backend accepted by vaultconfig. installing the python integration\ndoes not configure the operating-system keyring."
+        },
+        {
+          "anchor": "",
+          "heading": "Development and documentation",
+          "text": "The dev extra provides pytest, pytest-cov, Ruff, mypy, pre-commit, build, twine, and\nPyYAML. The docs extra provides Sphinx, MyST, the Read the Docs theme, autodoc type\nhints, and image support. These extras are separate.\n\nFrom a source checkout, install the complete contributor environment with:\n\npip install -e '.[dev,docs,yaml,keyring]'\n\n\n\n\nTo install only the documentation dependencies:\n\npip install -e '.[docs]'\n\n\n\n\nBuild the HTML documentation from the repository root with:\n\npython docs/make.py html\n\n\n\n\nOr use make -C docs html on systems with GNU Make. Both paths run Sphinx in nitpicky,\nwarnings-as-errors mode.",
+          "lower": "the dev extra provides pytest, pytest-cov, ruff, mypy, pre-commit, build, twine, and\npyyaml. the docs extra provides sphinx, myst, the read the docs theme, autodoc type\nhints, and image support. these extras are separate.\n\nfrom a source checkout, install the complete contributor environment with:\n\npip install -e '.[dev,docs,yaml,keyring]'\n\n\n\n\nto install only the documentation dependencies:\n\npip install -e '.[docs]'\n\n\n\n\nbuild the html documentation from the repository root with:\n\npython docs/make.py html\n\n\n\n\nor use make -c docs html on systems with gnu make. both paths run sphinx in nitpicky,\nwarnings-as-errors mode."
+        },
+        {
+          "anchor": "",
+          "heading": "Verify the installation",
+          "text": "vaultconfig --help\npython -c 'from vaultconfig import ConfigManager; print(ConfigManager)'\n\n\n\n\nFor secret-store prerequisites and platform limits, see Secret storage API.",
+          "lower": "vaultconfig --help\npython -c 'from vaultconfig import configmanager; print(configmanager)'\n\n\n\n\nfor secret-store prerequisites and platform limits, see secret storage api."
+        }
+      ]
+    },
+    {
+      "url": "/tools/vaultconfig/quickstart/",
+      "title": "vaultconfig Quick start",
+      "snippet": "This guide introduces the configuration API, sensitive-field handling, the CLI, and the\ndedicated secret-storage API. For installation optio …",
+      "sections": [
+        {
+          "anchor": "",
+          "heading": "Quick start",
+          "text": "This guide introduces the configuration API, sensitive-field handling, the CLI, and the\ndedicated secret-storage API. For installation options, see Installation.",
+          "lower": "this guide introduces the configuration api, sensitive-field handling, the cli, and the\ndedicated secret-storage api. for installation options, see installation."
+        },
+        {
+          "anchor": "",
+          "heading": "Manage configuration",
+          "text": "ConfigManager reads and writes named configuration files. TOML is the default format\nfor the Python API; choose ini or yaml explicitly when needed. The YAML dependency\nis optional.\n\nfrom pathlib import Path\nfrom vaultconfig import ConfigManager\n\nmanager = ConfigManager(config_dir=Path(\"./app-config\"), format=\"toml\")\nmanager.add_config(\n    \"database\",\n    {\"host\": \"localhost\", \"port\": 5432},\n)\n\nentry = manager.get_config(\"database\")\nif entry is not None:\n    print(entry.get(\"host\"))\n\n\n\n\nadd_config creates or updates a named entry. Pass overwrite=True when replacing a\nfile that exists on disk but is not already loaded. get_config returns None when the\nnamed file does not exist. Read failures for an existing file are reported rather than\ntreated as a missing configuration.",
+          "lower": "configmanager reads and writes named configuration files. toml is the default format\nfor the python api; choose ini or yaml explicitly when needed. the yaml dependency\nis optional.\n\nfrom pathlib import path\nfrom vaultconfig import configmanager\n\nmanager = configmanager(config_dir=path(\"./app-config\"), format=\"toml\")\nmanager.add_config(\n    \"database\",\n    {\"host\": \"localhost\", \"port\": 5432},\n)\n\nentry = manager.get_config(\"database\")\nif entry is not none:\n    print(entry.get(\"host\"))\n\n\n\n\nadd_config creates or updates a named entry. pass overwrite=true when replacing a\nfile that exists on disk but is not already loaded. get_config returns none when the\nnamed file does not exist. read failures for an existing file are reported rather than\ntreated as a missing configuration."
+        },
+        {
+          "anchor": "",
+          "heading": "Mark sensitive fields",
+          "text": "Values are not classified as sensitive by their names. A schema must mark fields\nexplicitly. Marked string values are obscured when saved and revealed through the\nConfigEntry API. This is reversible concealment, not encryption.\n\nfrom pathlib import Path\nfrom vaultconfig import ConfigManager, FieldDef, create_simple_schema\n\nschema = create_simple_schema({\"password\": FieldDef(str, sensitive=True)})\nmanager = ConfigManager(\n    config_dir=Path(\"./app-config\"),\n    format=\"toml\",\n    schema=schema,\n)\nmanager.add_config(\"database\", {\"password\": \"provided-at-runtime\"})\n\nentry = manager.get_config(\"database\")\nif entry is not None:\n    password = entry.get(\"password\")\n\n\n\n\nFor one-off CLI updates, vaultconfig set --obscure explicitly obscures the assigned\nvalue. Do not treat either mechanism as pr…",
+          "lower": "values are not classified as sensitive by their names. a schema must mark fields\nexplicitly. marked string values are obscured when saved and revealed through the\nconfigentry api. this is reversible concealment, not encryption.\n\nfrom pathlib import path\nfrom vaultconfig import configmanager, fielddef, create_simple_schema\n\nschema = create_simple_schema({\"password\": fielddef(str, sensitive=true)})\nmanager = configmanager(\n    config_dir=path(\"./app-config\"),\n    format=\"toml\",\n    schema=schema,\n)\nmanager.add_config(\"database\", {\"password\": \"provided-at-runtime\"})\n\nentry = manager.get_config(\"database\")\nif entry is not none:\n    password = entry.get(\"password\")\n\n\n\n\nfor one-off cli updates, vaultconfig set --obscure explicitly obscures the assigned\nvalue. do not treat either mechanism as pr…"
+        },
+        {
+          "anchor": "",
+          "heading": "Use the CLI",
+          "text": "vaultconfig init --config-dir ./app-config --format toml\nvaultconfig set --config-dir ./app-config --create database host=localhost port=5432\nvaultconfig get --config-dir ./app-config database host\nvaultconfig show --config-dir ./app-config database\n\n\n\n\nvaultconfig init creates the directory and reports the format used for that\ninvocation. It does not persist a format setting or enable encryption. Use\ncreate --encrypted or the encrypt commands for configuration-file encryption. See\nCommand-line reference for command signatures and option differences.",
+          "lower": "vaultconfig init --config-dir ./app-config --format toml\nvaultconfig set --config-dir ./app-config --create database host=localhost port=5432\nvaultconfig get --config-dir ./app-config database host\nvaultconfig show --config-dir ./app-config database\n\n\n\n\nvaultconfig init creates the directory and reports the format used for that\ninvocation. it does not persist a format setting or enable encryption. use\ncreate --encrypted or the encrypt commands for configuration-file encryption. see\ncommand-line reference for command signatures and option differences."
+        },
+        {
+          "anchor": "",
+          "heading": "Store application secrets separately",
+          "text": "For new application secrets, use FileVault or, where an accepted native keyring is\nconfigured, KeyringVault. A file vault must be initialized once and then explicitly\nunlocked:\n\nfrom getpass import getpass\nfrom pathlib import Path\nfrom vaultconfig.secrets import FileVault\n\nvault = FileVault(Path.home() / \".local/share/example/credentials.vault\")\n# Run only for a new vault. Existing vault files are not overwritten.\nvault.initialize(getpass(\"Choose a vault passphrase: \"))\n\nwith vault.open(getpass(\"Unlock the vault: \")) as store:\n    store.set_secret(\"mail:alice@example.net\", \"application password\")\n\n\n\n\nThe application obtains and supplies the passphrase. VaultConfig does not prompt or read\npassword environment variables implicitly for FileVault. See Secret storage API for\nrecovery, permissi…",
+          "lower": "for new application secrets, use filevault or, where an accepted native keyring is\nconfigured, keyringvault. a file vault must be initialized once and then explicitly\nunlocked:\n\nfrom getpass import getpass\nfrom pathlib import path\nfrom vaultconfig.secrets import filevault\n\nvault = filevault(path.home() / \".local/share/example/credentials.vault\")\n# run only for a new vault. existing vault files are not overwritten.\nvault.initialize(getpass(\"choose a vault passphrase: \"))\n\nwith vault.open(getpass(\"unlock the vault: \")) as store:\n    store.set_secret(\"mail:alice@example.net\", \"application password\")\n\n\n\n\nthe application obtains and supplies the passphrase. vaultconfig does not prompt or read\npassword environment variables implicitly for filevault. see secret storage api for\nrecovery, permissi…"
+        }
+      ]
+    },
+    {
+      "url": "/tools/vaultconfig/secrets/",
+      "title": "vaultconfig Secret storage API",
+      "snippet": "vaultconfig.secrets stores opaque string secrets separately from application\nconfiguration. It provides a passphrase-encrypted file vault an …",
+      "sections": [
+        {
+          "anchor": "",
+          "heading": "Secret storage API",
+          "text": "vaultconfig.secrets stores opaque string secrets separately from application\nconfiguration. It provides a passphrase-encrypted file vault and an optional\noperating-system keyring backend. It does not replace ConfigManager, V1\nconfiguration-file encryption, or password obscuring.",
+          "lower": "vaultconfig.secrets stores opaque string secrets separately from application\nconfiguration. it provides a passphrase-encrypted file vault and an optional\noperating-system keyring backend. it does not replace configmanager, v1\nconfiguration-file encryption, or password obscuring."
+        },
+        {
+          "anchor": "",
+          "heading": "Installation",
+          "text": "FileVault is included in the core installation. Install the optional keyring\nintegration to use KeyringVault:\n\npip install 'vaultconfig[keyring]'\n\n\n\n\nThe OS keyring must also be configured and available to the current user session. A\nheadless or locked session may make it unavailable.",
+          "lower": "filevault is included in the core installation. install the optional keyring\nintegration to use keyringvault:\n\npip install 'vaultconfig[keyring]'\n\n\n\n\nthe os keyring must also be configured and available to the current user session. a\nheadless or locked session may make it unavailable."
+        },
+        {
+          "anchor": "",
+          "heading": "Shared interface",
+          "text": "Both backends implement the SecretStore protocol:\n\nfrom typing import Protocol\n\n\nclass SecretStore(Protocol):\n    def get_secret(self, name: str) -> str | None: ...\n    def set_secret(self, name: str, value: str) -> None: ...\n    def delete_secret(self, name: str) -> bool: ...\n\n\n\n\nNames must be non-empty strings of at most 1024 characters. Values must be strings. A\nmissing secret returns None; deleting a missing secret returns False. Backend\nfailures raise SecretStoreUnavailableError rather than being treated as missing data.\nSecret values are not included in backend error messages.\n\nFileVault.open() also returns the optional CreateOnlySecretStore protocol, which\nadds create_secret(name, value) without making it a required member of SecretStore.\nFileVault checks for an existing name while…",
+          "lower": "both backends implement the secretstore protocol:\n\nfrom typing import protocol\n\n\nclass secretstore(protocol):\n    def get_secret(self, name: str) -> str | none: ...\n    def set_secret(self, name: str, value: str) -> none: ...\n    def delete_secret(self, name: str) -> bool: ...\n\n\n\n\nnames must be non-empty strings of at most 1024 characters. values must be strings. a\nmissing secret returns none; deleting a missing secret returns false. backend\nfailures raise secretstoreunavailableerror rather than being treated as missing data.\nsecret values are not included in backend error messages.\n\nfilevault.open() also returns the optional createonlysecretstore protocol, which\nadds create_secret(name, value) without making it a required member of secretstore.\nfilevault checks for an existing name while…"
+        },
+        {
+          "anchor": "",
+          "heading": "Passphrase-encrypted file vault",
+          "text": "Create a vault once, then explicitly unlock it for each operation. The application\nsupplies the passphrase; this API does not read environment variables or prompt\nimplicitly.\n\nfrom getpass import getpass\nfrom pathlib import Path\nfrom vaultconfig.secrets import FileVault\n\nvault = FileVault(Path.home() / \".local/share/example/credentials.vault\")\n\n# Run only when creating a new vault. Existing files are not overwritten.\nvault.initialize(getpass(\"Choose a vault passphrase: \"))\n\nwith vault.open(getpass(\"Unlock the vault: \")) as store:\n    store.set_secret(\"mail:alice@example.net\", \"application password\")\n    password = store.get_secret(\"mail:alice@example.net\")\n\n\n\n\nEach successful set_secret or delete_secret is committed immediately using an atomic\nreplacement. A stale concurrent session canno…",
+          "lower": "create a vault once, then explicitly unlock it for each operation. the application\nsupplies the passphrase; this api does not read environment variables or prompt\nimplicitly.\n\nfrom getpass import getpass\nfrom pathlib import path\nfrom vaultconfig.secrets import filevault\n\nvault = filevault(path.home() / \".local/share/example/credentials.vault\")\n\n# run only when creating a new vault. existing files are not overwritten.\nvault.initialize(getpass(\"choose a vault passphrase: \"))\n\nwith vault.open(getpass(\"unlock the vault: \")) as store:\n    store.set_secret(\"mail:alice@example.net\", \"application password\")\n    password = store.get_secret(\"mail:alice@example.net\")\n\n\n\n\neach successful set_secret or delete_secret is committed immediately using an atomic\nreplacement. a stale concurrent session canno…"
+        },
+        {
+          "anchor": "",
+          "heading": "Safe metadata inspection",
+          "text": "vault.inspect() performs the normal bounded file read, path/permission checks, and V2\nmetadata validation without decrypting the ciphertext. It returns the format, entry\ncount, KDF name, operations limit, and memory limit. It does not expose secret names or\nvalues.\n\ninfo = vault.inspect()\nprint(info.format, info.entry_count, info.kdf_name)",
+          "lower": "vault.inspect() performs the normal bounded file read, path/permission checks, and v2\nmetadata validation without decrypting the ciphertext. it returns the format, entry\ncount, kdf name, operations limit, and memory limit. it does not expose secret names or\nvalues.\n\ninfo = vault.inspect()\nprint(info.format, info.entry_count, info.kdf_name)"
+        },
+        {
+          "anchor": "",
+          "heading": "File protections and limits",
+          "text": "On POSIX, VaultConfig creates the containing directory with mode 0700 and vault and\nlock files with mode 0600. Existing directories and files are checked for ownership\nand permissions. Recognized symlinks and unsafe paths are rejected. On Windows, this\nbackend does not audit or change access-control lists; use a directory protected by the\ncurrent user’s Windows permissions.\n\nThe V2 format uses Argon2id and NaCl SecretBox (XSalsa20-Poly1305). VaultConfig pins the\nnew-vault defaults to 2 operations and 64 MiB of memory. Existing V2 vaults are\ndecrypted with their stored KDF parameters. The parser rejects KDF settings outside 2 to\n10 operations and 19 to 256 MiB before running the KDF. Envelopes are limited to 16 MiB,\nplaintext to approximately 12 MiB, and a vault to 4096 entries. Public met…",
+          "lower": "on posix, vaultconfig creates the containing directory with mode 0700 and vault and\nlock files with mode 0600. existing directories and files are checked for ownership\nand permissions. recognized symlinks and unsafe paths are rejected. on windows, this\nbackend does not audit or change access-control lists; use a directory protected by the\ncurrent user’s windows permissions.\n\nthe v2 format uses argon2id and nacl secretbox (xsalsa20-poly1305). vaultconfig pins the\nnew-vault defaults to 2 operations and 64 mib of memory. existing v2 vaults are\ndecrypted with their stored kdf parameters. the parser rejects kdf settings outside 2 to\n10 operations and 19 to 256 mib before running the kdf. envelopes are limited to 16 mib,\nplaintext to approximately 12 mib, and a vault to 4096 entries. public met…"
+        },
+        {
+          "anchor": "",
+          "heading": "OS keyring",
+          "text": "KeyringVault groups entries under a service name and isolates them by both service and\nsecret name:\n\nfrom vaultconfig.secrets import KeyringVault\n\nstore = KeyringVault(service=\"example:mail.example.net\")\nstore.set_secret(\"alice@example.net\", \"application password\")\npassword = store.get_secret(\"alice@example.net\")\nbackend = store.backend_info()\navailability = store.probe()\n\n\n\n\nThe backend must be a supported native keyring backend with positive priority: Secret\nService, KWallet, macOS Keychain, or Windows Vault. keyrings.alt, plaintext file\nbackends, and composite fallback backends are rejected. There is no plaintext fallback.\nbackend_info() returns backend type and name metadata, not secret contents.\n\nprobe() returns immutable SecretBackendInfo data without looking up a secret. A\nsuccessf…",
+          "lower": "keyringvault groups entries under a service name and isolates them by both service and\nsecret name:\n\nfrom vaultconfig.secrets import keyringvault\n\nstore = keyringvault(service=\"example:mail.example.net\")\nstore.set_secret(\"alice@example.net\", \"application password\")\npassword = store.get_secret(\"alice@example.net\")\nbackend = store.backend_info()\navailability = store.probe()\n\n\n\n\nthe backend must be a supported native keyring backend with positive priority: secret\nservice, kwallet, macos keychain, or windows vault. keyrings.alt, plaintext file\nbackends, and composite fallback backends are rejected. there is no plaintext fallback.\nbackend_info() returns backend type and name metadata, not secret contents.\n\nprobe() returns immutable secretbackendinfo data without looking up a secret. a\nsuccessf…"
+        },
+        {
+          "anchor": "",
+          "heading": "Errors, threat boundaries, and recovery",
+          "text": "Neither backend protects a secret from malware or a user process that can read it while\nthe application is running. Keyring protection depends on the selected OS service and\naccount session. A file vault protects data at rest, but its passphrase and decrypted\nvalues exist in application memory while in use.\n\nFile-vault format, unlock, permission, and concurrent-update failures use the public\nVaultError subclasses. Keyring availability or operation failures raise\nSecretStoreUnavailableError. There is no VaultConfig recovery path for a lost\nfile-vault passphrase or lost OS keyring data. Keep backups and passphrases under\nseparate controls.",
+          "lower": "neither backend protects a secret from malware or a user process that can read it while\nthe application is running. keyring protection depends on the selected os service and\naccount session. a file vault protects data at rest, but its passphrase and decrypted\nvalues exist in application memory while in use.\n\nfile-vault format, unlock, permission, and concurrent-update failures use the public\nvaulterror subclasses. keyring availability or operation failures raise\nsecretstoreunavailableerror. there is no vaultconfig recovery path for a lost\nfile-vault passphrase or lost os keyring data. keep backups and passphrases under\nseparate controls."
+        },
+        {
+          "anchor": "",
+          "heading": "V1 configuration encryption and V2 secret vaults",
+          "text": "These are separate formats and APIs:\n\n\nV1 configuration encryption uses the VAULTCONFIG_ENCRYPT_V1: header and protects\nan entire configuration byte stream. vaultconfig.crypt.encrypt and\nvaultconfig.crypt.decrypt use PBKDF2-HMAC-SHA256 and NaCl SecretBox. Existing V1\nfiles remain readable; this API does not rewrite them.\n\n\nV2 secret vaults use the vaultconfig-secret-v2 envelope and FileVault. They\nstore named opaque secrets using Argon2id and SecretBox. KeyringVault stores entries\nthrough the selected OS keyring and does not use the V2 file envelope.\n\n\n\nA V1 encrypted configuration is not automatically a V2 secret vault. There is no\nautomatic migration or bulk import. To move a value, decrypt the V1 configuration using\nthe existing API, select the intended secret explicitly, create and ve…",
+          "lower": "these are separate formats and apis:\n\n\nv1 configuration encryption uses the vaultconfig_encrypt_v1: header and protects\nan entire configuration byte stream. vaultconfig.crypt.encrypt and\nvaultconfig.crypt.decrypt use pbkdf2-hmac-sha256 and nacl secretbox. existing v1\nfiles remain readable; this api does not rewrite them.\n\n\nv2 secret vaults use the vaultconfig-secret-v2 envelope and filevault. they\nstore named opaque secrets using argon2id and secretbox. keyringvault stores entries\nthrough the selected os keyring and does not use the v2 file envelope.\n\n\n\na v1 encrypted configuration is not automatically a v2 secret vault. there is no\nautomatic migration or bulk import. to move a value, decrypt the v1 configuration using\nthe existing api, select the intended secret explicitly, create and ve…"
+        },
+        {
+          "anchor": "",
+          "heading": "CLI vault profiles and secret management",
+          "text": "The CLI keeps vault selection metadata separate from the encrypted V2 file. A profile\ncontains a name, backend, path, and optional agent setting. It never contains a\npassphrase or secret value. For example, create a vault at an explicit path, then add a\nprofile to ~/.config/vaultconfig/vaults.toml:\n\nvaultconfig secret init --vault-file /volume1/private/vaultconfig/backup.vault\n\n\n\n\n[backup]\nbackend = \"file\"\npath = \"/volume1/private/vaultconfig/backup.vault\"\nagent = true\n\n\n\n\nCreate and update entries without passing their values as command-line arguments:\n\nvaultconfig secret create --vault backup github/personal\nvaultconfig secret set --vault backup github/personal\nprintf '%s' \"$VALUE\" | vaultconfig secret set --vault backup github/personal --stdin\nvaultconfig secret set --vault backup gith…",
+          "lower": "the cli keeps vault selection metadata separate from the encrypted v2 file. a profile\ncontains a name, backend, path, and optional agent setting. it never contains a\npassphrase or secret value. for example, create a vault at an explicit path, then add a\nprofile to ~/.config/vaultconfig/vaults.toml:\n\nvaultconfig secret init --vault-file /volume1/private/vaultconfig/backup.vault\n\n\n\n\n[backup]\nbackend = \"file\"\npath = \"/volume1/private/vaultconfig/backup.vault\"\nagent = true\n\n\n\n\ncreate and update entries without passing their values as command-line arguments:\n\nvaultconfig secret create --vault backup github/personal\nvaultconfig secret set --vault backup github/personal\nprintf '%s' \"$value\" | vaultconfig secret set --vault backup github/personal --stdin\nvaultconfig secret set --vault backup gith…"
+        },
+        {
+          "anchor": "",
+          "heading": "Local agent lifecycle",
+          "text": "The optional POSIX agent starts locked and keeps no passphrase. Start it, unlock a named\nprofile interactively, and lock it when work is complete:\n\nvaultconfig agent start --background\nvaultconfig agent unlock backup --ttl 8h\nvaultconfig agent status\nvaultconfig agent lock\nvaultconfig agent stop\n\n\n\n\nThe default TTL is 0, which means no automatic expiry. The agent has a private\nsame-user Unix socket, no TCP or HTTP listener, and performs no automatic unlock.\n--agent-required makes secret get and secret run fail immediately when the agent\nis unavailable or locked. They do not prompt or fall back to a direct FileVault read.\nAgent authorization is by OS user, not by process or secret. Use a dedicated OS account\nwhen credentials must be isolated from unrelated workloads. See Local secret agent…",
+          "lower": "the optional posix agent starts locked and keeps no passphrase. start it, unlock a named\nprofile interactively, and lock it when work is complete:\n\nvaultconfig agent start --background\nvaultconfig agent unlock backup --ttl 8h\nvaultconfig agent status\nvaultconfig agent lock\nvaultconfig agent stop\n\n\n\n\nthe default ttl is 0, which means no automatic expiry. the agent has a private\nsame-user unix socket, no tcp or http listener, and performs no automatic unlock.\n--agent-required makes secret get and secret run fail immediately when the agent\nis unavailable or locked. they do not prompt or fall back to a direct filevault read.\nagent authorization is by os user, not by process or secret. use a dedicated os account\nwhen credentials must be isolated from unrelated workloads. see local secret agent…"
+        },
+        {
+          "anchor": "",
+          "heading": "Inject secrets into a child process",
+          "text": "secret run resolves every requested secret before creating the child. It inherits the\ncurrent environment and changes only the requested variables. It does not use a shell,\naccepts no secret argv substitution, and propagates the child’s exit status. Choose an\ninjection channel that the target program supports:\n\nvaultconfig secret run --vault backup --agent-required \\\n    --env GH_TOKEN=github/personal -- github-backup\nvaultconfig secret run --vault backup --agent-required \\\n    --stdin imap/password -- mbsync -a\nvaultconfig secret run --vault backup --agent-required \\\n    --fd 3=signing/key -- signer\n\n\n\n\nEnvironment variables are visible to the child and may be exposed by process inspection,\ndescendants, or diagnostic tools. Stdout retrieval is also a deliberate disclosure\nboundary. File-…",
+          "lower": "secret run resolves every requested secret before creating the child. it inherits the\ncurrent environment and changes only the requested variables. it does not use a shell,\naccepts no secret argv substitution, and propagates the child’s exit status. choose an\ninjection channel that the target program supports:\n\nvaultconfig secret run --vault backup --agent-required \\\n    --env gh_token=github/personal -- github-backup\nvaultconfig secret run --vault backup --agent-required \\\n    --stdin imap/password -- mbsync -a\nvaultconfig secret run --vault backup --agent-required \\\n    --fd 3=signing/key -- signer\n\n\n\n\nenvironment variables are visible to the child and may be exposed by process inspection,\ndescendants, or diagnostic tools. stdout retrieval is also a deliberate disclosure\nboundary. file-…"
+        }
+      ]
+    },
+    {
+      "url": "/tools/vaultconfig/security/",
+      "title": "vaultconfig Security model",
+      "snippet": "VaultConfig has separate mechanisms for reversible password obscuring, V1\nconfiguration-file encryption, and V2 secret storage. They have di …",
+      "sections": [
+        {
+          "anchor": "",
+          "heading": "Security model",
+          "text": "VaultConfig has separate mechanisms for reversible password obscuring, V1\nconfiguration-file encryption, and V2 secret storage. They have different formats, APIs,\nand threat boundaries.",
+          "lower": "vaultconfig has separate mechanisms for reversible password obscuring, v1\nconfiguration-file encryption, and v2 secret storage. they have different formats, apis,\nand threat boundaries."
+        },
+        {
+          "anchor": "",
+          "heading": "Password obscuring is not encryption",
+          "text": "vaultconfig.obscure uses AES-CTR with a random IV and URL-safe Base64 encoding. The\ndefault key is included in the package. Obscuring is intended only to make casual\nviewing less immediate. It does not provide authenticated encryption and does not\nprotect a file from someone who can read the file and use VaultConfig.\n\nSchema-marked sensitive fields are obscured when saved, and the CLI can explicitly\nobscure a value with set --obscure. Values are not automatically classified as\nsensitive based on their names. A custom obscuring key changes which key is used, but\ndoes not make the feature equivalent to secret storage. If the CLI is configured with an\ninvalid custom key or an unreadable key file, it fails rather than falling back to the\npackage key.",
+          "lower": "vaultconfig.obscure uses aes-ctr with a random iv and url-safe base64 encoding. the\ndefault key is included in the package. obscuring is intended only to make casual\nviewing less immediate. it does not provide authenticated encryption and does not\nprotect a file from someone who can read the file and use vaultconfig.\n\nschema-marked sensitive fields are obscured when saved, and the cli can explicitly\nobscure a value with set --obscure. values are not automatically classified as\nsensitive based on their names. a custom obscuring key changes which key is used, but\ndoes not make the feature equivalent to secret storage. if the cli is configured with an\ninvalid custom key or an unreadable key file, it fails rather than falling back to the\npackage key."
+        },
+        {
+          "anchor": "",
+          "heading": "V1 configuration-file encryption",
+          "text": "The existing configuration encryption APIs and CLI use the VAULTCONFIG_ENCRYPT_V1:\nformat. They encrypt the configuration byte stream with NaCl SecretBox\n(XSalsa20-Poly1305). The encryption key is derived with PBKDF2-HMAC-SHA256 using 600,000\niterations and a random 16-byte salt; each encryption uses a random 24-byte nonce.\nSecretBox authenticates the ciphertext, so a wrong password or modified ciphertext does\nnot yield a valid plaintext configuration.\n\nWhen loading an encrypted configuration, an in-memory session password takes priority,\nfollowed by VAULTCONFIG_PASSWORD_<CONFIG_NAME> and the manager-level password. The CLI\nsupplies VAULTCONFIG_PASSWORD as the manager-level password; a Python caller can pass\npassword= to ConfigManager. If no password is available, crypt.get_password check…",
+          "lower": "the existing configuration encryption apis and cli use the vaultconfig_encrypt_v1:\nformat. they encrypt the configuration byte stream with nacl secretbox\n(xsalsa20-poly1305). the encryption key is derived with pbkdf2-hmac-sha256 using 600,000\niterations and a random 16-byte salt; each encryption uses a random 24-byte nonce.\nsecretbox authenticates the ciphertext, so a wrong password or modified ciphertext does\nnot yield a valid plaintext configuration.\n\nwhen loading an encrypted configuration, an in-memory session password takes priority,\nfollowed by vaultconfig_password_<config_name> and the manager-level password. the cli\nsupplies vaultconfig_password as the manager-level password; a python caller can pass\npassword= to configmanager. if no password is available, crypt.get_password check…"
+        },
+        {
+          "anchor": "",
+          "heading": "V2 file vault and OS keyring",
+          "text": "FileVault stores named string secrets in the V2 envelope, using Argon2id and NaCl\nSecretBox. Secret names and values are encrypted, while format metadata, KDF parameters,\nsalt, and entry count remain visible. New passphrases use a configurable minimum-length\npolicy, defaulting to 12 characters; the policy applies to initialization and passphrase\nchanges, not to opening an existing vault. Vault files are size-limited and validate KDF\nparameters before running the KDF. See Secret storage API for the exact limits, file\npermissions, locking, errors, and recovery behavior.\n\nKeyringVault delegates storage to an accepted native OS keyring backend. VaultConfig\nrejects plaintext and composite fallback backends, but the operating system’s keyring\npolicy and session behavior still determine the prot…",
+          "lower": "filevault stores named string secrets in the v2 envelope, using argon2id and nacl\nsecretbox. secret names and values are encrypted, while format metadata, kdf parameters,\nsalt, and entry count remain visible. new passphrases use a configurable minimum-length\npolicy, defaulting to 12 characters; the policy applies to initialization and passphrase\nchanges, not to opening an existing vault. vault files are size-limited and validate kdf\nparameters before running the kdf. see secret storage api for the exact limits, file\npermissions, locking, errors, and recovery behavior.\n\nkeyringvault delegates storage to an accepted native os keyring backend. vaultconfig\nrejects plaintext and composite fallback backends, but the operating system’s keyring\npolicy and session behavior still determine the prot…"
+        },
+        {
+          "anchor": "",
+          "heading": "Filesystem behavior and limits",
+          "text": "Configuration writes use a private temporary file and atomic replacement. On POSIX,\nthese temporary and resulting files are created with restrictive owner-only permissions.\nTemporary-file cleanup is best effort. Overwriting and unlinking a file cannot guarantee\nphysical erasure on SSDs, copy-on-write filesystems, snapshots, or journaled storage, so\nVaultConfig does not claim secure deletion.\n\nThe file-vault backend additionally checks paths and permissions, uses a lock, and\ndetects stale concurrent updates. Its Windows backend does not audit or change\naccess-control lists; protect the containing directory with Windows permissions.",
+          "lower": "configuration writes use a private temporary file and atomic replacement. on posix,\nthese temporary and resulting files are created with restrictive owner-only permissions.\ntemporary-file cleanup is best effort. overwriting and unlinking a file cannot guarantee\nphysical erasure on ssds, copy-on-write filesystems, snapshots, or journaled storage, so\nvaultconfig does not claim secure deletion.\n\nthe file-vault backend additionally checks paths and permissions, uses a lock, and\ndetects stale concurrent updates. its windows backend does not audit or change\naccess-control lists; protect the containing directory with windows permissions."
+        },
+        {
+          "anchor": "",
+          "heading": "Keep formats separate",
+          "text": "V1 encrypted configuration files, V2 FileVault files, OS keyring entries, and obscured\nstrings are not interchangeable. There is no automatic migration from a configuration\nfile or an obscured value into a secret store. Select each value deliberately, write it\nto the new store, verify it, and retain an appropriately protected backup before\nremoving the original.",
+          "lower": "v1 encrypted configuration files, v2 filevault files, os keyring entries, and obscured\nstrings are not interchangeable. there is no automatic migration from a configuration\nfile or an obscured value into a secret store. select each value deliberately, write it\nto the new store, verify it, and retain an appropriately protected backup before\nremoving the original."
+        },
+        {
+          "anchor": "",
+          "heading": "Local agent and process-runner boundaries",
+          "text": "The optional local agent is a POSIX service using a private Unix-domain socket. It has\nno TCP or HTTP listener. It starts locked after every start or reboot, stores no vault\npassphrase, and requires a manual agent unlock. agent lock clears the agent’s active\nsessions and blocks future agent reads. It cannot revoke a secret that was already\ndelivered to a child process.\n\nThe agent protocol limits requests to 64 KiB and responses to 16 MiB so valid larger\nFileVault secret values can be returned without increasing the untrusted request limit.\nAccepted sockets time out after 250 ms without I/O progress, preventing an idle partial\nframe from blocking TTL expiry or other agent operations.\n\nThe socket is restricted to the current user, with peer-credential checks where the\nplatform supports them…",
+          "lower": "the optional local agent is a posix service using a private unix-domain socket. it has\nno tcp or http listener. it starts locked after every start or reboot, stores no vault\npassphrase, and requires a manual agent unlock. agent lock clears the agent’s active\nsessions and blocks future agent reads. it cannot revoke a secret that was already\ndelivered to a child process.\n\nthe agent protocol limits requests to 64 kib and responses to 16 mib so valid larger\nfilevault secret values can be returned without increasing the untrusted request limit.\naccepted sockets time out after 250 ms without i/o progress, preventing an idle partial\nframe from blocking ttl expiry or other agent operations.\n\nthe socket is restricted to the current user, with peer-credential checks where the\nplatform supports them…"
+        }
+      ]
+    }
+  ]
+}

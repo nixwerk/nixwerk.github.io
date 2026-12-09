@@ -36,13 +36,13 @@ scope = "shared"
 python = "python3"
 path = ".sphinxpress/venv"
 upgrade_pip = true
-packages = ["sphinx>=7", "myst-parser", "sphinx-rtd-theme", "pydrime", "syncengine", "sphinxpress"]
+packages = ["sphinx>=7", "myst-parser", "sphinx-rtd-theme", "pydrime", "syncengine", "sphinxpress", "vaultconfig[docs]"]
 
 [book]
 title = "nixwerk Tool Documentation"
 author = "nixwerk"
 language = "en"
-project_order = ["pydrime", "syncengine"]
+project_order = ["pydrime", "syncengine", "vaultconfig"]
 
 [pdf]
 builder = "latexpdf"
@@ -76,6 +76,19 @@ docs_root = "../syncengine/docs"
 conf_dir = "../syncengine/docs"
 root_doc = "index"
 repo_url = "https://github.com/ledgerwerk/syncengine"
+release_strategy = "git_tag"
+site_variants = ["release", "main"]
+
+[projects.version_refs]
+main = "main"
+
+[[projects]]
+name = "vaultconfig"
+title = "vaultconfig"
+docs_root = "../vaultconfig/docs"
+conf_dir = "../vaultconfig/docs"
+root_doc = "index"
+repo_url = "https://github.com/nixwerk/vaultconfig"
 release_strategy = "git_tag"
 site_variants = ["release", "main"]
 

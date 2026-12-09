@@ -14,7 +14,7 @@ permalink: /tools/
   </div>
   <div class="hero-panel" aria-label="Toolkit summary">
     <div class="hero-panel-label">The toolkit</div>
-    <div class="hero-stat">2<span>focused tools</span></div>
+    <div class="hero-stat">3<span>focused tools</span></div>
     <p>File-based, reviewable state for each step of the pipeline.</p>
   </div>
 </section>
@@ -43,6 +43,15 @@ permalink: /tools/
         <a href="/tools/syncengine/">Read docs <span aria-hidden="true">↗</span></a>
         <a href="https://github.com/ledgerwerk/syncengine/releases/tag/v0.4.0" rel="external noopener">Latest release: v0.4.0 <span aria-hidden="true">↗</span></a>
         <a href="https://github.com/ledgerwerk/syncengine" rel="external noopener">GitHub <span aria-hidden="true">↗</span></a>
+      </div>
+    </article>
+    <article class="card tool-card">
+      <p class="card-label">Tool</p>
+      <h3>vaultconfig</h3>
+      <div class="card-links">
+        <a href="/tools/vaultconfig/">Read docs <span aria-hidden="true">↗</span></a>
+        <a href="https://github.com/nixwerk/vaultconfig/releases/tag/v0.4.0" rel="external noopener">Latest release: v0.4.0 <span aria-hidden="true">↗</span></a>
+        <a href="https://github.com/nixwerk/vaultconfig" rel="external noopener">GitHub <span aria-hidden="true">↗</span></a>
       </div>
     </article>
   </div>

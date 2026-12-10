@@ -32,8 +32,8 @@ permalink: /tools/
       <h3>pydrime</h3>
       <div class="card-links">
         <a href="/tools/pydrime/">Read docs <span aria-hidden="true">↗</span></a>
-        <a href="https://github.com/ledgerwerk/pydrime/releases/tag/v0.8.2" rel="external noopener">Latest release: v0.8.2 <span aria-hidden="true">↗</span></a>
-        <a href="https://github.com/ledgerwerk/pydrime" rel="external noopener">GitHub <span aria-hidden="true">↗</span></a>
+        <a href="https://github.com/nixwerk/pydrime/releases/tag/v0.8.2" rel="external noopener">Latest release: v0.8.2 <span aria-hidden="true">↗</span></a>
+        <a href="https://github.com/nixwerk/pydrime" rel="external noopener">GitHub <span aria-hidden="true">↗</span></a>
       </div>
     </article>
     <article class="card tool-card">
@@ -41,8 +41,8 @@ permalink: /tools/
       <h3>syncengine</h3>
       <div class="card-links">
         <a href="/tools/syncengine/">Read docs <span aria-hidden="true">↗</span></a>
-        <a href="https://github.com/ledgerwerk/syncengine/releases/tag/v0.4.0" rel="external noopener">Latest release: v0.4.0 <span aria-hidden="true">↗</span></a>
-        <a href="https://github.com/ledgerwerk/syncengine" rel="external noopener">GitHub <span aria-hidden="true">↗</span></a>
+        <a href="https://github.com/nixwerk/syncengine/releases/tag/v0.4.0" rel="external noopener">Latest release: v0.4.0 <span aria-hidden="true">↗</span></a>
+        <a href="https://github.com/nixwerk/syncengine" rel="external noopener">GitHub <span aria-hidden="true">↗</span></a>
       </div>
     </article>
     <article class="card tool-card">

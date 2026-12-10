@@ -1,7 +1,8 @@
 title: nixwerk
-description: Practical notes on NixOS, Neovim, tmux, and reproducible Python workflows.
+description: Open source tools and practical notes on NixOS, Python, reproducible environments, and developer workflows.
 url: "https://nixwerk.de"
 baseurl: ""
+repository: nixwerk/nixwerk.github.io
 
 markdown: kramdown
 highlighter: rouge

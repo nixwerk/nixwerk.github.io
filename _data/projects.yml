@@ -1,0 +1,40 @@
+- name: codecrate
+  description: Pack Python repos into LLM-friendly Markdown and apply/validate patches.
+  repo_url: https://github.com/nixwerk/codecrate
+  homepage_url: https://codecrate.readthedocs.io/en/latest/
+
+- name: htmlquill
+  description: Convert HTML or a URL to Markdown.
+  repo_url: https://github.com/nixwerk/htmlquill
+  homepage_url: https://htmlquill.readthedocs.io/en/latest/
+
+- name: nixwerk.nix
+  description: Nix flake and overlays for running nixwerk tools and packages.
+  repo_url: https://github.com/nixwerk/nixwerk.nix
+
+- name: postlatch
+  description: Security-scoped terminal mail triage and routing tool.
+  repo_url: https://github.com/nixwerk/postlatch
+
+- name: pydrime
+  description: Python CLI and API client for uploading, downloading, and managing files on Drime Cloud.
+  repo_url: https://github.com/nixwerk/pydrime
+  site_docs_url: /tools/pydrime/
+  homepage_url: https://pydrime.readthedocs.io/en/latest/
+
+- name: syncengine
+  description: Synchronize a local source directory with a storage-adapter destination, including two-way sync, mirrors, backups, and conflict detection.
+  repo_url: https://github.com/nixwerk/syncengine
+  site_docs_url: /tools/syncengine/
+  homepage_url: https://syncengine.readthedocs.io/en/latest/
+
+- name: toktrail
+  description: Track token usage across several coding harnesses.
+  repo_url: https://github.com/nixwerk/toktrail
+  homepage_url: https://toktrail.readthedocs.io/en/latest/
+
+- name: vaultconfig
+  description: Secure configuration management library with encryption support for Python.
+  repo_url: https://github.com/nixwerk/vaultconfig
+  site_docs_url: /tools/vaultconfig/
+  homepage_url: https://vaultconfig.readthedocs.io/en/latest/

@@ -6,11 +6,11 @@ variant_label: Current main
 variant_kind: git_ref
 source_ref: main
 source_commit: 9d864f56212acf583f2f086f2d25531dfedb2261
-source_url: https://github.com/ledgerwerk/pydrime/tree/main
+source_url: https://github.com/nixwerk/pydrime/tree/main
 is_default: false
-repo_url: https://github.com/ledgerwerk/pydrime
+repo_url: https://github.com/nixwerk/pydrime
 release_tag: v0.8.2
-release_url: https://github.com/ledgerwerk/pydrime/releases/tag/v0.8.2
+release_url: https://github.com/nixwerk/pydrime/releases/tag/v0.8.2
 versions:
 - name: release
   label: Latest release

@@ -2,12 +2,16 @@
 layout: default
 title: About
 permalink: /about/
+description: Open-source tools and practical notes on NixOS, Python, reproducible environments, and developer workflows.
 ---
 
 # About
 
 Hi, I'm Holger.
 
-This site is where I write about NixOS, Neovim, tmux, Python development environments, and the tools I use to build a reliable workflow.
+nixwerk is where I publish open-source tools and practical notes about NixOS,
+Python, reproducible environments, terminal workflows, and automation.
 
-You can also find me on [GitHub](https://github.com/holgern).
+Projects live at [github.com/nixwerk](https://github.com/nixwerk).
+You can also find my personal GitHub profile at
+[github.com/holgern](https://github.com/holgern).

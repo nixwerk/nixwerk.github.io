@@ -62,7 +62,7 @@ title = "pydrime"
 docs_root = "../pydrime/docs"
 conf_dir = "../pydrime/docs"
 root_doc = "index"
-repo_url = "https://github.com/ledgerwerk/pydrime"
+repo_url = "https://github.com/nixwerk/pydrime"
 release_strategy = "git_tag"
 site_variants = ["release", "main"]
 
@@ -75,7 +75,7 @@ title = "syncengine"
 docs_root = "../syncengine/docs"
 conf_dir = "../syncengine/docs"
 root_doc = "index"
-repo_url = "https://github.com/ledgerwerk/syncengine"
+repo_url = "https://github.com/nixwerk/syncengine"
 release_strategy = "git_tag"
 site_variants = ["release", "main"]
 

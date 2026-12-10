@@ -1,12 +1,12 @@
 ---
 layout: tool-doc
-title: "vaultconfig Secret storage API"
+title: "vaultconfig Secret storage"
 permalink: /tools/vaultconfig/main/secrets/
 nav_tool: vaultconfig-main
 docs_project: "vaultconfig"
 docs_variant: "main"
 docs_ref: "main"
-docs_commit: "5e45f85f6ff5f7c5f78e9b0f5865c7555de6fba8"
+docs_commit: "f455b3ea948e52380a5c6e74b95669a647d8de46"
 search_enabled: true
 ---
 
@@ -540,254 +540,103 @@ html[data-theme="dark"] .sphinxpress-doc {
 </style>
 
 <div class="sphinxpress-doc">
-<section id="secret-storage-api">
-<h1>Secret storage API</h1>
-<p><code class="docutils literal notranslate"><span class="pre">vaultconfig.secrets</span></code> stores opaque string secrets separately from application
-configuration. It provides a passphrase-encrypted file vault and an optional
-operating-system keyring backend. It does not replace <code class="docutils literal notranslate"><span class="pre">ConfigManager</span></code>, V1
-configuration-file encryption, or password obscuring.</p>
-<section id="installation">
-<h2>Installation</h2>
-<p><code class="docutils literal notranslate"><span class="pre">FileVault</span></code> is included in the core installation. Install the optional keyring
-integration to use <code class="docutils literal notranslate"><span class="pre">KeyringVault</span></code>:</p>
-<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>pip<span class="w"> </span>install<span class="w"> </span><span class="s1">'vaultconfig[keyring]'</span>
-</pre></div>
-</div>
-<p>The OS keyring must also be configured and available to the current user session. A
-headless or locked session may make it unavailable.</p>
+<section id="secret-storage">
+<h1>Secret storage</h1>
+<p>Use secret storage for individual credentials, tokens, and other values that should not live in ordinary application configuration. <code class="docutils literal notranslate"><span class="pre">FileVault</span></code> stores named strings in an encrypted file. <code class="docutils literal notranslate"><span class="pre">KeyringVault</span></code> delegates storage to an accepted operating-system keyring. For whole-configuration protection, see <a class="reference internal" href="../encryption/"><span class="doc">Configuration-file encryption</span></a>.</p>
+<section id="choose-a-backend">
+<h2>Choose a backend</h2>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Backend</p></th>
+<th class="head"><p>Best for</p></th>
+<th class="head"><p>Dependency</p></th>
+<th class="head"><p>Main boundary</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">FileVault</span></code></p></td>
+<td><p>A portable encrypted vault file controlled by the application</p></td>
+<td><p>Included in the core package</p></td>
+<td><p>The passphrase and decrypted values are available to the process while in use.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">KeyringVault</span></code></p></td>
+<td><p>Applications that can use the current user’s native OS keyring</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">vaultconfig[keyring]</span></code> and a supported, available OS keyring</p></td>
+<td><p>Protection and unlock behavior depend on the OS service and user session.</p></td>
+</tr>
+</tbody>
+</table>
+<p>The secret CLI and vault profiles currently manage FileVault files. <code class="docutils literal notranslate"><span class="pre">KeyringVault</span></code> is a Python API; it is not a CLI profile backend. VaultConfig rejects plaintext and composite keyring backends and does not fall back to plaintext storage.</p>
 </section>
-<section id="shared-interface">
-<h2>Shared interface</h2>
-<p>Both backends implement the <code class="docutils literal notranslate"><span class="pre">SecretStore</span></code> protocol:</p>
-<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Protocol</span>
-
-
-<span class="k">class</span><span class="w"> </span><span class="nc">SecretStore</span><span class="p">(</span><span class="n">Protocol</span><span class="p">):</span>
-    <span class="k">def</span><span class="w"> </span><span class="nf">get_secret</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">name</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span><span class="p">:</span> <span class="o">...</span>
-    <span class="k">def</span><span class="w"> </span><span class="nf">set_secret</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">name</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">value</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span> <span class="o">...</span>
-    <span class="k">def</span><span class="w"> </span><span class="nf">delete_secret</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">name</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span> <span class="o">...</span>
-</pre></div>
-</div>
-<p>Names must be non-empty strings of at most 1024 characters. Values must be strings. A
-missing secret returns <code class="docutils literal notranslate"><span class="pre">None</span></code>; deleting a missing secret returns <code class="docutils literal notranslate"><span class="pre">False</span></code>. Backend
-failures raise <code class="docutils literal notranslate"><span class="pre">SecretStoreUnavailableError</span></code> rather than being treated as missing data.
-Secret values are not included in backend error messages.</p>
-<p><code class="docutils literal notranslate"><span class="pre">FileVault.open()</span></code> also returns the optional <code class="docutils literal notranslate"><span class="pre">CreateOnlySecretStore</span></code> protocol, which
-adds <code class="docutils literal notranslate"><span class="pre">create_secret(name,</span> <span class="pre">value)</span></code> without making it a required member of <code class="docutils literal notranslate"><span class="pre">SecretStore</span></code>.
-FileVault checks for an existing name while holding the vault lock, raises
-<code class="docutils literal notranslate"><span class="pre">SecretExistsError</span></code> instead of replacing it, and retains stale-revision conflict
-protection. <code class="docutils literal notranslate"><span class="pre">KeyringVault</span></code> does not provide atomic create-only semantics.</p>
-</section>
-<section id="passphrase-encrypted-file-vault">
-<h2>Passphrase-encrypted file vault</h2>
-<p>Create a vault once, then explicitly unlock it for each operation. The application
-supplies the passphrase; this API does not read environment variables or prompt
-implicitly.</p>
+<section id="use-filevault">
+<h2>Use FileVault</h2>
+<p>Initialize a vault once, then explicitly open it with the passphrase. The Python API does not prompt or read an environment variable for you.</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">getpass</span><span class="w"> </span><span class="kn">import</span> <span class="n">getpass</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">pathlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">Path</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">vaultconfig.secrets</span><span class="w"> </span><span class="kn">import</span> <span class="n">FileVault</span>
 
 <span class="n">vault</span> <span class="o">=</span> <span class="n">FileVault</span><span class="p">(</span><span class="n">Path</span><span class="o">.</span><span class="n">home</span><span class="p">()</span> <span class="o">/</span> <span class="s2">".local/share/example/credentials.vault"</span><span class="p">)</span>
-
-<span class="c1"># Run only when creating a new vault. Existing files are not overwritten.</span>
 <span class="n">vault</span><span class="o">.</span><span class="n">initialize</span><span class="p">(</span><span class="n">getpass</span><span class="p">(</span><span class="s2">"Choose a vault passphrase: "</span><span class="p">))</span>
 
 <span class="k">with</span> <span class="n">vault</span><span class="o">.</span><span class="n">open</span><span class="p">(</span><span class="n">getpass</span><span class="p">(</span><span class="s2">"Unlock the vault: "</span><span class="p">))</span> <span class="k">as</span> <span class="n">store</span><span class="p">:</span>
-    <span class="n">store</span><span class="o">.</span><span class="n">set_secret</span><span class="p">(</span><span class="s2">"mail:alice@example.net"</span><span class="p">,</span> <span class="s2">"application password"</span><span class="p">)</span>
-    <span class="n">password</span> <span class="o">=</span> <span class="n">store</span><span class="o">.</span><span class="n">get_secret</span><span class="p">(</span><span class="s2">"mail:alice@example.net"</span><span class="p">)</span>
+    <span class="n">store</span><span class="o">.</span><span class="n">create_secret</span><span class="p">(</span><span class="s2">"service/token"</span><span class="p">,</span> <span class="n">getpass</span><span class="p">(</span><span class="s2">"Secret value: "</span><span class="p">))</span>
+    <span class="n">token</span> <span class="o">=</span> <span class="n">store</span><span class="o">.</span><span class="n">get_secret</span><span class="p">(</span><span class="s2">"service/token"</span><span class="p">)</span>
 </pre></div>
 </div>
-<p>Each successful <code class="docutils literal notranslate"><span class="pre">set_secret</span></code> or <code class="docutils literal notranslate"><span class="pre">delete_secret</span></code> is committed immediately using an atomic
-replacement. A stale concurrent session cannot silently overwrite a newer update.
-Leaving the context closes the logical session and clears its mutable in-memory mapping.
-Python cannot guarantee that immutable strings or prior copies are erased from memory.</p>
-<p><code class="docutils literal notranslate"><span class="pre">FileVault</span></code> requires a passphrase, not a short PIN. New passphrases use a configurable
-minimum-length policy, defaulting to 12 characters. Applications may choose another
-minimum when constructing <code class="docutils literal notranslate"><span class="pre">FileVault</span></code>:</p>
-<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">vault</span> <span class="o">=</span> <span class="n">FileVault</span><span class="p">(</span><span class="s2">"/path/to/credentials.vault"</span><span class="p">,</span> <span class="n">min_passphrase_length</span><span class="o">=</span><span class="mi">10</span><span class="p">)</span>
-</pre></div>
-</div>
-<p>The setting is a minimum character count; punctuation and digits do not reduce it. It
-applies only to vault initialization and new passphrases during a passphrase change. It
-does not stop an existing vault from opening with its original passphrase when that is
-shorter than the current minimum. A lower minimum is an application-level security
-tradeoff. Argon2id slows offline guessing but does not make a low-entropy passphrase
-equivalent to a longer one. The independent hard limit remains 4096 UTF-8 bytes.</p>
-<p>Short numeric PINs are not suitable for a copied vault file. Use a strong master
-passphrase or an OS/hardware-backed key store when a short local unlock code is
-required. Passphrases are used exactly as supplied, without Unicode normalization.
-Too-short or oversized passphrases raise <code class="docutils literal notranslate"><span class="pre">VaultPassphrasePolicyError</span></code>, a <code class="docutils literal notranslate"><span class="pre">VaultError</span></code>
-subclass with a stable <code class="docutils literal notranslate"><span class="pre">reason</span></code> (<code class="docutils literal notranslate"><span class="pre">too-short</span></code> or <code class="docutils literal notranslate"><span class="pre">too-large</span></code>) and the applicable
-<code class="docutils literal notranslate"><span class="pre">minimum_length</span></code> or <code class="docutils literal notranslate"><span class="pre">maximum_bytes</span></code> attribute. The submitted passphrase is never
-included in the error. A lost passphrase cannot be reset or recovered. Changing it
-requires the old passphrase:</p>
-<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">vault</span><span class="o">.</span><span class="n">change_passphrase</span><span class="p">(</span><span class="n">old_passphrase</span><span class="p">,</span> <span class="n">new_passphrase</span><span class="p">)</span>
-</pre></div>
-</div>
-<p>Keep a protected backup of the encrypted vault and store its passphrase separately.</p>
-<section id="safe-metadata-inspection">
-<h3>Safe metadata inspection</h3>
-<p><code class="docutils literal notranslate"><span class="pre">vault.inspect()</span></code> performs the normal bounded file read, path/permission checks, and V2
-metadata validation without decrypting the ciphertext. It returns the format, entry
-count, KDF name, operations limit, and memory limit. It does not expose secret names or
-values.</p>
-<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">info</span> <span class="o">=</span> <span class="n">vault</span><span class="o">.</span><span class="n">inspect</span><span class="p">()</span>
-<span class="nb">print</span><span class="p">(</span><span class="n">info</span><span class="o">.</span><span class="n">format</span><span class="p">,</span> <span class="n">info</span><span class="o">.</span><span class="n">entry_count</span><span class="p">,</span> <span class="n">info</span><span class="o">.</span><span class="n">kdf_name</span><span class="p">)</span>
-</pre></div>
-</div>
+<p>Run <code class="docutils literal notranslate"><span class="pre">initialize</span></code> only when creating a vault. It refuses to overwrite an existing file. <code class="docutils literal notranslate"><span class="pre">FileVault.open</span></code> returns a context-managed store. Changes are committed immediately. Leaving the context closes the logical session and clears its mutable mapping, but Python cannot guarantee that immutable strings or earlier copies are erased.</p>
+<p><code class="docutils literal notranslate"><span class="pre">create_secret</span></code> adds a new name and raises <code class="docutils literal notranslate"><span class="pre">SecretExistsError</span></code> if the name already exists. <code class="docutils literal notranslate"><span class="pre">set_secret</span></code> creates or replaces a value. <code class="docutils literal notranslate"><span class="pre">get_secret</span></code> returns a string or <code class="docutils literal notranslate"><span class="pre">None</span></code> when the name is missing. <code class="docutils literal notranslate"><span class="pre">delete_secret</span></code> returns <code class="docutils literal notranslate"><span class="pre">False</span></code> when the name did not exist. FileVault also supports listing names and safe metadata inspection.</p>
+<p>New vault passphrases must be at least 12 characters by default. Applications can set another positive minimum when constructing <code class="docutils literal notranslate"><span class="pre">FileVault</span></code>; it applies to initialization and passphrase changes, not to unlocking an existing vault. The hard limit is 4096 UTF-8 bytes. Passphrases are used as supplied, without Unicode normalization. A lost passphrase cannot be reset.</p>
 </section>
-<section id="file-protections-and-limits">
-<h3>File protections and limits</h3>
-<p>On POSIX, VaultConfig creates the containing directory with mode <code class="docutils literal notranslate"><span class="pre">0700</span></code> and vault and
-lock files with mode <code class="docutils literal notranslate"><span class="pre">0600</span></code>. Existing directories and files are checked for ownership
-and permissions. Recognized symlinks and unsafe paths are rejected. On Windows, this
-backend does not audit or change access-control lists; use a directory protected by the
-current user’s Windows permissions.</p>
-<p>The V2 format uses Argon2id and NaCl SecretBox (XSalsa20-Poly1305). VaultConfig pins the
-new-vault defaults to 2 operations and 64 MiB of memory. Existing V2 vaults are
-decrypted with their stored KDF parameters. The parser rejects KDF settings outside 2 to
-10 operations and 19 to 256 MiB before running the KDF. Envelopes are limited to 16 MiB,
-plaintext to approximately 12 MiB, and a vault to 4096 entries. Public metadata reveals
-the format, KDF settings, salt, and entry count; secret names and values are encrypted.</p>
+<section id="use-the-secret-cli">
+<h2>Use the secret CLI</h2>
+<p>The CLI prompts without echoing the passphrase and, by default, the secret value. Secret values are not accepted as positional or option arguments. For non-interactive use, <code class="docutils literal notranslate"><span class="pre">--stdin</span></code> or <code class="docutils literal notranslate"><span class="pre">--fd</span></code> reads the value through an explicit input channel.</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>vaultconfig<span class="w"> </span>secret<span class="w"> </span>init<span class="w"> </span>--vault-file<span class="w"> </span>./secrets.vault
+vaultconfig<span class="w"> </span>secret<span class="w"> </span>create<span class="w"> </span>--vault-file<span class="w"> </span>./secrets.vault<span class="w"> </span>service/token
+vaultconfig<span class="w"> </span>secret<span class="w"> </span><span class="nb">set</span><span class="w"> </span>--vault-file<span class="w"> </span>./secrets.vault<span class="w"> </span>service/token
+vaultconfig<span class="w"> </span>secret<span class="w"> </span>get<span class="w"> </span>--vault-file<span class="w"> </span>./secrets.vault<span class="w"> </span>service/token
+vaultconfig<span class="w"> </span>secret<span class="w"> </span>list<span class="w"> </span>--vault-file<span class="w"> </span>./secrets.vault
+vaultconfig<span class="w"> </span>secret<span class="w"> </span>inspect<span class="w"> </span>--vault-file<span class="w"> </span>./secrets.vault
+vaultconfig<span class="w"> </span>secret<span class="w"> </span>passwd<span class="w"> </span>--vault-file<span class="w"> </span>./secrets.vault
+</pre></div>
+</div>
+<p><code class="docutils literal notranslate"><span class="pre">create</span></code> refuses to replace an existing entry; <code class="docutils literal notranslate"><span class="pre">set</span></code> replaces it. <code class="docutils literal notranslate"><span class="pre">get</span></code> reports whether a value exists without printing the value. Add <code class="docutils literal notranslate"><span class="pre">--stdout</span></code> only when intentionally disclosing it to a receiving program or pipeline. <code class="docutils literal notranslate"><span class="pre">list</span></code> prints names. <code class="docutils literal notranslate"><span class="pre">inspect</span></code> reports validated format and KDF metadata without unlocking or listing names. <code class="docutils literal notranslate"><span class="pre">passwd</span></code> prompts for the current and new passphrases.</p>
 </section>
-</section>
-<section id="os-keyring">
-<h2>OS keyring</h2>
-<p><code class="docutils literal notranslate"><span class="pre">KeyringVault</span></code> groups entries under a service name and isolates them by both service and
-secret name:</p>
-<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">vaultconfig.secrets</span><span class="w"> </span><span class="kn">import</span> <span class="n">KeyringVault</span>
+<section id="use-keyringvault">
+<h2>Use KeyringVault</h2>
+<p>Install the optional integration and construct a backend with a service name:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>pip<span class="w"> </span>install<span class="w"> </span><span class="s1">'vaultconfig[keyring]'</span>
+</pre></div>
+</div>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">getpass</span><span class="w"> </span><span class="kn">import</span> <span class="n">getpass</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">vaultconfig.secrets</span><span class="w"> </span><span class="kn">import</span> <span class="n">KeyringVault</span>
 
-<span class="n">store</span> <span class="o">=</span> <span class="n">KeyringVault</span><span class="p">(</span><span class="n">service</span><span class="o">=</span><span class="s2">"example:mail.example.net"</span><span class="p">)</span>
-<span class="n">store</span><span class="o">.</span><span class="n">set_secret</span><span class="p">(</span><span class="s2">"alice@example.net"</span><span class="p">,</span> <span class="s2">"application password"</span><span class="p">)</span>
-<span class="n">password</span> <span class="o">=</span> <span class="n">store</span><span class="o">.</span><span class="n">get_secret</span><span class="p">(</span><span class="s2">"alice@example.net"</span><span class="p">)</span>
-<span class="n">backend</span> <span class="o">=</span> <span class="n">store</span><span class="o">.</span><span class="n">backend_info</span><span class="p">()</span>
-<span class="n">availability</span> <span class="o">=</span> <span class="n">store</span><span class="o">.</span><span class="n">probe</span><span class="p">()</span>
+<span class="n">store</span> <span class="o">=</span> <span class="n">KeyringVault</span><span class="p">(</span><span class="n">service</span><span class="o">=</span><span class="s2">"example:mail"</span><span class="p">)</span>
+<span class="n">store</span><span class="o">.</span><span class="n">set_secret</span><span class="p">(</span><span class="s2">"alice@example.net"</span><span class="p">,</span> <span class="n">getpass</span><span class="p">(</span><span class="s2">"Secret value: "</span><span class="p">))</span>
+<span class="n">token</span> <span class="o">=</span> <span class="n">store</span><span class="o">.</span><span class="n">get_secret</span><span class="p">(</span><span class="s2">"alice@example.net"</span><span class="p">)</span>
 </pre></div>
 </div>
-<p>The backend must be a supported native keyring backend with positive priority: Secret
-Service, KWallet, macOS Keychain, or Windows Vault. <code class="docutils literal notranslate"><span class="pre">keyrings.alt</span></code>, plaintext file
-backends, and composite fallback backends are rejected. There is no plaintext fallback.
-<code class="docutils literal notranslate"><span class="pre">backend_info()</span></code> returns backend type and name metadata, not secret contents.</p>
-<p><code class="docutils literal notranslate"><span class="pre">probe()</span></code> returns immutable <code class="docutils literal notranslate"><span class="pre">SecretBackendInfo</span></code> data without looking up a secret. A
-successful probe reports the accepted native backend family. An unavailable probe
-reports one stable reason code: <code class="docutils literal notranslate"><span class="pre">not-installed</span></code>, <code class="docutils literal notranslate"><span class="pre">no-backend</span></code>, <code class="docutils literal notranslate"><span class="pre">backend-rejected</span></code>,
-<code class="docutils literal notranslate"><span class="pre">backend-locked</span></code>, or <code class="docutils literal notranslate"><span class="pre">backend-error</span></code>. It includes no secret values or raw backend
-exception strings. There is no fallback to file or plaintext storage. <code class="docutils literal notranslate"><span class="pre">delete_secret()</span></code>
-calls the backend delete operation directly, returns <code class="docutils literal notranslate"><span class="pre">False</span></code> for a missing entry, and
-does not retrieve the secret first. Keyring unlock behavior and process access controls
-vary by operating system. A keyring does not necessarily prompt for each read or use
-hardware-bound storage.</p>
+<p>Accepted backend families are Secret Service, KWallet, macOS Keychain, and Windows Vault. The selected backend must be available with positive priority. Plaintext file and composite fallback backends are rejected. <code class="docutils literal notranslate"><span class="pre">probe()</span></code> returns availability metadata without reading a secret. A keyring may not prompt for each access or use hardware-backed storage; behavior varies by operating system and session.</p>
 </section>
-<section id="errors-threat-boundaries-and-recovery">
-<h2>Errors, threat boundaries, and recovery</h2>
-<p>Neither backend protects a secret from malware or a user process that can read it while
-the application is running. Keyring protection depends on the selected OS service and
-account session. A file vault protects data at rest, but its passphrase and decrypted
-values exist in application memory while in use.</p>
-<p>File-vault format, unlock, permission, and concurrent-update failures use the public
-<code class="docutils literal notranslate"><span class="pre">VaultError</span></code> subclasses. Keyring availability or operation failures raise
-<code class="docutils literal notranslate"><span class="pre">SecretStoreUnavailableError</span></code>. There is no VaultConfig recovery path for a lost
-file-vault passphrase or lost OS keyring data. Keep backups and passphrases under
-separate controls.</p>
-</section>
-<section id="v1-configuration-encryption-and-v2-secret-vaults">
-<h2>V1 configuration encryption and V2 secret vaults</h2>
-<p>These are separate formats and APIs:</p>
-<ul class="simple">
-<li><p><strong>V1 configuration encryption</strong> uses the <code class="docutils literal notranslate"><span class="pre">VAULTCONFIG_ENCRYPT_V1:</span></code> header and protects
-an entire configuration byte stream. <code class="docutils literal notranslate"><span class="pre">vaultconfig.crypt.encrypt</span></code> and
-<code class="docutils literal notranslate"><span class="pre">vaultconfig.crypt.decrypt</span></code> use PBKDF2-HMAC-SHA256 and NaCl SecretBox. Existing V1
-files remain readable; this API does not rewrite them.</p></li>
-<li><p><strong>V2 secret vaults</strong> use the <code class="docutils literal notranslate"><span class="pre">vaultconfig-secret-v2</span></code> envelope and <code class="docutils literal notranslate"><span class="pre">FileVault</span></code>. They
-store named opaque secrets using Argon2id and SecretBox. <code class="docutils literal notranslate"><span class="pre">KeyringVault</span></code> stores entries
-through the selected OS keyring and does not use the V2 file envelope.</p></li>
-</ul>
-<p>A V1 encrypted configuration is not automatically a V2 secret vault. There is no
-automatic migration or bulk import. To move a value, decrypt the V1 configuration using
-the existing API, select the intended secret explicitly, create and verify a separate V2
-vault, and retain a protected backup of the V1 file. Password obscuring through
-<code class="docutils literal notranslate"><span class="pre">vaultconfig.obscure</span></code> is not encryption and is not a secret-storage backend.</p>
-</section>
-<section id="cli-vault-profiles-and-secret-management">
-<h2>CLI vault profiles and secret management</h2>
-<p>The CLI keeps vault selection metadata separate from the encrypted V2 file. A profile
-contains a name, backend, path, and optional agent setting. It never contains a
-passphrase or secret value. For example, create a vault at an explicit path, then add a
-profile to <code class="docutils literal notranslate"><span class="pre">~/.config/vaultconfig/vaults.toml</span></code>:</p>
-<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>vaultconfig<span class="w"> </span>secret<span class="w"> </span>init<span class="w"> </span>--vault-file<span class="w"> </span>/volume1/private/vaultconfig/backup.vault
-</pre></div>
-</div>
+<section id="vault-profiles">
+<h2>Vault profiles</h2>
+<p>A profile lets the CLI select a FileVault without repeating its path. Profiles contain metadata only, never passphrases or secret values. The default profile file is <code class="docutils literal notranslate"><span class="pre">~/.config/vaultconfig/vaults.toml</span></code>; <code class="docutils literal notranslate"><span class="pre">VAULTCONFIG_DIR</span></code>, <code class="docutils literal notranslate"><span class="pre">XDG_CONFIG_HOME</span></code>, or <code class="docutils literal notranslate"><span class="pre">--config-dir</span></code> can select another configuration directory.</p>
 <div class="highlight-toml notranslate"><div class="highlight"><pre><span></span><span class="k">[backup]</span>
 <span class="n">backend</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"file"</span>
 <span class="n">path</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"/volume1/private/vaultconfig/backup.vault"</span>
 <span class="n">agent</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="kc">true</span>
 </pre></div>
 </div>
-<p>Create and update entries without passing their values as command-line arguments:</p>
-<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>vaultconfig<span class="w"> </span>secret<span class="w"> </span>create<span class="w"> </span>--vault<span class="w"> </span>backup<span class="w"> </span>github/personal
-vaultconfig<span class="w"> </span>secret<span class="w"> </span><span class="nb">set</span><span class="w"> </span>--vault<span class="w"> </span>backup<span class="w"> </span>github/personal
-<span class="nb">printf</span><span class="w"> </span><span class="s1">'%s'</span><span class="w"> </span><span class="s2">"</span><span class="nv">$VALUE</span><span class="s2">"</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>vaultconfig<span class="w"> </span>secret<span class="w"> </span><span class="nb">set</span><span class="w"> </span>--vault<span class="w"> </span>backup<span class="w"> </span>github/personal<span class="w"> </span>--stdin
-vaultconfig<span class="w"> </span>secret<span class="w"> </span><span class="nb">set</span><span class="w"> </span>--vault<span class="w"> </span>backup<span class="w"> </span>github/personal<span class="w"> </span>--fd<span class="w"> </span><span class="m">3</span><span class="w"> </span><span class="m">3</span>&lt;secret-source
-</pre></div>
-</div>
-<p>Without <code class="docutils literal notranslate"><span class="pre">--stdin</span></code> or <code class="docutils literal notranslate"><span class="pre">--fd</span></code>, the CLI prompts for the value without echoing it. <code class="docutils literal notranslate"><span class="pre">create</span></code>
-refuses to replace an existing entry; <code class="docutils literal notranslate"><span class="pre">set</span></code> replaces it. <code class="docutils literal notranslate"><span class="pre">secret</span> <span class="pre">get</span> <span class="pre">NAME</span></code> reports
-whether a value exists without printing it. discloses the value to stdout. <code class="docutils literal notranslate"><span class="pre">list</span></code> prints
-names, <code class="docutils literal notranslate"><span class="pre">inspect</span></code> prints non-secret vault metadata, and <code class="docutils literal notranslate"><span class="pre">passwd</span></code> changes the passphrase
-by prompting for the current and new passphrases. A lost FileVault passphrase cannot be
-reset or recovered.</p>
+<p>Relative paths are resolved from the profile file’s directory. An explicit <code class="docutils literal notranslate"><span class="pre">--vault-file</span> <span class="pre">PATH</span></code> takes precedence over a named <code class="docutils literal notranslate"><span class="pre">--vault</span> <span class="pre">NAME</span></code> profile. Set <code class="docutils literal notranslate"><span class="pre">agent</span> <span class="pre">=</span> <span class="pre">true</span></code> only for profiles the local agent should serve. See <a class="reference internal" href="../agent/"><span class="doc">Local secret agent</span></a> for the operational workflow.</p>
 </section>
-<section id="local-agent-lifecycle">
-<h2>Local agent lifecycle</h2>
-<p>The optional POSIX agent starts locked and keeps no passphrase. Start it, unlock a named
-profile interactively, and lock it when work is complete:</p>
-<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>vaultconfig<span class="w"> </span>agent<span class="w"> </span>start<span class="w"> </span>--background
-vaultconfig<span class="w"> </span>agent<span class="w"> </span>unlock<span class="w"> </span>backup<span class="w"> </span>--ttl<span class="w"> </span>8h
-vaultconfig<span class="w"> </span>agent<span class="w"> </span>status
-vaultconfig<span class="w"> </span>agent<span class="w"> </span>lock
-vaultconfig<span class="w"> </span>agent<span class="w"> </span>stop
-</pre></div>
-</div>
-<p>The default TTL is <code class="docutils literal notranslate"><span class="pre">0</span></code>, which means no automatic expiry. The agent has a private
-same-user Unix socket, no TCP or HTTP listener, and performs no automatic unlock.
-<code class="docutils literal notranslate"><span class="pre">--agent-required</span></code> makes <code class="docutils literal notranslate"><span class="pre">secret</span> <span class="pre">get</span></code> and <code class="docutils literal notranslate"><span class="pre">secret</span> <span class="pre">run</span></code> fail immediately when the agent
-is unavailable or locked. They do not prompt or fall back to a direct FileVault read.
-Agent authorization is by OS user, not by process or secret. Use a dedicated OS account
-when credentials must be isolated from unrelated workloads. See <a class="reference internal" href="../agent/"><span class="doc">Local secret agent</span></a> for service
-and Synology deployment guidance.</p>
+<section id="backup-errors-and-limits">
+<h2>Backup, errors, and limits</h2>
+<p>Keep a protected backup of the encrypted vault and store its passphrase separately. Test that a backup can be restored and opened. VaultConfig cannot recover a lost FileVault passphrase or lost OS keyring data.</p>
+<p>Secret names must be non-empty strings of at most 1024 characters, and values must be strings. A FileVault is limited to 4096 entries and an encrypted envelope of 16 MiB, with plaintext limited to approximately 12 MiB. File-vault format, permission, conflict, and unlock errors use <code class="docutils literal notranslate"><span class="pre">VaultError</span></code> subclasses. A missing value is distinct from a backend failure: unavailable keyring operations raise <code class="docutils literal notranslate"><span class="pre">SecretStoreUnavailableError</span></code>.</p>
+<p>On POSIX, FileVault requires a user-owned private directory and owner-only vault and lock files. It rejects unsafe paths and permissions. Its Windows backend does not audit or change access-control lists, so use a directory protected by the current user’s Windows permissions. Two unlocked sessions cannot silently overwrite one another; a stale session receives <code class="docutils literal notranslate"><span class="pre">VaultConflictError</span></code> after another session commits an update.</p>
 </section>
-<section id="inject-secrets-into-a-child-process">
-<h2>Inject secrets into a child process</h2>
-<p><code class="docutils literal notranslate"><span class="pre">secret</span> <span class="pre">run</span></code> resolves every requested secret before creating the child. It inherits the
-current environment and changes only the requested variables. It does not use a shell,
-accepts no secret argv substitution, and propagates the child’s exit status. Choose an
-injection channel that the target program supports:</p>
-<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>vaultconfig<span class="w"> </span>secret<span class="w"> </span>run<span class="w"> </span>--vault<span class="w"> </span>backup<span class="w"> </span>--agent-required<span class="w"> </span><span class="se">\</span>
-<span class="w">    </span>--env<span class="w"> </span><span class="nv">GH_TOKEN</span><span class="o">=</span>github/personal<span class="w"> </span>--<span class="w"> </span>github-backup
-vaultconfig<span class="w"> </span>secret<span class="w"> </span>run<span class="w"> </span>--vault<span class="w"> </span>backup<span class="w"> </span>--agent-required<span class="w"> </span><span class="se">\</span>
-<span class="w">    </span>--stdin<span class="w"> </span>imap/password<span class="w"> </span>--<span class="w"> </span>mbsync<span class="w"> </span>-a
-vaultconfig<span class="w"> </span>secret<span class="w"> </span>run<span class="w"> </span>--vault<span class="w"> </span>backup<span class="w"> </span>--agent-required<span class="w"> </span><span class="se">\</span>
-<span class="w">    </span>--fd<span class="w"> </span><span class="nv">3</span><span class="o">=</span>signing/key<span class="w"> </span>--<span class="w"> </span>signer
-</pre></div>
-</div>
-<p>Environment variables are visible to the child and may be exposed by process inspection,
-descendants, or diagnostic tools. Stdout retrieval is also a deliberate disclosure
-boundary. File-descriptor injection uses an anonymous memory-backed file on platforms
-that support it. Only one secret can own stdin in a <code class="docutils literal notranslate"><span class="pre">secret</span> <span class="pre">run</span></code> invocation.</p>
-<p>Some programs require a filesystem path. <code class="docutils literal notranslate"><span class="pre">--runtime-file</span> <span class="pre">NAME=secret</span></code> creates an
-exclusive random file with mode <code class="docutils literal notranslate"><span class="pre">0600</span></code> in the verified private runtime directory, sets
-<code class="docutils literal notranslate"><span class="pre">NAME</span></code> to its path, and unlinks it after child termination. For example:</p>
-<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>vaultconfig<span class="w"> </span>secret<span class="w"> </span>run<span class="w"> </span>--vault<span class="w"> </span>backup<span class="w"> </span>--agent-required<span class="w"> </span><span class="se">\</span>
-<span class="w">    </span>--runtime-file<span class="w"> </span><span class="nv">TOKEN_FILE</span><span class="o">=</span>chatgpt/session<span class="w"> </span><span class="se">\</span>
-<span class="w">    </span>--require-volatile-runtime<span class="w"> </span>--<span class="w"> </span>exporter
-</pre></div>
-</div>
-<p><code class="docutils literal notranslate"><span class="pre">--require-volatile-runtime</span></code> succeeds only on Linux when <code class="docutils literal notranslate"><span class="pre">/proc/self/mountinfo</span></code> verifies
-the runtime directory is on <code class="docutils literal notranslate"><span class="pre">tmpfs</span></code> or <code class="docutils literal notranslate"><span class="pre">ramfs</span></code>. It fails closed when verification is
-unavailable. Runtime-file cleanup is best effort. Unlinking is not secure deletion.
-Without <code class="docutils literal notranslate"><span class="pre">--require-volatile-runtime</span></code>, the file may have been stored on persistent media.
-VaultConfig also cannot guarantee secure memory erasure. Secret values exist in process
-memory and are delivered to the child, which may retain, log, or transmit them.</p>
+<section id="use-the-local-agent">
+<h2>Use the local agent</h2>
+<p>The optional POSIX agent keeps a FileVault session unlocked after a manual operator unlock. It starts locked and does not store a passphrase. Read <a class="reference internal" href="../agent/"><span class="doc">Local secret agent</span></a> for lifecycle and child-process delivery, and <a class="reference internal" href="../security/"><span class="doc">Security model</span></a> for trust boundaries, runtime-file limits, and memory-erasure limitations.</p>
 </section>
 </section>
 </div>

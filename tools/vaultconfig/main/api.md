@@ -1,12 +1,12 @@
 ---
 layout: tool-doc
-title: "vaultconfig API reference"
+title: "vaultconfig Python API reference"
 permalink: /tools/vaultconfig/main/api/
 nav_tool: vaultconfig-main
 docs_project: "vaultconfig"
 docs_variant: "main"
 docs_ref: "main"
-docs_commit: "5e45f85f6ff5f7c5f78e9b0f5865c7555de6fba8"
+docs_commit: "f455b3ea948e52380a5c6e74b95669a647d8de46"
 search_enabled: true
 ---
 
@@ -540,37 +540,33 @@ html[data-theme="dark"] .sphinxpress-doc {
 </style>
 
 <div class="sphinxpress-doc">
-<section id="api-reference">
-<h1>API reference</h1>
-<section id="configuration-api">
-<h2>Configuration API</h2>
+<section id="python-api-reference">
+<h1>Python API reference</h1>
+<p>The supported package exports are listed in <code class="docutils literal notranslate"><span class="pre">vaultconfig.__all__</span></code> and <code class="docutils literal notranslate"><span class="pre">vaultconfig.secrets.__all__</span></code>. This page documents those symbols; workflow guidance is in the linked feature guides.</p>
+<section id="package-version">
+<h2>Package version</h2>
 </section>
-<section id="schema-api">
-<h2>Schema API</h2>
+<section id="configuration-and-schemas">
+<h2>Configuration and schemas</h2>
+<p>Configuration failures use these public exception types:</p>
+</section>
+<section id="obscuring-api">
+<h2>Obscuring API</h2>
+<p>Obscuring is reversible concealment, not encryption or secret storage. See <a class="reference internal" href="../configuration/"><span class="doc">Configuration guide</span></a> for schema and CLI use, and <a class="reference internal" href="../security/"><span class="doc">Security model</span></a> for the trust boundary.</p>
+</section>
+<section id="configuration-encryption-api">
+<h2>Configuration encryption API</h2>
+<p>The <code class="docutils literal notranslate"><span class="pre">vaultconfig.crypt</span></code> module implements V1 configuration-file encryption. See <a class="reference internal" href="../encryption/"><span class="doc">Configuration-file encryption</span></a> for the CLI and password-source workflow and <a class="reference internal" href="../security/"><span class="doc">Security model</span></a> for cryptographic parameters and limitations.</p>
 </section>
 <section id="secret-storage-api">
 <h2>Secret-storage API</h2>
-<p>The public secret-storage classes and protocol are documented in <a class="reference internal" href="../secrets/"><span class="doc">Secret storage API</span></a>.</p>
-<p><code class="docutils literal notranslate"><span class="pre">vaultconfig.secrets.DEFAULT_MIN_PASSPHRASE_LENGTH</span></code> is the public default value (12).
-Passphrase length-policy violations raise the structured <code class="docutils literal notranslate"><span class="pre">VaultPassphrasePolicyError</span></code>, a
-<code class="docutils literal notranslate"><span class="pre">VaultError</span></code> subclass.</p>
-</section>
-<section id="encryption-and-obscuring">
-<h2>Encryption and obscuring</h2>
+<p>The secret API is documented separately to keep its lifecycle and backend limits together. See <a class="reference internal" href="../secrets/"><span class="doc">Secret storage</span></a> for FileVault and KeyringVault usage, and <a class="reference internal" href="../agent/"><span class="doc">Local secret agent</span></a> for local-agent access.</p>
 </section>
 <section id="migration-from-0-2-x">
 <h2>Migration from 0.2.x</h2>
-<p>The 0.3 line adds the separate <code class="docutils literal notranslate"><span class="pre">vaultconfig.secrets</span></code> API. Existing V1 configuration
-encryption remains a distinct format; VaultConfig does not convert V1 files to V2 secret
-vaults automatically.</p>
-<p><code class="docutils literal notranslate"><span class="pre">vaultconfig</span> <span class="pre">init</span></code> creates a directory. Its <code class="docutils literal notranslate"><span class="pre">--format</span></code> option applies to that invocation
-and is not saved as a directory setting. If automation previously passed
-<code class="docutils literal notranslate"><span class="pre">init</span> <span class="pre">--encrypt</span></code>, remove that option and choose an explicit configuration-encryption
-operation such as <code class="docutils literal notranslate"><span class="pre">create</span> <span class="pre">--encrypted</span></code> or <code class="docutils literal notranslate"><span class="pre">encrypt</span> <span class="pre">set</span></code>.</p>
-<p>The <code class="docutils literal notranslate"><span class="pre">ConfigManager</span></code> API remains available. Review the command-specific help when
-updating scripts because directory option aliases differ by command. The <code class="docutils literal notranslate"><span class="pre">run</span></code> command
-supports both <code class="docutils literal notranslate"><span class="pre">--uppercase</span></code> and <code class="docutils literal notranslate"><span class="pre">--no-uppercase</span></code>; the default environment-variable
-prefix is empty.</p>
+<p>The 0.3 line adds the separate <code class="docutils literal notranslate"><span class="pre">vaultconfig.secrets</span></code> API. Existing V1 configuration encryption remains a distinct format; VaultConfig does not convert V1 files to V2 secret vaults automatically.</p>
+<p><code class="docutils literal notranslate"><span class="pre">vaultconfig</span> <span class="pre">init</span></code> creates a directory. Its <code class="docutils literal notranslate"><span class="pre">--format</span></code> option applies to that invocation and is not saved as a directory setting. If automation previously passed <code class="docutils literal notranslate"><span class="pre">init</span> <span class="pre">--encrypt</span></code>, remove that option and choose an explicit configuration-encryption operation such as <code class="docutils literal notranslate"><span class="pre">create</span> <span class="pre">--encrypted</span></code> or <code class="docutils literal notranslate"><span class="pre">encrypt</span> <span class="pre">set</span></code>.</p>
+<p>The <code class="docutils literal notranslate"><span class="pre">ConfigManager</span></code> API remains available. Review command-specific help when updating scripts because directory option aliases differ by command. The <code class="docutils literal notranslate"><span class="pre">run</span></code> command supports both <code class="docutils literal notranslate"><span class="pre">--uppercase</span></code> and <code class="docutils literal notranslate"><span class="pre">--no-uppercase</span></code>; the default environment-variable prefix is empty.</p>
 </section>
 </section>
 </div>

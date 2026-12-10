@@ -6,7 +6,7 @@ nav_tool: vaultconfig-main
 docs_project: "vaultconfig"
 docs_variant: "main"
 docs_ref: "main"
-docs_commit: "5e45f85f6ff5f7c5f78e9b0f5865c7555de6fba8"
+docs_commit: "f455b3ea948e52380a5c6e74b95669a647d8de46"
 search_enabled: true
 ---
 
@@ -542,85 +542,82 @@ html[data-theme="dark"] .sphinxpress-doc {
 <div class="sphinxpress-doc">
 <section id="local-secret-agent">
 <h1>Local secret agent</h1>
-<p>VaultConfig’s optional POSIX agent holds unlocked FileVault sessions for CLI operations.
-It exposes a private Unix-domain socket to processes running as the same OS user. It
-does not open a TCP or HTTP listener, store a passphrase, or unlock a vault
-automatically. The agent starts locked after every process start or reboot.</p>
-<p>The framed protocol limits requests to 64 KiB and responses to 16 MiB. The response cap
-is separate so valid larger FileVault secrets remain readable without enlarging the
-request limit. Accepted sockets time out after 250 ms without I/O progress; a client
-that stalls mid-frame is dropped so session expiry and other requests remain
-serviceable.</p>
-<section id="configure-a-metadata-only-vault-profile">
-<h2>Configure a metadata-only vault profile</h2>
-<p>Create a V2 FileVault at a protected path. The passphrase is entered at a hidden prompt
-and is not stored by the agent:</p>
+<p>Use the local agent for same-user jobs that need FileVault secrets without prompting for the passphrase on every operation. The agent starts locked after every start or reboot. An operator must unlock each configured vault manually.</p>
+<section id="requirements">
+<h2>Requirements</h2>
+<ul class="simple">
+<li><p>POSIX operating system. The agent is not supported on Windows.</p></li>
+<li><p>A FileVault profile enabled for agent use with <code class="docutils literal notranslate"><span class="pre">agent</span> <span class="pre">=</span> <span class="pre">true</span></code>.</p></li>
+<li><p>A private runtime directory owned by the current user. VaultConfig creates it with mode <code class="docutils literal notranslate"><span class="pre">0700</span></code> and uses a private Unix socket.</p></li>
+<li><p>A passphrase entered by an operator when unlocking. The agent never stores it for automatic unlock.</p></li>
+</ul>
+<p>The agent and its clients must use the same runtime directory. Set <code class="docutils literal notranslate"><span class="pre">VAULTCONFIG_RUNTIME_DIR</span></code> or pass <code class="docutils literal notranslate"><span class="pre">--runtime-dir</span></code> to agent commands. Otherwise the agent uses <code class="docutils literal notranslate"><span class="pre">$XDG_RUNTIME_DIR/vaultconfig</span></code> when <code class="docutils literal notranslate"><span class="pre">XDG_RUNTIME_DIR</span></code> is set, and a per-user path below the system temporary directory.</p>
+</section>
+<section id="configure-a-vault-profile">
+<h2>Configure a vault profile</h2>
+<p>Create a FileVault and a profile. The profile stores a backend and path, not a passphrase or secret value:</p>
 <div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>vaultconfig<span class="w"> </span>secret<span class="w"> </span>init<span class="w"> </span>--vault-file<span class="w"> </span>/home/backupsvc/private/backup.vault
 </pre></div>
 </div>
-<p>Add a profile to <code class="docutils literal notranslate"><span class="pre">~/.config/vaultconfig/vaults.toml</span></code>:</p>
+<p>Add this to <code class="docutils literal notranslate"><span class="pre">~/.config/vaultconfig/vaults.toml</span></code>:</p>
 <div class="highlight-toml notranslate"><div class="highlight"><pre><span></span><span class="k">[backup]</span>
 <span class="n">backend</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"file"</span>
 <span class="n">path</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"/home/backupsvc/private/backup.vault"</span>
 <span class="n">agent</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="kc">true</span>
 </pre></div>
 </div>
-<p>Profiles contain only selection metadata. Keep the profile and vault readable only by
-the account that operates the backup. Explicit <code class="docutils literal notranslate"><span class="pre">--vault-file</span> <span class="pre">PATH</span></code> selection takes
-precedence over a named profile. Use <code class="docutils literal notranslate"><span class="pre">--config-dir</span> <span class="pre">PATH</span></code> to select a non-default profile
-directory.</p>
-<p>Populate secrets with hidden prompts or explicit stdin/file-descriptor input:</p>
-<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>vaultconfig<span class="w"> </span>secret<span class="w"> </span>create<span class="w"> </span>--vault<span class="w"> </span>backup<span class="w"> </span>imap/personal
-vaultconfig<span class="w"> </span>secret<span class="w"> </span><span class="nb">set</span><span class="w"> </span>--vault<span class="w"> </span>backup<span class="w"> </span>github/personal<span class="w"> </span>--stdin
-</pre></div>
-</div>
-<p>Secret values are not accepted as command-line arguments. <code class="docutils literal notranslate"><span class="pre">secret</span> <span class="pre">get</span></code> is non-disclosing
-by default. <code class="docutils literal notranslate"><span class="pre">--stdout</span></code> explicitly sends the value to stdout.</p>
+<p>The profile name <code class="docutils literal notranslate"><span class="pre">backup</span></code> is used by agent and secret commands. Use <code class="docutils literal notranslate"><span class="pre">--vault-file</span> <span class="pre">PATH</span></code> for direct, non-agent access. Agent operations select a named profile with <code class="docutils literal notranslate"><span class="pre">--vault</span> <span class="pre">NAME</span></code>. See <a class="reference internal" href="../secrets/"><span class="doc">Secret storage</span></a> for profile paths and FileVault setup.</p>
 </section>
-<section id="runtime-directory-and-lifecycle">
-<h2>Runtime directory and lifecycle</h2>
-<p>The agent runtime directory contains the socket and lock files. It must be a user-owned
-directory with mode <code class="docutils literal notranslate"><span class="pre">0700</span></code>. Set <code class="docutils literal notranslate"><span class="pre">VAULTCONFIG_RUNTIME_DIR</span></code> to choose an explicit path, or
-pass <code class="docutils literal notranslate"><span class="pre">--runtime-dir</span> <span class="pre">PATH</span></code> to agent commands. Otherwise the agent uses
-<code class="docutils literal notranslate"><span class="pre">$XDG_RUNTIME_DIR/vaultconfig</span></code> when <code class="docutils literal notranslate"><span class="pre">XDG_RUNTIME_DIR</span></code> is set, and a per-user directory
-under the system temporary directory as a fallback. The runtime path is validated for
-ownership, permissions, and symlinks.</p>
-<p>Start the agent in the foreground for a supervised interactive session, or in the
-background for a scheduler boot task:</p>
-<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>vaultconfig<span class="w"> </span>agent<span class="w"> </span>start
-vaultconfig<span class="w"> </span>agent<span class="w"> </span>start<span class="w"> </span>--background
-</pre></div>
-</div>
-<p>The background process starts locked. Unlock each configured vault interactively after
-startup or reboot:</p>
-<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>vaultconfig<span class="w"> </span>agent<span class="w"> </span>unlock<span class="w"> </span>backup<span class="w"> </span>--ttl<span class="w"> </span>8h
+<section id="start-unlock-and-stop">
+<h2>Start, unlock, and stop</h2>
+<p>The lifecycle is <code class="docutils literal notranslate"><span class="pre">start</span> <span class="pre">-&gt;</span> <span class="pre">unlock</span> <span class="pre">-&gt;</span> <span class="pre">use</span> <span class="pre">-&gt;</span> <span class="pre">lock</span> <span class="pre">-&gt;</span> <span class="pre">stop</span></code>:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>vaultconfig<span class="w"> </span>agent<span class="w"> </span>start<span class="w"> </span>--background
+vaultconfig<span class="w"> </span>agent<span class="w"> </span>unlock<span class="w"> </span>backup<span class="w"> </span>--ttl<span class="w"> </span>8h
 vaultconfig<span class="w"> </span>agent<span class="w"> </span>status
-</pre></div>
-</div>
-<p>The passphrase is prompted without echo and is not accepted as an argument or saved for
-automatic unlock. The default TTL is <code class="docutils literal notranslate"><span class="pre">0</span></code>, which means no automatic expiry. Supply a
-duration such as <code class="docutils literal notranslate"><span class="pre">8h</span></code> to expire the unlocked session. Lock all sessions or stop the
-service with:</p>
-<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>vaultconfig<span class="w"> </span>agent<span class="w"> </span>lock
+
+<span class="c1"># Run scheduled or interactive work here.</span>
+
+vaultconfig<span class="w"> </span>agent<span class="w"> </span>lock
 vaultconfig<span class="w"> </span>agent<span class="w"> </span>stop
 </pre></div>
 </div>
-<p>Lock and stop block future requests and close the agent’s active vault sessions. They
-cannot revoke values already delivered to a child or guarantee erasure of prior copies
-from process memory. Agent status reports whether it is available and whether configured
-vault sessions are locked. For command options, run <code class="docutils literal notranslate"><span class="pre">vaultconfig</span> <span class="pre">agent</span> <span class="pre">COMMAND</span> <span class="pre">--help</span></code>.</p>
-<p><code class="docutils literal notranslate"><span class="pre">secret</span> <span class="pre">get</span> <span class="pre">--agent-required</span> <span class="pre">--stdout</span> <span class="pre">NAME</span></code> and <code class="docutils literal notranslate"><span class="pre">secret</span> <span class="pre">run</span> <span class="pre">--agent-required</span></code> fail
-without prompting or falling back to direct FileVault access when the agent is
-unavailable or locked. The socket authorizes by OS user. It is not a per-process or
-per-secret ACL. A compromised process running as the same user may be able to access the
-socket or inspect agent memory subject to OS controls. Separate workloads with dedicated
-OS accounts when required.</p>
+<p><code class="docutils literal notranslate"><span class="pre">start</span></code> runs in the foreground unless <code class="docutils literal notranslate"><span class="pre">--background</span></code> is used. It always starts locked. <code class="docutils literal notranslate"><span class="pre">unlock</span></code> prompts without echoing the passphrase. The default <code class="docutils literal notranslate"><span class="pre">--ttl</span> <span class="pre">0</span></code> has no automatic expiry; set a duration such as <code class="docutils literal notranslate"><span class="pre">8h</span></code> to expire the unlocked session. <code class="docutils literal notranslate"><span class="pre">lock</span></code> closes all active vault sessions. <code class="docutils literal notranslate"><span class="pre">stop</span></code> locks sessions and stops the agent.</p>
+<p>The socket is private and scoped to the current OS user. It is not a per-process or per-secret access-control system. Use a dedicated OS account when credentials must be isolated from unrelated workloads. See <a class="reference internal" href="../security/"><span class="doc">Security model</span></a> for the trust boundary.</p>
 </section>
-<section id="process-runner-injection">
-<h2>Process-runner injection</h2>
-<p><code class="docutils literal notranslate"><span class="pre">secret</span> <span class="pre">run</span></code> resolves all requested secrets before creating a child. It never uses a
-shell or substitutes a secret into argv. Choose only the channels the child program
-needs:</p>
+<section id="require-the-agent">
+<h2>Require the agent</h2>
+<p>Add <code class="docutils literal notranslate"><span class="pre">--agent-required</span></code> to <code class="docutils literal notranslate"><span class="pre">secret</span> <span class="pre">get</span></code> or <code class="docutils literal notranslate"><span class="pre">secret</span> <span class="pre">run</span></code> to require the local agent. If the agent is unavailable, the profile is not enabled for agent use, or the vault is locked, the operation fails without prompting or opening FileVault directly. This is useful for scheduled jobs that must fail closed until an operator unlocks the vault.</p>
+</section>
+<section id="run-a-process-with-secrets">
+<h2>Run a process with secrets</h2>
+<p><code class="docutils literal notranslate"><span class="pre">secret</span> <span class="pre">run</span></code> resolves all requested secrets before starting the child. It does not use a shell, does not substitute secrets into argv, and returns the child’s exit status. Choose a channel supported by the target program:</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Channel</p></th>
+<th class="head"><p>Use when</p></th>
+<th class="head"><p>Exposure or compatibility</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">--env</span> <span class="pre">NAME=secret</span></code></p></td>
+<td><p>The program requires an environment variable</p></td>
+<td><p>The child and descendants can read or copy it.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">--stdin</span> <span class="pre">secret</span></code></p></td>
+<td><p>The program accepts input on stdin</p></td>
+<td><p>Only one secret can be assigned to stdin per invocation.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">--fd</span> <span class="pre">FD=secret</span></code></p></td>
+<td><p>The program can read an inherited file descriptor</p></td>
+<td><p>Requires POSIX <code class="docutils literal notranslate"><span class="pre">memfd_create</span></code> support and a program that reads that descriptor.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">--runtime-file</span> <span class="pre">NAME=secret</span></code></p></td>
+<td><p>The program requires a filesystem path</p></td>
+<td><p>Creates a temporary owner-only file and unlinks it after child termination. Unlinking is not secure erase.</p></td>
+</tr>
+</tbody>
+</table>
+<p>Examples:</p>
 <div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>vaultconfig<span class="w"> </span>secret<span class="w"> </span>run<span class="w"> </span>--vault<span class="w"> </span>backup<span class="w"> </span>--agent-required<span class="w"> </span><span class="se">\</span>
 <span class="w">    </span>--env<span class="w"> </span><span class="nv">GH_TOKEN</span><span class="o">=</span>github/personal<span class="w"> </span>--<span class="w"> </span>github-backup
 vaultconfig<span class="w"> </span>secret<span class="w"> </span>run<span class="w"> </span>--vault<span class="w"> </span>backup<span class="w"> </span>--agent-required<span class="w"> </span><span class="se">\</span>
@@ -629,18 +626,18 @@ vaultconfig<span class="w"> </span>secret<span class="w"> </span>run<span class=
 <span class="w">    </span>--fd<span class="w"> </span><span class="nv">3</span><span class="o">=</span>signing/key<span class="w"> </span>--<span class="w"> </span>signer
 </pre></div>
 </div>
-<p>Environment injection exposes the value to the child and its descendants. Use stdin or
-an inherited file descriptor when supported. On supported POSIX systems, <code class="docutils literal notranslate"><span class="pre">--fd</span></code> uses an
-anonymous memory-backed file. For path-only programs, <code class="docutils literal notranslate"><span class="pre">--runtime-file</span> <span class="pre">NAME=secret</span></code>
-creates an exclusive random owner-only file under the private runtime directory and
-unlinks it after child termination. The file may be on persistent storage unless
-<code class="docutils literal notranslate"><span class="pre">--require-volatile-runtime</span></code> is used. That option succeeds only when Linux mount
-information verifies the runtime filesystem as <code class="docutils literal notranslate"><span class="pre">tmpfs</span></code> or <code class="docutils literal notranslate"><span class="pre">ramfs</span></code>; otherwise it fails
-closed. Unlinking is not secure deletion, and VaultConfig does not guarantee secure
-memory erasure.</p>
-<p>See <a class="reference internal" href="../security/"><span class="doc">Security model</span></a> for the complete threat model. The DSM deployment pattern is in
-<a class="reference internal" href="../examples/synology-backup/"><span class="doc">Synology DSM backup deployment</span></a>. Actual behavior on a particular Synology model and DSM
-release must be checked on that device.</p>
+<p>Use a runtime file only when the program requires a path. <code class="docutils literal notranslate"><span class="pre">--require-volatile-runtime</span></code> makes the command fail unless Linux mount information verifies the runtime directory is on <code class="docutils literal notranslate"><span class="pre">tmpfs</span></code> or <code class="docutils literal notranslate"><span class="pre">ramfs</span></code>. Without that option, the runtime file may be on persistent storage. VaultConfig cannot guarantee secure deletion or secure memory erasure, and a child may retain or disclose a value it receives. See <a class="reference internal" href="../security/"><span class="doc">Security model</span></a> for delivery boundaries.</p>
+</section>
+<section id="scheduled-job-pattern">
+<h2>Scheduled-job pattern</h2>
+<p>A boot task can start the agent in the background while leaving it locked. After each reboot, an operator manually unlocks the required profile. Configure scheduled jobs with <code class="docutils literal notranslate"><span class="pre">--agent-required</span></code>; they fail closed until unlock succeeds. Lock the agent when the work window ends, and stop it during shutdown if appropriate.</p>
+<p>For a dedicated-account Synology DSM deployment and target-device checks, see <a class="reference internal" href="../examples/synology-backup/"><span class="doc">Synology DSM backup deployment</span></a>.</p>
+<p>Next:</p>
+<ul class="simple">
+<li><p><a class="reference internal" href="../secrets/"><span class="doc">Secret storage</span></a> for FileVault and KeyringVault lifecycle</p></li>
+<li><p><a class="reference internal" href="../security/"><span class="doc">Security model</span></a> for the security model</p></li>
+<li><p><a class="reference internal" href="../cli/"><span class="doc">Command-line reference</span></a> for command options</p></li>
+</ul>
 </section>
 </section>
 </div>

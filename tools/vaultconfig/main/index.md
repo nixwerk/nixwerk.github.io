@@ -1,12 +1,12 @@
 ---
 layout: tool-doc
-title: "VaultConfig documentation"
+title: "VaultConfig"
 permalink: /tools/vaultconfig/main/
 nav_tool: vaultconfig-main
 docs_project: "vaultconfig"
 docs_variant: "main"
 docs_ref: "main"
-docs_commit: "5e45f85f6ff5f7c5f78e9b0f5865c7555de6fba8"
+docs_commit: "f455b3ea948e52380a5c6e74b95669a647d8de46"
 search_enabled: true
 ---
 
@@ -540,114 +540,101 @@ html[data-theme="dark"] .sphinxpress-doc {
 </style>
 
 <div class="sphinxpress-doc">
-<section id="vaultconfig-documentation">
-<h1>VaultConfig documentation</h1>
-<p>VaultConfig manages named application configuration files and provides a separate API
-for storing secrets. TOML and INI are available with the core installation. YAML support
-is optional.</p>
-<p>Configuration values are not automatically protected just because they are passwords.
-Schema-marked sensitive fields and explicit CLI obscuring use reversible concealment.
-Use configuration-file encryption or the dedicated secret-storage APIs when protection
-at rest is required.</p>
-<section id="short-example">
-<h2>Short example</h2>
-<p>This doctest creates a temporary TOML configuration, reads it back, and removes the
-temporary directory when finished:</p>
-<div class="highlight-pycon notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><span class="nn">tempfile</span><span class="w"> </span><span class="kn">import</span> <span class="n">TemporaryDirectory</span>
-<span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><span class="nn">vaultconfig</span><span class="w"> </span><span class="kn">import</span> <span class="n">ConfigManager</span>
-<span class="gp">&gt;&gt;&gt; </span><span class="k">with</span> <span class="n">TemporaryDirectory</span><span class="p">()</span> <span class="k">as</span> <span class="n">directory</span><span class="p">:</span>
-<span class="gp">... </span>    <span class="n">manager</span> <span class="o">=</span> <span class="n">ConfigManager</span><span class="p">(</span><span class="n">directory</span><span class="p">)</span>
-<span class="gp">... </span>    <span class="n">manager</span><span class="o">.</span><span class="n">add_config</span><span class="p">(</span><span class="s2">"demo"</span><span class="p">,</span> <span class="p">{</span><span class="s2">"endpoint"</span><span class="p">:</span> <span class="s2">"https://example.test"</span><span class="p">})</span>
-<span class="gp">... </span>    <span class="n">entry</span> <span class="o">=</span> <span class="n">manager</span><span class="o">.</span><span class="n">get_config</span><span class="p">(</span><span class="s2">"demo"</span><span class="p">)</span>
-<span class="gp">... </span>    <span class="nb">print</span><span class="p">(</span><span class="n">entry</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"endpoint"</span><span class="p">))</span>
-<span class="go">https://example.test</span>
-</pre></div>
-</div>
+<section id="vaultconfig">
+<h1>VaultConfig</h1>
+<p>VaultConfig manages local application configuration and provides separate storage for application secrets. Choose the feature that matches what you need to do.</p>
+<section id="choose-what-you-need">
+<h2>Choose what you need</h2>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>I want to…</p></th>
+<th class="head"><p>Use</p></th>
+<th class="head"><p>Start here</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>Manage normal application settings</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">ConfigManager</span></code> or the configuration CLI</p></td>
+<td><p><a class="reference internal" href="quickstart/"><span class="doc">Quick start</span></a>, <a class="reference internal" href="configuration/"><span class="doc">Configuration guide</span></a></p></td>
+</tr>
+<tr class="row-odd"><td><p>Validate configuration with a schema</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">ConfigSchema</span></code> and <code class="docutils literal notranslate"><span class="pre">FieldDef</span></code></p></td>
+<td><p><a class="reference internal" href="configuration/"><span class="doc">Configuration guide</span></a></p></td>
+</tr>
+<tr class="row-even"><td><p>Hide a value from casual viewing</p></td>
+<td><p>Obscuring</p></td>
+<td><p><a class="reference internal" href="configuration/"><span class="doc">Configuration guide</span></a> and <a class="reference internal" href="security/"><span class="doc">Security model</span></a></p></td>
+</tr>
+<tr class="row-odd"><td><p>Encrypt complete configuration files at rest</p></td>
+<td><p>Configuration-file encryption</p></td>
+<td><p><a class="reference internal" href="encryption/"><span class="doc">Configuration-file encryption</span></a></p></td>
+</tr>
+<tr class="row-even"><td><p>Store individual credentials or tokens</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">FileVault</span></code> or <code class="docutils literal notranslate"><span class="pre">KeyringVault</span></code></p></td>
+<td><p><a class="reference internal" href="secrets/"><span class="doc">Secret storage</span></a></p></td>
+</tr>
+<tr class="row-odd"><td><p>Keep a FileVault unlocked for same-user jobs</p></td>
+<td><p>Local agent</p></td>
+<td><p><a class="reference internal" href="agent/"><span class="doc">Local secret agent</span></a></p></td>
+</tr>
+<tr class="row-even"><td><p>Deliver a secret to a child process</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">secret</span> <span class="pre">run</span></code></p></td>
+<td><p><a class="reference internal" href="agent/"><span class="doc">Local secret agent</span></a></p></td>
+</tr>
+<tr class="row-odd"><td><p>Understand security boundaries</p></td>
+<td><p>Threat and security model</p></td>
+<td><p><a class="reference internal" href="security/"><span class="doc">Security model</span></a></p></td>
+</tr>
+<tr class="row-even"><td><p>Find exact command syntax</p></td>
+<td><p>CLI reference</p></td>
+<td><p><a class="reference internal" href="cli/"><span class="doc">Command-line reference</span></a></p></td>
+</tr>
+<tr class="row-odd"><td><p>Find Python classes and functions</p></td>
+<td><p>Python API reference</p></td>
+<td><p><a class="reference internal" href="api/"><span class="doc">Python API reference</span></a></p></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="start-with-configuration">
+<h2>Start with configuration</h2>
+<p>Configuration files hold ordinary application settings. Begin with the <a class="reference internal" href="quickstart/"><span class="doc">Quick start</span></a> for a working CLI and Python example, then use the <a class="reference internal" href="configuration/"><span class="doc">Configuration guide</span></a> guide for formats, schemas, import/export, and process use.</p>
+</section>
+<section id="start-with-secrets">
+<h2>Start with secrets</h2>
+<p>Store credentials and tokens separately from ordinary configuration. The <a class="reference internal" href="secrets/"><span class="doc">Secret storage</span></a> guide explains FileVault and OS keyring choices. Operators using scheduled jobs can continue to the <a class="reference internal" href="agent/"><span class="doc">Local secret agent</span></a> guide and the <a class="reference internal" href="examples/synology-backup/"><span class="doc">Synology DSM backup deployment</span></a> recipe.</p>
+</section>
+<section id="security-model">
+<h2>Security model</h2>
+<p>Obscuring, configuration-file encryption, and secret storage are different mechanisms with different boundaries. Obscuring is reversible concealment, not encryption. See <a class="reference internal" href="security/"><span class="doc">Security model</span></a> for what each mechanism protects and does not protect.</p>
 <div class="toctree-wrapper compound">
-<p class="caption" role="heading"><span class="caption-text">User guide</span></p>
+<p class="caption" role="heading"><span class="caption-text">Start here</span></p>
 <ul>
-<li class="toctree-l1"><a class="reference internal" href="installation/">Installation</a><ul>
-<li class="toctree-l2"><a class="reference internal" href="installation/#optional-extras">Optional extras</a></li>
-<li class="toctree-l2"><a class="reference internal" href="installation/#development-and-documentation">Development and documentation</a></li>
-<li class="toctree-l2"><a class="reference internal" href="installation/#verify-the-installation">Verify the installation</a></li>
-</ul>
-</li>
-<li class="toctree-l1"><a class="reference internal" href="quickstart/">Quick start</a><ul>
-<li class="toctree-l2"><a class="reference internal" href="quickstart/#manage-configuration">Manage configuration</a></li>
-<li class="toctree-l2"><a class="reference internal" href="quickstart/#mark-sensitive-fields">Mark sensitive fields</a></li>
-<li class="toctree-l2"><a class="reference internal" href="quickstart/#use-the-cli">Use the CLI</a></li>
-<li class="toctree-l2"><a class="reference internal" href="quickstart/#store-application-secrets-separately">Store application secrets separately</a></li>
-</ul>
-</li>
-<li class="toctree-l1"><a class="reference internal" href="cli/">Command-line reference</a><ul>
-<li class="toctree-l2"><a class="reference internal" href="cli/#directory-and-format-selection">Directory and format selection</a></li>
-<li class="toctree-l2"><a class="reference internal" href="cli/#create-and-read-configurations">Create and read configurations</a></li>
-<li class="toctree-l2"><a class="reference internal" href="cli/#import-and-export">Import and export</a></li>
-<li class="toctree-l2"><a class="reference internal" href="cli/#execute-with-environment-variables">Execute with environment variables</a></li>
-<li class="toctree-l2"><a class="reference internal" href="cli/#configuration-file-encryption">Configuration-file encryption</a></li>
-<li class="toctree-l2"><a class="reference internal" href="cli/#command-groups">Command groups</a></li>
-<li class="toctree-l2"><a class="reference internal" href="cli/#filevault-secrets-and-local-agent">FileVault secrets and local agent</a></li>
-</ul>
-</li>
-<li class="toctree-l1"><a class="reference internal" href="security/">Security model</a><ul>
-<li class="toctree-l2"><a class="reference internal" href="security/#password-obscuring-is-not-encryption">Password obscuring is not encryption</a></li>
-<li class="toctree-l2"><a class="reference internal" href="security/#v1-configuration-file-encryption">V1 configuration-file encryption</a></li>
-<li class="toctree-l2"><a class="reference internal" href="security/#v2-file-vault-and-os-keyring">V2 file vault and OS keyring</a></li>
-<li class="toctree-l2"><a class="reference internal" href="security/#filesystem-behavior-and-limits">Filesystem behavior and limits</a></li>
-<li class="toctree-l2"><a class="reference internal" href="security/#keep-formats-separate">Keep formats separate</a></li>
-<li class="toctree-l2"><a class="reference internal" href="security/#local-agent-and-process-runner-boundaries">Local agent and process-runner boundaries</a></li>
-</ul>
-</li>
-<li class="toctree-l1"><a class="reference internal" href="secrets/">Secret storage API</a><ul>
-<li class="toctree-l2"><a class="reference internal" href="secrets/#installation">Installation</a></li>
-<li class="toctree-l2"><a class="reference internal" href="secrets/#shared-interface">Shared interface</a></li>
-<li class="toctree-l2"><a class="reference internal" href="secrets/#passphrase-encrypted-file-vault">Passphrase-encrypted file vault</a></li>
-<li class="toctree-l2"><a class="reference internal" href="secrets/#os-keyring">OS keyring</a></li>
-<li class="toctree-l2"><a class="reference internal" href="secrets/#errors-threat-boundaries-and-recovery">Errors, threat boundaries, and recovery</a></li>
-<li class="toctree-l2"><a class="reference internal" href="secrets/#v1-configuration-encryption-and-v2-secret-vaults">V1 configuration encryption and V2 secret vaults</a></li>
-<li class="toctree-l2"><a class="reference internal" href="secrets/#cli-vault-profiles-and-secret-management">CLI vault profiles and secret management</a></li>
-<li class="toctree-l2"><a class="reference internal" href="secrets/#local-agent-lifecycle">Local agent lifecycle</a></li>
-<li class="toctree-l2"><a class="reference internal" href="secrets/#inject-secrets-into-a-child-process">Inject secrets into a child process</a></li>
-</ul>
-</li>
-<li class="toctree-l1"><a class="reference internal" href="agent/">Local secret agent</a><ul>
-<li class="toctree-l2"><a class="reference internal" href="agent/#configure-a-metadata-only-vault-profile">Configure a metadata-only vault profile</a></li>
-<li class="toctree-l2"><a class="reference internal" href="agent/#runtime-directory-and-lifecycle">Runtime directory and lifecycle</a></li>
-<li class="toctree-l2"><a class="reference internal" href="agent/#process-runner-injection">Process-runner injection</a></li>
-</ul>
-</li>
-<li class="toctree-l1"><a class="reference internal" href="examples/synology-backup/">Synology DSM backup deployment</a><ul>
-<li class="toctree-l2"><a class="reference internal" href="examples/synology-backup/#separate-operating-system-users">Separate operating-system users</a></li>
-<li class="toctree-l2"><a class="reference internal" href="examples/synology-backup/#runtime-directory-setup">Runtime directory setup</a></li>
-<li class="toctree-l2"><a class="reference internal" href="examples/synology-backup/#manual-unlock-after-reboot">Manual unlock after reboot</a></li>
-<li class="toctree-l2"><a class="reference internal" href="examples/synology-backup/#dsm-task-scheduler-examples">DSM Task Scheduler examples</a></li>
-<li class="toctree-l2"><a class="reference internal" href="examples/synology-backup/#deployment-checks-on-the-target-nas">Deployment checks on the target NAS</a></li>
-</ul>
-</li>
-<li class="toctree-l1"><a class="reference internal" href="examples/">Examples</a><ul>
-<li class="toctree-l2"><a class="reference internal" href="examples/#schema-marked-sensitive-configuration">Schema-marked sensitive configuration</a></li>
-<li class="toctree-l2"><a class="reference internal" href="examples/#import-inspect-and-execute-from-the-cli">Import, inspect, and execute from the CLI</a></li>
-<li class="toctree-l2"><a class="reference internal" href="examples/#store-a-secret-in-a-file-vault">Store a secret in a file vault</a></li>
-<li class="toctree-l2"><a class="reference internal" href="examples/#use-an-os-keyring">Use an OS keyring</a></li>
-</ul>
-</li>
+<li class="toctree-l1"><a class="reference internal" href="installation/">Installation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="quickstart/">Quick start</a></li>
 </ul>
 </div>
 <div class="toctree-wrapper compound">
-<p class="caption" role="heading"><span class="caption-text">API reference</span></p>
+<p class="caption" role="heading"><span class="caption-text">Guides</span></p>
 <ul>
-<li class="toctree-l1"><a class="reference internal" href="api/">API reference</a><ul>
-<li class="toctree-l2"><a class="reference internal" href="api/#configuration-api">Configuration API</a></li>
-<li class="toctree-l2"><a class="reference internal" href="api/#schema-api">Schema API</a></li>
-<li class="toctree-l2"><a class="reference internal" href="api/#secret-storage-api">Secret-storage API</a></li>
-<li class="toctree-l2"><a class="reference internal" href="api/#encryption-and-obscuring">Encryption and obscuring</a></li>
-<li class="toctree-l2"><a class="reference internal" href="api/#migration-from-0-2-x">Migration from 0.2.x</a></li>
-</ul>
-</li>
+<li class="toctree-l1"><a class="reference internal" href="configuration/">Configuration guide</a></li>
+<li class="toctree-l1"><a class="reference internal" href="encryption/">Configuration-file encryption</a></li>
+<li class="toctree-l1"><a class="reference internal" href="secrets/">Secret storage</a></li>
+<li class="toctree-l1"><a class="reference internal" href="agent/">Local secret agent</a></li>
+<li class="toctree-l1"><a class="reference internal" href="examples/">Examples and recipes</a></li>
+<li class="toctree-l1"><a class="reference internal" href="examples/synology-backup/">Synology DSM backup deployment</a></li>
 </ul>
 </div>
 <div class="toctree-wrapper compound">
-<p class="caption" role="heading"><span class="caption-text">Project information</span></p>
+<p class="caption" role="heading"><span class="caption-text">Reference</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="cli/">Command-line reference</a></li>
+<li class="toctree-l1"><a class="reference internal" href="api/">Python API reference</a></li>
+<li class="toctree-l1"><a class="reference internal" href="security/">Security model</a></li>
+</ul>
+</div>
+<div class="toctree-wrapper compound">
+<p class="caption" role="heading"><span class="caption-text">Project</span></p>
 <ul>
 <li class="toctree-l1"><a class="reference internal" href="changelog/">Changelog</a></li>
 <li class="toctree-l1"><a class="reference internal" href="architecture/">Architecture Documentation</a></li>

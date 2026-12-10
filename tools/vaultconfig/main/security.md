@@ -6,7 +6,7 @@ nav_tool: vaultconfig-main
 docs_project: "vaultconfig"
 docs_variant: "main"
 docs_ref: "main"
-docs_commit: "5e45f85f6ff5f7c5f78e9b0f5865c7555de6fba8"
+docs_commit: "f455b3ea948e52380a5c6e74b95669a647d8de46"
 search_enabled: true
 ---
 
@@ -542,123 +542,95 @@ html[data-theme="dark"] .sphinxpress-doc {
 <div class="sphinxpress-doc">
 <section id="security-model">
 <h1>Security model</h1>
-<p>VaultConfig has separate mechanisms for reversible password obscuring, V1
-configuration-file encryption, and V2 secret storage. They have different formats, APIs,
-and threat boundaries.</p>
-<section id="password-obscuring-is-not-encryption">
-<h2>Password obscuring is not encryption</h2>
-<p><code class="docutils literal notranslate"><span class="pre">vaultconfig.obscure</span></code> uses AES-CTR with a random IV and URL-safe Base64 encoding. The
-default key is included in the package. Obscuring is intended only to make casual
-viewing less immediate. It does not provide authenticated encryption and does not
-protect a file from someone who can read the file and use VaultConfig.</p>
-<p>Schema-marked sensitive fields are obscured when saved, and the CLI can explicitly
-obscure a value with <code class="docutils literal notranslate"><span class="pre">set</span> <span class="pre">--obscure</span></code>. Values are not automatically classified as
-sensitive based on their names. A custom obscuring key changes which key is used, but
-does not make the feature equivalent to secret storage. If the CLI is configured with an
-invalid custom key or an unreadable key file, it fails rather than falling back to the
-package key.</p>
+<p>VaultConfig provides distinct mechanisms for configuration obscuring, configuration-file encryption, and secret storage. Choose by purpose. None protects a value from a process that is already authorized to read it while in use.</p>
+<section id="compare-the-mechanisms">
+<h2>Compare the mechanisms</h2>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Mechanism</p></th>
+<th class="head"><p>Protects</p></th>
+<th class="head"><p>Does not protect against</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>Obscuring</p></td>
+<td><p>Casual viewing of selected strings</p></td>
+<td><p>Anyone who can access the file and the package or obscuring key.</p></td>
+</tr>
+<tr class="row-odd"><td><p>Configuration-file encryption</p></td>
+<td><p>Complete configuration bytes at rest</p></td>
+<td><p>A compromised process or user after decryption.</p></td>
+</tr>
+<tr class="row-even"><td><p>FileVault</p></td>
+<td><p>Named secret entries in an encrypted file at rest</p></td>
+<td><p>A process or user that can access an unlocked vault.</p></td>
+</tr>
+<tr class="row-odd"><td><p>OS keyring</p></td>
+<td><p>Storage delegated to an accepted native keyring</p></td>
+<td><p>A compromised authorized session or the keyring’s own policy limits.</p></td>
+</tr>
+<tr class="row-even"><td><p>Local agent</p></td>
+<td><p>Repeated same-user access after a manual unlock</p></td>
+<td><p>Other processes inside the same-user trust boundary.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">secret</span> <span class="pre">run</span></code></p></td>
+<td><p>Avoids putting a secret in child argv and selects an explicit delivery channel</p></td>
+<td><p>A child process that retains, logs, or transmits a secret it receives.</p></td>
+</tr>
+</tbody>
+</table>
 </section>
-<section id="v1-configuration-file-encryption">
-<h2>V1 configuration-file encryption</h2>
-<p>The existing configuration encryption APIs and CLI use the <code class="docutils literal notranslate"><span class="pre">VAULTCONFIG_ENCRYPT_V1:</span></code>
-format. They encrypt the configuration byte stream with NaCl SecretBox
-(XSalsa20-Poly1305). The encryption key is derived with PBKDF2-HMAC-SHA256 using 600,000
-iterations and a random 16-byte salt; each encryption uses a random 24-byte nonce.
-SecretBox authenticates the ciphertext, so a wrong password or modified ciphertext does
-not yield a valid plaintext configuration.</p>
-<p>When loading an encrypted configuration, an in-memory session password takes priority,
-followed by <code class="docutils literal notranslate"><span class="pre">VAULTCONFIG_PASSWORD_&lt;CONFIG_NAME&gt;</span></code> and the manager-level password. The CLI
-supplies <code class="docutils literal notranslate"><span class="pre">VAULTCONFIG_PASSWORD</span></code> as the manager-level password; a Python caller can pass
-<code class="docutils literal notranslate"><span class="pre">password=</span></code> to <code class="docutils literal notranslate"><span class="pre">ConfigManager</span></code>. If no password is available, <code class="docutils literal notranslate"><span class="pre">crypt.get_password</span></code> checks
-<code class="docutils literal notranslate"><span class="pre">VAULTCONFIG_PASSWORD</span></code>, then <code class="docutils literal notranslate"><span class="pre">VAULTCONFIG_PASSWORD_COMMAND</span></code>, then prompts when a
-terminal is available. The command is parsed into arguments and launched without a
-shell, with a 30-second timeout; it supplies the password on standard output. A
-configured command that fails or times out raises an error instead of falling through to
-a prompt. Commands that create or set a new encryption password use a hidden prompt
-unless <code class="docutils literal notranslate"><span class="pre">--password</span></code> is supplied.</p>
-<p><code class="docutils literal notranslate"><span class="pre">crypt.get_password(changing=True)</span></code> sets <code class="docutils literal notranslate"><span class="pre">VAULTCONFIG_PASSWORD_CHANGE=1</span></code> in the
-password-command process environment. The current CLI’s new-password prompts are handled
-separately.</p>
-<p><code class="docutils literal notranslate"><span class="pre">VAULTCONFIG_DIR</span></code> selects the default CLI configuration directory.
-<code class="docutils literal notranslate"><span class="pre">VAULTCONFIG_CIPHER_KEY</span></code> and <code class="docutils literal notranslate"><span class="pre">VAULTCONFIG_CIPHER_KEY_FILE</span></code> configure the CLI’s obscurer
-key; when both are set, the key file is used. These variables affect obscuring, not V1
-encryption or <code class="docutils literal notranslate"><span class="pre">FileVault</span></code>.</p>
+<section id="threat-model-and-non-goals">
+<h2>Threat model and non-goals</h2>
+<p>VaultConfig is designed to reduce exposure of local configuration and secret files at rest, and to make secret delivery channels explicit. It is not a boundary against a compromised application, a process running as the same authorized OS user, an administrator or root user, or malware that can inspect process memory. It does not provide remote secret management, shared access control, secure deletion, guaranteed memory erasure, or recovery of lost passphrases.</p>
 </section>
-<section id="v2-file-vault-and-os-keyring">
-<h2>V2 file vault and OS keyring</h2>
-<p><code class="docutils literal notranslate"><span class="pre">FileVault</span></code> stores named string secrets in the V2 envelope, using Argon2id and NaCl
-SecretBox. Secret names and values are encrypted, while format metadata, KDF parameters,
-salt, and entry count remain visible. New passphrases use a configurable minimum-length
-policy, defaulting to 12 characters; the policy applies to initialization and passphrase
-changes, not to opening an existing vault. Vault files are size-limited and validate KDF
-parameters before running the KDF. See <a class="reference internal" href="../secrets/"><span class="doc">Secret storage API</span></a> for the exact limits, file
-permissions, locking, errors, and recovery behavior.</p>
-<p><code class="docutils literal notranslate"><span class="pre">KeyringVault</span></code> delegates storage to an accepted native OS keyring backend. VaultConfig
-rejects plaintext and composite fallback backends, but the operating system’s keyring
-policy and session behavior still determine the protection provided. Installing the
-Python <code class="docutils literal notranslate"><span class="pre">keyring</span></code> extra does not create or unlock an OS keyring.</p>
-<p>Neither backend protects a value from malware or another process that can access it
-while the application is using the secret. Decrypted values also exist in application
-memory. Keep backups and credentials under separate controls; VaultConfig has no
-recovery mechanism for a lost file-vault passphrase or lost keyring data.</p>
+<section id="obscuring">
+<h2>Obscuring</h2>
+<p>Obscuring is reversible concealment. It is not encryption and is not secret storage. The implementation uses AES-CTR with a random 16-byte IV and URL-safe Base64. The default obscuring key is part of the package, and the format does not authenticate the concealed value. Schema-marked strings and explicit CLI <code class="docutils literal notranslate"><span class="pre">--obscure</span></code> values are concealed for display, not protected from someone with access to the data and key. A custom key does not change this boundary.</p>
 </section>
-<section id="filesystem-behavior-and-limits">
-<h2>Filesystem behavior and limits</h2>
-<p>Configuration writes use a private temporary file and atomic replacement. On POSIX,
-these temporary and resulting files are created with restrictive owner-only permissions.
-Temporary-file cleanup is best effort. Overwriting and unlinking a file cannot guarantee
-physical erasure on SSDs, copy-on-write filesystems, snapshots, or journaled storage, so
-VaultConfig does not claim secure deletion.</p>
-<p>The file-vault backend additionally checks paths and permissions, uses a lock, and
-detects stale concurrent updates. Its Windows backend does not audit or change
-access-control lists; protect the containing directory with Windows permissions.</p>
+<section id="configuration-file-encryption">
+<h2>Configuration-file encryption</h2>
+<p>The V1 configuration-encryption format uses NaCl SecretBox (XSalsa20-Poly1305), which authenticates ciphertext. It derives its key with PBKDF2-HMAC-SHA256 using 600,000 iterations and a random 16-byte salt. Each encryption uses a random 24-byte nonce. A wrong password or modified ciphertext does not produce valid plaintext.</p>
+<p>Encryption protects the complete configuration byte stream while stored. After loading, the decrypted values are available to the application process. Password prompting, supported password sources, and the grouped CLI workflow are documented in <a class="reference internal" href="../encryption/"><span class="doc">Configuration-file encryption</span></a>. A lost password cannot be recovered.</p>
 </section>
-<section id="keep-formats-separate">
-<h2>Keep formats separate</h2>
-<p>V1 encrypted configuration files, V2 <code class="docutils literal notranslate"><span class="pre">FileVault</span></code> files, OS keyring entries, and obscured
-strings are not interchangeable. There is no automatic migration from a configuration
-file or an obscured value into a secret store. Select each value deliberately, write it
-to the new store, verify it, and retain an appropriately protected backup before
-removing the original.</p>
+<section id="filevault-and-os-keyring">
+<h2>FileVault and OS keyring</h2>
+<p>V2 FileVault uses Argon2id and NaCl SecretBox. New vaults default to 2 operations and 64 MiB of memory. The parser bounds stored KDF settings to 2 to 10 operations and 19 to 256 MiB before deriving a key. The envelope is limited to 16 MiB, plaintext to approximately 12 MiB, and the vault to 4096 entries. Secret names and values are encrypted. The format, KDF settings, salt, and entry count remain visible. Exact lifecycle, name limits, and passphrase policy are in <a class="reference internal" href="../secrets/"><span class="doc">Secret storage</span></a>.</p>
+<p>A FileVault passphrase is checked against the configured minimum when a vault is initialized or its passphrase is changed. The default minimum is 12 characters. Opening an existing vault does not impose a new minimum on its existing passphrase. The independent hard limit is 4096 UTF-8 bytes. Argon2id slows offline guessing but does not make a short, low-entropy PIN equivalent to a strong passphrase.</p>
+<p><code class="docutils literal notranslate"><span class="pre">KeyringVault</span></code> delegates to Secret Service, KWallet, macOS Keychain, or Windows Vault. VaultConfig rejects plaintext and composite fallback backends and does not silently store data elsewhere. Installing the Python <code class="docutils literal notranslate"><span class="pre">keyring</span></code> extra does not configure or unlock the OS service. Keyring access and recovery depend on the operating system, backend, and user session.</p>
+<p>Neither backend protects decrypted values from code that can access them during use. A lost FileVault passphrase and lost OS keyring data have no VaultConfig recovery path.</p>
 </section>
-<section id="local-agent-and-process-runner-boundaries">
-<h2>Local agent and process-runner boundaries</h2>
-<p>The optional local agent is a POSIX service using a private Unix-domain socket. It has
-no TCP or HTTP listener. It starts locked after every start or reboot, stores no vault
-passphrase, and requires a manual <code class="docutils literal notranslate"><span class="pre">agent</span> <span class="pre">unlock</span></code>. <code class="docutils literal notranslate"><span class="pre">agent</span> <span class="pre">lock</span></code> clears the agent’s active
-sessions and blocks future agent reads. It cannot revoke a secret that was already
-delivered to a child process.</p>
-<p>The agent protocol limits requests to 64 KiB and responses to 16 MiB so valid larger
-FileVault secret values can be returned without increasing the untrusted request limit.
-Accepted sockets time out after 250 ms without I/O progress, preventing an idle partial
-frame from blocking TTL expiry or other agent operations.</p>
-<p>The socket is restricted to the current user, with peer-credential checks where the
-platform supports them. This is not a per-process or per-secret access-control system. A
-compromised process running as the same OS user is generally inside the trust boundary
-and may be able to use the socket or inspect memory subject to OS controls. Use a
-dedicated operating-system account when backup credentials must be isolated from coding
-tools or other workloads.</p>
-<p><code class="docutils literal notranslate"><span class="pre">secret</span> <span class="pre">get</span></code> does not print a value unless <code class="docutils literal notranslate"><span class="pre">--stdout</span></code> is requested. Stdout can be
-captured by a terminal, shell, pipeline, or caller. <code class="docutils literal notranslate"><span class="pre">secret</span> <span class="pre">run</span> <span class="pre">--env</span> <span class="pre">NAME=secret</span></code>
-deliberately exposes the value in the child environment, where child and its descendants
-can read or copy it. Environment inspection and crash reporting may also disclose it.
-Prefer stdin or an inherited file descriptor when the target program supports them.
-File-descriptor injection uses an anonymous memory-backed file where supported.
-<code class="docutils literal notranslate"><span class="pre">secret</span> <span class="pre">run</span></code> resolves all requested values before starting the child, does not use a
-shell, and never substitutes secrets into argv.</p>
-<p><code class="docutils literal notranslate"><span class="pre">secret</span> <span class="pre">run</span> <span class="pre">--runtime-file</span> <span class="pre">NAME=secret</span></code> writes an opt-in temporary file under the
-verified private runtime directory. The file is created exclusively with a random name,
-mode <code class="docutils literal notranslate"><span class="pre">0600</span></code>, and no symlink following, then unlinked after the child terminates.
-Unlinking does not securely erase data. Without <code class="docutils literal notranslate"><span class="pre">--require-volatile-runtime</span></code>, the
-directory may be on persistent storage. That option accepts only a Linux runtime
-directory whose containing mount is verified through <code class="docutils literal notranslate"><span class="pre">/proc/self/mountinfo</span></code> as <code class="docutils literal notranslate"><span class="pre">tmpfs</span></code>
-or <code class="docutils literal notranslate"><span class="pre">ramfs</span></code>; it fails closed if the platform or mount cannot be verified.</p>
-<p>VaultConfig does not guarantee secure deletion or secure memory erasure. Secret values
-and passphrases exist in process memory while in use, and Python cannot guarantee that
-immutable strings or copies have been zeroized. A child process may retain, log, or
-transmit values it receives. The V2 FileVault format is unchanged. Losing its passphrase
-makes the vault unrecoverable; keep a protected encrypted backup and store its
-passphrase separately.</p>
+<section id="filesystem-behavior-and-concurrency">
+<h2>Filesystem behavior and concurrency</h2>
+<p>On POSIX, configuration writes use private temporary files with mode <code class="docutils literal notranslate"><span class="pre">0600</span></code> and atomic replacement. FileVault additionally requires a user-owned private containing directory, and owner-only vault and lock files. It rejects unsafe paths and symlinks. Windows ACLs are not audited or changed by the FileVault backend; protect the vault directory with Windows permissions.</p>
+<p>FileVault locks modifications and compares the on-disk revision with the unlocked session before committing. A stale session raises <code class="docutils literal notranslate"><span class="pre">VaultConflictError</span></code> rather than silently overwriting a newer update. Manager operations that update multiple configuration files stage temporary files and use backups with best-effort rollback. They are not a single atomic directory transaction. Temporary cleanup, unlinking, and rollback cannot guarantee physical erasure on SSDs, snapshots, or copy-on-write filesystems.</p>
+</section>
+<section id="local-agent-trust-boundary">
+<h2>Local agent trust boundary</h2>
+<p>The optional agent is POSIX-only. It starts locked, stores unlocked FileVault sessions in memory after a manual passphrase entry, and uses a private Unix-domain socket with no TCP or HTTP listener. The runtime directory is owner-only and the socket is mode <code class="docutils literal notranslate"><span class="pre">0600</span></code>. The server verifies the peer user where the platform exposes peer credentials. Agent access is by OS user, not by process or secret. A compromised process running as that user is generally inside the trust boundary.</p>
+<p>The protocol limits request frames to 64 KiB and response frames to 16 MiB. Accepted socket connections have a 250 ms I/O timeout so a stalled partial frame cannot indefinitely block other work or TTL expiry. These limits are implementation bounds, not a substitute for OS-user isolation.</p>
+</section>
+<section id="secret-delivery">
+<h2>Secret delivery</h2>
+<p><code class="docutils literal notranslate"><span class="pre">secret</span> <span class="pre">get</span></code> reports presence without printing a value unless <code class="docutils literal notranslate"><span class="pre">--stdout</span></code> is requested. Stdout can be captured by a terminal, pipeline, or caller. <code class="docutils literal notranslate"><span class="pre">secret</span> <span class="pre">run</span></code> resolves requested values before starting the child, does not use a shell, and never substitutes secrets into argv.</p>
+<ul class="simple">
+<li><p>Environment variables are readable by the child and may be copied by descendants, process inspection, or diagnostics.</p></li>
+<li><p>Stdin is useful when the target reads a secret from standard input. One secret can be sent on stdin per run.</p></li>
+<li><p>File-descriptor delivery uses an anonymous memory-backed file and is available only where POSIX <code class="docutils literal notranslate"><span class="pre">memfd_create</span></code> is supported.</p></li>
+<li><p>Runtime files are created with a random name and mode <code class="docutils literal notranslate"><span class="pre">0600</span></code> under the verified private runtime directory. They are unlinked after child termination, but unlinking is not secure deletion.</p></li>
+</ul>
+<p><code class="docutils literal notranslate"><span class="pre">--require-volatile-runtime</span></code> succeeds only on Linux when <code class="docutils literal notranslate"><span class="pre">/proc/self/mountinfo</span></code> verifies the runtime directory is on <code class="docutils literal notranslate"><span class="pre">tmpfs</span></code> or <code class="docutils literal notranslate"><span class="pre">ramfs</span></code>. It fails closed if the platform or mount cannot be verified. Even then, VaultConfig cannot promise that other layers do not retain data.</p>
+</section>
+<section id="memory-recovery-and-platform-limits">
+<h2>Memory, recovery, and platform limits</h2>
+<p>Closing a FileVault session clears its mutable mapping. Python cannot guarantee erasure of immutable strings, passphrases, or previous copies. A child process may retain, log, or transmit values it receives. Keep a protected encrypted backup of a FileVault and store its passphrase separately. There is no password reset or recovery workflow.</p>
+<p>FileVault permission checks differ by platform. The local agent requires POSIX sockets and permissions. Volatile-runtime verification is Linux-only. Synology deployment behavior must be tested on the target DSM device. See <a class="reference internal" href="../examples/synology-backup/"><span class="doc">Synology DSM backup deployment</span></a> for a deployment checklist.</p>
+<p>Next:</p>
+<ul class="simple">
+<li><p><a class="reference internal" href="../configuration/"><span class="doc">Configuration guide</span></a> for ordinary configuration and obscuring</p></li>
+<li><p><a class="reference internal" href="../encryption/"><span class="doc">Configuration-file encryption</span></a> for the configuration-encryption workflow</p></li>
+<li><p><a class="reference internal" href="../secrets/"><span class="doc">Secret storage</span></a> and <a class="reference internal" href="../agent/"><span class="doc">Local secret agent</span></a> for operational guides</p></li>
+</ul>
 </section>
 </section>
 </div>

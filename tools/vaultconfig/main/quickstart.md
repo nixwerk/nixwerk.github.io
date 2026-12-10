@@ -6,7 +6,7 @@ nav_tool: vaultconfig-main
 docs_project: "vaultconfig"
 docs_variant: "main"
 docs_ref: "main"
-docs_commit: "5e45f85f6ff5f7c5f78e9b0f5865c7555de6fba8"
+docs_commit: "f455b3ea948e52380a5c6e74b95669a647d8de46"
 search_enabled: true
 ---
 
@@ -542,90 +542,52 @@ html[data-theme="dark"] .sphinxpress-doc {
 <div class="sphinxpress-doc">
 <section id="quick-start">
 <h1>Quick start</h1>
-<p>This guide introduces the configuration API, sensitive-field handling, the CLI, and the
-dedicated secret-storage API. For installation options, see <a class="reference internal" href="../installation/"><span class="doc">Installation</span></a>.</p>
-<section id="manage-configuration">
-<h2>Manage configuration</h2>
-<p><code class="docutils literal notranslate"><span class="pre">ConfigManager</span></code> reads and writes named configuration files. TOML is the default format
-for the Python API; choose <code class="docutils literal notranslate"><span class="pre">ini</span></code> or <code class="docutils literal notranslate"><span class="pre">yaml</span></code> explicitly when needed. The YAML dependency
-is optional.</p>
-<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">pathlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">Path</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">vaultconfig</span><span class="w"> </span><span class="kn">import</span> <span class="n">ConfigManager</span>
-
-<span class="n">manager</span> <span class="o">=</span> <span class="n">ConfigManager</span><span class="p">(</span><span class="n">config_dir</span><span class="o">=</span><span class="n">Path</span><span class="p">(</span><span class="s2">"./app-config"</span><span class="p">),</span> <span class="nb">format</span><span class="o">=</span><span class="s2">"toml"</span><span class="p">)</span>
-<span class="n">manager</span><span class="o">.</span><span class="n">add_config</span><span class="p">(</span>
-    <span class="s2">"database"</span><span class="p">,</span>
-    <span class="p">{</span><span class="s2">"host"</span><span class="p">:</span> <span class="s2">"localhost"</span><span class="p">,</span> <span class="s2">"port"</span><span class="p">:</span> <span class="mi">5432</span><span class="p">},</span>
-<span class="p">)</span>
-
-<span class="n">entry</span> <span class="o">=</span> <span class="n">manager</span><span class="o">.</span><span class="n">get_config</span><span class="p">(</span><span class="s2">"database"</span><span class="p">)</span>
-<span class="k">if</span> <span class="n">entry</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
-    <span class="nb">print</span><span class="p">(</span><span class="n">entry</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"host"</span><span class="p">))</span>
+<p>VaultConfig has two distinct uses: managing application configuration and storing application secrets. Choose the path you need, then continue to the relevant guide.</p>
+<section id="install">
+<h2>Install</h2>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>pip<span class="w"> </span>install<span class="w"> </span>vaultconfig
 </pre></div>
 </div>
-<p><code class="docutils literal notranslate"><span class="pre">add_config</span></code> creates or updates a named entry. Pass <code class="docutils literal notranslate"><span class="pre">overwrite=True</span></code> when replacing a
-file that exists on disk but is not already loaded. <code class="docutils literal notranslate"><span class="pre">get_config</span></code> returns <code class="docutils literal notranslate"><span class="pre">None</span></code> when the
-named file does not exist. Read failures for an existing file are reported rather than
-treated as a missing configuration.</p>
 </section>
-<section id="mark-sensitive-fields">
-<h2>Mark sensitive fields</h2>
-<p>Values are not classified as sensitive by their names. A schema must mark fields
-explicitly. Marked string values are obscured when saved and revealed through the
-<code class="docutils literal notranslate"><span class="pre">ConfigEntry</span></code> API. This is reversible concealment, not encryption.</p>
-<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">pathlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">Path</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">vaultconfig</span><span class="w"> </span><span class="kn">import</span> <span class="n">ConfigManager</span><span class="p">,</span> <span class="n">FieldDef</span><span class="p">,</span> <span class="n">create_simple_schema</span>
-
-<span class="n">schema</span> <span class="o">=</span> <span class="n">create_simple_schema</span><span class="p">({</span><span class="s2">"password"</span><span class="p">:</span> <span class="n">FieldDef</span><span class="p">(</span><span class="nb">str</span><span class="p">,</span> <span class="n">sensitive</span><span class="o">=</span><span class="kc">True</span><span class="p">)})</span>
-<span class="n">manager</span> <span class="o">=</span> <span class="n">ConfigManager</span><span class="p">(</span>
-    <span class="n">config_dir</span><span class="o">=</span><span class="n">Path</span><span class="p">(</span><span class="s2">"./app-config"</span><span class="p">),</span>
-    <span class="nb">format</span><span class="o">=</span><span class="s2">"toml"</span><span class="p">,</span>
-    <span class="n">schema</span><span class="o">=</span><span class="n">schema</span><span class="p">,</span>
-<span class="p">)</span>
-<span class="n">manager</span><span class="o">.</span><span class="n">add_config</span><span class="p">(</span><span class="s2">"database"</span><span class="p">,</span> <span class="p">{</span><span class="s2">"password"</span><span class="p">:</span> <span class="s2">"provided-at-runtime"</span><span class="p">})</span>
-
-<span class="n">entry</span> <span class="o">=</span> <span class="n">manager</span><span class="o">.</span><span class="n">get_config</span><span class="p">(</span><span class="s2">"database"</span><span class="p">)</span>
-<span class="k">if</span> <span class="n">entry</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
-    <span class="n">password</span> <span class="o">=</span> <span class="n">entry</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"password"</span><span class="p">)</span>
-</pre></div>
-</div>
-<p>For one-off CLI updates, <code class="docutils literal notranslate"><span class="pre">vaultconfig</span> <span class="pre">set</span> <span class="pre">--obscure</span></code> explicitly obscures the assigned
-value. Do not treat either mechanism as protection from a person who can read the
-configuration file and the package or key.</p>
-</section>
-<section id="use-the-cli">
-<h2>Use the CLI</h2>
+<section id="manage-a-configuration">
+<h2>Manage a configuration</h2>
+<p>Create a directory, add a named TOML configuration, and read a value:</p>
 <div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>vaultconfig<span class="w"> </span>init<span class="w"> </span>--config-dir<span class="w"> </span>./app-config<span class="w"> </span>--format<span class="w"> </span>toml
 vaultconfig<span class="w"> </span><span class="nb">set</span><span class="w"> </span>--config-dir<span class="w"> </span>./app-config<span class="w"> </span>--create<span class="w"> </span>database<span class="w"> </span><span class="nv">host</span><span class="o">=</span>localhost<span class="w"> </span><span class="nv">port</span><span class="o">=</span><span class="m">5432</span>
 vaultconfig<span class="w"> </span>get<span class="w"> </span>--config-dir<span class="w"> </span>./app-config<span class="w"> </span>database<span class="w"> </span>host
-vaultconfig<span class="w"> </span>show<span class="w"> </span>--config-dir<span class="w"> </span>./app-config<span class="w"> </span>database
 </pre></div>
 </div>
-<p><code class="docutils literal notranslate"><span class="pre">vaultconfig</span> <span class="pre">init</span></code> creates the directory and reports the format used for that
-invocation. It does not persist a format setting or enable encryption. Use
-<code class="docutils literal notranslate"><span class="pre">create</span> <span class="pre">--encrypted</span></code> or the <code class="docutils literal notranslate"><span class="pre">encrypt</span></code> commands for configuration-file encryption. See
-<a class="reference internal" href="../cli/"><span class="doc">Command-line reference</span></a> for command signatures and option differences.</p>
+<p>The same operation through Python uses <code class="docutils literal notranslate"><span class="pre">ConfigManager</span></code>:</p>
+<div class="highlight-pycon notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><span class="nn">tempfile</span><span class="w"> </span><span class="kn">import</span> <span class="n">TemporaryDirectory</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><span class="nn">vaultconfig</span><span class="w"> </span><span class="kn">import</span> <span class="n">ConfigManager</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="k">with</span> <span class="n">TemporaryDirectory</span><span class="p">()</span> <span class="k">as</span> <span class="n">directory</span><span class="p">:</span>
+<span class="gp">... </span>    <span class="n">manager</span> <span class="o">=</span> <span class="n">ConfigManager</span><span class="p">(</span><span class="n">directory</span><span class="p">,</span> <span class="nb">format</span><span class="o">=</span><span class="s2">"toml"</span><span class="p">)</span>
+<span class="gp">... </span>    <span class="n">manager</span><span class="o">.</span><span class="n">add_config</span><span class="p">(</span><span class="s2">"database"</span><span class="p">,</span> <span class="p">{</span><span class="s2">"host"</span><span class="p">:</span> <span class="s2">"localhost"</span><span class="p">,</span> <span class="s2">"port"</span><span class="p">:</span> <span class="mi">5432</span><span class="p">})</span>
+<span class="gp">... </span>    <span class="n">entry</span> <span class="o">=</span> <span class="n">manager</span><span class="o">.</span><span class="n">get_config</span><span class="p">(</span><span class="s2">"database"</span><span class="p">)</span>
+<span class="gp">... </span>    <span class="nb">print</span><span class="p">(</span><span class="n">entry</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"host"</span><span class="p">))</span>
+<span class="go">localhost</span>
+</pre></div>
+</div>
+<p>Continue to <a class="reference internal" href="../configuration/"><span class="doc">Configuration guide</span></a> for schemas, obscuring, import/export, nested values, and environment or process use. For whole-configuration encryption, see <a class="reference internal" href="../encryption/"><span class="doc">Configuration-file encryption</span></a>.</p>
 </section>
-<section id="store-application-secrets-separately">
-<h2>Store application secrets separately</h2>
-<p>For new application secrets, use <code class="docutils literal notranslate"><span class="pre">FileVault</span></code> or, where an accepted native keyring is
-configured, <code class="docutils literal notranslate"><span class="pre">KeyringVault</span></code>. A file vault must be initialized once and then explicitly
-unlocked:</p>
-<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">getpass</span><span class="w"> </span><span class="kn">import</span> <span class="n">getpass</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">pathlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">Path</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">vaultconfig.secrets</span><span class="w"> </span><span class="kn">import</span> <span class="n">FileVault</span>
-
-<span class="n">vault</span> <span class="o">=</span> <span class="n">FileVault</span><span class="p">(</span><span class="n">Path</span><span class="o">.</span><span class="n">home</span><span class="p">()</span> <span class="o">/</span> <span class="s2">".local/share/example/credentials.vault"</span><span class="p">)</span>
-<span class="c1"># Run only for a new vault. Existing vault files are not overwritten.</span>
-<span class="n">vault</span><span class="o">.</span><span class="n">initialize</span><span class="p">(</span><span class="n">getpass</span><span class="p">(</span><span class="s2">"Choose a vault passphrase: "</span><span class="p">))</span>
-
-<span class="k">with</span> <span class="n">vault</span><span class="o">.</span><span class="n">open</span><span class="p">(</span><span class="n">getpass</span><span class="p">(</span><span class="s2">"Unlock the vault: "</span><span class="p">))</span> <span class="k">as</span> <span class="n">store</span><span class="p">:</span>
-    <span class="n">store</span><span class="o">.</span><span class="n">set_secret</span><span class="p">(</span><span class="s2">"mail:alice@example.net"</span><span class="p">,</span> <span class="s2">"application password"</span><span class="p">)</span>
+<section id="store-a-secret">
+<h2>Store a secret</h2>
+<p>Initialize a file vault once, then create a named secret:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>vaultconfig<span class="w"> </span>secret<span class="w"> </span>init<span class="w"> </span>--vault-file<span class="w"> </span>./secrets.vault
+vaultconfig<span class="w"> </span>secret<span class="w"> </span>create<span class="w"> </span>--vault-file<span class="w"> </span>./secrets.vault<span class="w"> </span>service/token
 </pre></div>
 </div>
-<p>The application obtains and supplies the passphrase. VaultConfig does not prompt or read
-password environment variables implicitly for <code class="docutils literal notranslate"><span class="pre">FileVault</span></code>. See <a class="reference internal" href="../secrets/"><span class="doc">Secret storage API</span></a> for
-recovery, permissions, keyring behavior, and limits.</p>
+<p>The CLI prompts for the vault passphrase and secret value without echoing them. Do not put either value in the command. Initialization refuses to overwrite an existing vault. For Python applications, <code class="docutils literal notranslate"><span class="pre">FileVault</span></code> receives its passphrase from the caller and does not prompt implicitly.</p>
+<p>Continue to <a class="reference internal" href="../secrets/"><span class="doc">Secret storage</span></a> to choose FileVault or KeyringVault, manage profiles, inspect a vault, change a passphrase, and plan for backup or recovery. Operators who need a local agent or process secret delivery can read <a class="reference internal" href="../agent/"><span class="doc">Local secret agent</span></a>.</p>
+</section>
+<section id="next-steps">
+<h2>Next steps</h2>
+<ul class="simple">
+<li><p><a class="reference internal" href="../configuration/"><span class="doc">Configuration guide</span></a> for configuration formats and schemas</p></li>
+<li><p><a class="reference internal" href="../encryption/"><span class="doc">Configuration-file encryption</span></a> for complete configuration files</p></li>
+<li><p><a class="reference internal" href="../secrets/"><span class="doc">Secret storage</span></a> for individual credentials and tokens</p></li>
+<li><p><a class="reference internal" href="../cli/"><span class="doc">Command-line reference</span></a> for exact command options</p></li>
+</ul>
 </section>
 </section>
 </div>

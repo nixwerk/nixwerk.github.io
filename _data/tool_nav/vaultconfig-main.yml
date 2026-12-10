@@ -5,7 +5,7 @@ variant: main
 variant_label: Current main
 variant_kind: git_ref
 source_ref: main
-source_commit: 5e45f85f6ff5f7c5f78e9b0f5865c7555de6fba8
+source_commit: f455b3ea948e52380a5c6e74b95669a647d8de46
 source_url: https://github.com/nixwerk/vaultconfig/tree/main
 is_default: false
 repo_url: https://github.com/nixwerk/vaultconfig
@@ -24,7 +24,7 @@ versions:
   current: true
 entries:
 - slug: index
-  title: VaultConfig documentation
+  title: VaultConfig
   url: /tools/vaultconfig/main/
 - slug: installation
   title: vaultconfig Installation
@@ -32,27 +32,33 @@ entries:
 - slug: quickstart
   title: vaultconfig Quick start
   url: /tools/vaultconfig/main/quickstart/
-- slug: cli
-  title: vaultconfig Command-line reference
-  url: /tools/vaultconfig/main/cli/
-- slug: security
-  title: vaultconfig Security model
-  url: /tools/vaultconfig/main/security/
+- slug: configuration
+  title: vaultconfig Configuration guide
+  url: /tools/vaultconfig/main/configuration/
+- slug: encryption
+  title: vaultconfig Configuration-file encryption
+  url: /tools/vaultconfig/main/encryption/
 - slug: secrets
-  title: vaultconfig Secret storage API
+  title: vaultconfig Secret storage
   url: /tools/vaultconfig/main/secrets/
 - slug: agent
   title: vaultconfig Local secret agent
   url: /tools/vaultconfig/main/agent/
+- slug: examples
+  title: vaultconfig Examples and recipes
+  url: /tools/vaultconfig/main/examples/
 - slug: examples/synology-backup
   title: vaultconfig Synology DSM backup deployment
   url: /tools/vaultconfig/main/examples/synology-backup/
-- slug: examples
-  title: vaultconfig Examples
-  url: /tools/vaultconfig/main/examples/
+- slug: cli
+  title: vaultconfig Command-line reference
+  url: /tools/vaultconfig/main/cli/
 - slug: api
-  title: vaultconfig API reference
+  title: vaultconfig Python API reference
   url: /tools/vaultconfig/main/api/
+- slug: security
+  title: vaultconfig Security model
+  url: /tools/vaultconfig/main/security/
 - slug: changelog
   title: vaultconfig Changelog
   url: /tools/vaultconfig/main/changelog/

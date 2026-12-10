@@ -6,7 +6,7 @@ nav_tool: vaultconfig-main
 docs_project: "vaultconfig"
 docs_variant: "main"
 docs_ref: "main"
-docs_commit: "5e45f85f6ff5f7c5f78e9b0f5865c7555de6fba8"
+docs_commit: "f455b3ea948e52380a5c6e74b95669a647d8de46"
 search_enabled: true
 ---
 
@@ -542,113 +542,78 @@ html[data-theme="dark"] .sphinxpress-doc {
 <div class="sphinxpress-doc">
 <section id="synology-dsm-backup-deployment">
 <h1>Synology DSM backup deployment</h1>
-<p>This guide describes a deployment pattern, not a claim that VaultConfig has been run on
-every DSM version or Synology model. Verify filesystem permissions, runtime mounts,
-scheduler environments, and package paths on the target NAS.</p>
-<section id="separate-operating-system-users">
-<h2>Separate operating-system users</h2>
-<p>Use one account for backup data and credentials, such as <code class="docutils literal notranslate"><span class="pre">backupsvc</span></code>, and a different
-account for coding tools, such as <code class="docutils literal notranslate"><span class="pre">pisvc</span></code>. Do not grant the coding account access to the
-backup vault or agent runtime directory. The agent’s access boundary is the OS user, not
-an individual process or secret.</p>
+<p>This is a deployment pattern, not a claim that VaultConfig has been tested on every DSM version or Synology model. Verify permissions, mount behavior, scheduler environment, and executable paths on the target NAS.</p>
+<section id="separate-os-accounts-and-vault-path">
+<h2>Separate OS accounts and vault path</h2>
+<p>Run backup jobs as a dedicated account such as <code class="docutils literal notranslate"><span class="pre">backupsvc</span></code>. Keep the backup vault, profile, and agent runtime inaccessible to coding tools running under another account.</p>
 <table class="docutils align-default">
 <thead>
 <tr class="row-odd"><th class="head"><p>Resource</p></th>
-<th class="head text-right"><p><code class="docutils literal notranslate"><span class="pre">backupsvc</span></code></p></th>
-<th class="head text-right"><p><code class="docutils literal notranslate"><span class="pre">pisvc</span></code></p></th>
+<th class="head"><p><code class="docutils literal notranslate"><span class="pre">backupsvc</span></code></p></th>
+<th class="head"><p><code class="docutils literal notranslate"><span class="pre">pisvc</span></code></p></th>
 </tr>
 </thead>
 <tbody>
-<tr class="row-even"><td><p>Backup FileVault and profile</p></td>
-<td class="text-right"><p>Read/write</p></td>
-<td class="text-right"><p>None</p></td>
+<tr class="row-even"><td><p>Backup vault and profile</p></td>
+<td><p>Read/write</p></td>
+<td><p>None</p></td>
 </tr>
-<tr class="row-odd"><td><p>Agent socket and runtime directory</p></td>
-<td class="text-right"><p>Read/write</p></td>
-<td class="text-right"><p>None</p></td>
-</tr>
-<tr class="row-even"><td><p>IMAP, GitHub, and ChatGPT backup data</p></td>
-<td class="text-right"><p>Required access</p></td>
-<td class="text-right"><p>None unless explicitly needed</p></td>
-</tr>
-<tr class="row-odd"><td><p>Coding projects</p></td>
-<td class="text-right"><p>None unless explicitly needed</p></td>
-<td class="text-right"><p>Read/write</p></td>
+<tr class="row-odd"><td><p>Agent runtime and socket</p></td>
+<td><p>Read/write</p></td>
+<td><p>None</p></td>
 </tr>
 <tr class="row-even"><td><p>Backup credentials</p></td>
-<td class="text-right"><p>Yes</p></td>
-<td class="text-right"><p>No</p></td>
+<td><p>Required access</p></td>
+<td><p>None unless explicitly needed</p></td>
+</tr>
+<tr class="row-odd"><td><p>Coding projects</p></td>
+<td><p>None unless explicitly needed</p></td>
+<td><p>Read/write</p></td>
 </tr>
 </tbody>
 </table>
-<p>Create the V2 FileVault and profile as <code class="docutils literal notranslate"><span class="pre">backupsvc</span></code>. Keep the encrypted vault, profile,
-and parent directories accessible only to that account. The profile contains metadata
-only:</p>
+<p>As <code class="docutils literal notranslate"><span class="pre">backupsvc</span></code>, create a protected vault at the selected shared-folder path:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>vaultconfig<span class="w"> </span>secret<span class="w"> </span>init<span class="w"> </span>--vault-file<span class="w"> </span>/volume1/private/vaultconfig/backup.vault
+</pre></div>
+</div>
+<p>Add a metadata-only profile to <code class="docutils literal notranslate"><span class="pre">~/.config/vaultconfig/vaults.toml</span></code>:</p>
 <div class="highlight-toml notranslate"><div class="highlight"><pre><span></span><span class="k">[backup]</span>
 <span class="n">backend</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"file"</span>
 <span class="n">path</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"/volume1/private/vaultconfig/backup.vault"</span>
 <span class="n">agent</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="kc">true</span>
 </pre></div>
 </div>
-<p>Initialize the vault as <code class="docutils literal notranslate"><span class="pre">backupsvc</span></code> with a hidden passphrase prompt before using that
-profile:</p>
-<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>vaultconfig<span class="w"> </span>secret<span class="w"> </span>init<span class="w"> </span>--vault-file<span class="w"> </span>/volume1/private/vaultconfig/backup.vault
-</pre></div>
-</div>
-<p>Add entries using a hidden prompt or stdin/file-descriptor input. Do not put secret
-values or the vault passphrase in scheduler arguments, scripts, or profile files.</p>
-<p>Keep an encrypted backup of the vault in a separate protected location and store its
-passphrase separately. A lost FileVault passphrase cannot be recovered. The agent does
-not change the V2 format and does not provide a passphrase recovery mechanism.</p>
+<p>Use a directory owned by <code class="docutils literal notranslate"><span class="pre">backupsvc</span></code> with private permissions. Keep the encrypted backup separate from its passphrase. See <a class="reference internal" href="../../secrets/"><span class="doc">Secret storage</span></a> for FileVault backup and recovery limits.</p>
 </section>
-<section id="runtime-directory-setup">
-<h2>Runtime directory setup</h2>
-<p>All agent and client invocations must use the same runtime directory. Set
-<code class="docutils literal notranslate"><span class="pre">VAULTCONFIG_RUNTIME_DIR</span></code> in the boot task, manual unlock session, and scheduled jobs.
-For example, an administrator may choose a per-user path below <code class="docutils literal notranslate"><span class="pre">/tmp</span></code>:</p>
+<section id="choose-and-verify-the-runtime-path">
+<h2>Choose and verify the runtime path</h2>
+<p>Choose a runtime directory available to <code class="docutils literal notranslate"><span class="pre">backupsvc</span></code> at boot and in scheduler tasks. For example:</p>
 <div class="highlight-sh notranslate"><div class="highlight"><pre><span></span><span class="nb">export</span><span class="w"> </span><span class="nv">VAULTCONFIG_RUNTIME_DIR</span><span class="o">=</span>/tmp/vaultconfig-backupsvc
 </pre></div>
 </div>
-<p>Check that the chosen path and its parent components are not symlinks, that the agent
-can create it, and that the final directory is owned by <code class="docutils literal notranslate"><span class="pre">backupsvc</span></code> with mode <code class="docutils literal notranslate"><span class="pre">0700</span></code>.
-The agent rejects unsafe permissions and paths. Do not assume that a path named <code class="docutils literal notranslate"><span class="pre">/tmp</span></code>
-is volatile on a particular DSM release. The <code class="docutils literal notranslate"><span class="pre">--require-volatile-runtime</span></code> option accepts
-only Linux mount information that verifies the selected runtime directory is on <code class="docutils literal notranslate"><span class="pre">tmpfs</span></code>
-or <code class="docutils literal notranslate"><span class="pre">ramfs</span></code>.</p>
-<p>A boot wrapper can set the environment and start the agent. Configure the DSM Task
-Scheduler task to run as <code class="docutils literal notranslate"><span class="pre">backupsvc</span></code>:</p>
+<p>Do not assume <code class="docutils literal notranslate"><span class="pre">/tmp</span></code> is volatile on the installed DSM release. Verify ownership, mode <code class="docutils literal notranslate"><span class="pre">0700</span></code>, symlinks, and the actual mount. <code class="docutils literal notranslate"><span class="pre">--require-volatile-runtime</span></code> is Linux-specific and accepts only a runtime mount verified as <code class="docutils literal notranslate"><span class="pre">tmpfs</span></code> or <code class="docutils literal notranslate"><span class="pre">ramfs</span></code>. See <a class="reference internal" href="../../security/"><span class="doc">Security model</span></a> for runtime-file limits.</p>
+</section>
+<section id="start-locked-at-boot-unlock-manually">
+<h2>Start locked at boot, unlock manually</h2>
+<p>Install VaultConfig and the backup clients in that account’s virtual environment. Configure DSM Task Scheduler to run this wrapper as <code class="docutils literal notranslate"><span class="pre">backupsvc</span></code>, using the installed virtual environment path:</p>
 <div class="highlight-sh notranslate"><div class="highlight"><pre><span></span><span class="ch">#!/bin/sh</span>
 <span class="nb">set</span><span class="w"> </span>-eu
 <span class="nb">export</span><span class="w"> </span><span class="nv">VAULTCONFIG_RUNTIME_DIR</span><span class="o">=</span>/tmp/vaultconfig-backupsvc
 <span class="nb">exec</span><span class="w"> </span>/path/to/backupsvc/venv/bin/vaultconfig<span class="w"> </span>agent<span class="w"> </span>start<span class="w"> </span>--background
 </pre></div>
 </div>
-<p>The agent starts locked. The boot task must not try to unlock it or retrieve a
-passphrase from a file, environment variable, keyring fallback, or another service.</p>
-</section>
-<section id="manual-unlock-after-reboot">
-<h2>Manual unlock after reboot</h2>
-<p>After reboot, connect as <code class="docutils literal notranslate"><span class="pre">backupsvc</span></code> and unlock the vault interactively. Use the same
-runtime directory selected by the boot task:</p>
+<p>The agent starts locked. Do not unlock it from the boot task or retrieve a passphrase from a script, argument, or environment variable. After each reboot, connect as <code class="docutils literal notranslate"><span class="pre">backupsvc</span></code> and unlock manually using the same runtime directory:</p>
 <div class="highlight-sh notranslate"><div class="highlight"><pre><span></span><span class="nb">export</span><span class="w"> </span><span class="nv">VAULTCONFIG_RUNTIME_DIR</span><span class="o">=</span>/tmp/vaultconfig-backupsvc
 /path/to/backupsvc/venv/bin/vaultconfig<span class="w"> </span>agent<span class="w"> </span>status
 /path/to/backupsvc/venv/bin/vaultconfig<span class="w"> </span>agent<span class="w"> </span>unlock<span class="w"> </span>backup
 </pre></div>
 </div>
-<p>The passphrase prompt does not echo the input. The default TTL is <code class="docutils literal notranslate"><span class="pre">0</span></code>, meaning no
-automatic expiry. To limit an unlock session, pass a duration such as <code class="docutils literal notranslate"><span class="pre">--ttl</span> <span class="pre">8h</span></code>.
-<code class="docutils literal notranslate"><span class="pre">agent</span> <span class="pre">lock</span></code> locks all sessions, and <code class="docutils literal notranslate"><span class="pre">agent</span> <span class="pre">stop</span></code> locks sessions before stopping the
-agent. Scheduled jobs using <code class="docutils literal notranslate"><span class="pre">--agent-required</span></code> fail without prompting if the service is
-stopped or locked.</p>
+<p>The prompt does not echo the passphrase. Jobs that use <code class="docutils literal notranslate"><span class="pre">--agent-required</span></code> fail while the agent is unavailable or locked. See <a class="reference internal" href="../../agent/"><span class="doc">Local secret agent</span></a> for lifecycle and same-user boundaries.</p>
 </section>
-<section id="dsm-task-scheduler-examples">
-<h2>DSM Task Scheduler examples</h2>
-<p>Ensure each task runs as <code class="docutils literal notranslate"><span class="pre">backupsvc</span></code>, uses the same profile and runtime configuration,
-and invokes the intended virtual environment executable.</p>
-<section id="hourly-imap-synchronization">
-<h3>Hourly IMAP synchronization</h3>
-<p>Configure <code class="docutils literal notranslate"><span class="pre">mbsync</span></code> with a <code class="docutils literal notranslate"><span class="pre">PassCmd</span></code> that explicitly asks the agent for the password. For
-example:</p>
+<section id="dsm-scheduled-jobs">
+<h2>DSM scheduled jobs</h2>
+<p>Run each task as <code class="docutils literal notranslate"><span class="pre">backupsvc</span></code> and use the same runtime directory, profile, and virtual environment.</p>
+<p>For IMAP synchronization, configure <code class="docutils literal notranslate"><span class="pre">mbsync</span></code> to request the value explicitly:</p>
 <div class="highlight-text notranslate"><div class="highlight"><pre><span></span>IMAPAccount personal
 Host imap.example.net
 User backup@example.net
@@ -656,75 +621,51 @@ PassCmd "env VAULTCONFIG_RUNTIME_DIR=/tmp/vaultconfig-backupsvc /path/to/backups
 TLSType IMAPS
 </pre></div>
 </div>
-<p>Stdout is the deliberate boundary that delivers the secret to <code class="docutils literal notranslate"><span class="pre">mbsync</span></code>. The scheduler
-task can run:</p>
+<p>Run the synchronization command from its scheduled task:</p>
 <div class="highlight-sh notranslate"><div class="highlight"><pre><span></span>/path/to/backupsvc/venv/bin/mbsync<span class="w"> </span>-a
 </pre></div>
 </div>
-</section>
-<section id="daily-github-backup">
-<h3>Daily GitHub backup</h3>
-<p>If the backup program accepts an environment variable, inject only the token it needs:</p>
+<p>For a GitHub backup program that accepts an environment variable:</p>
 <div class="highlight-sh notranslate"><div class="highlight"><pre><span></span><span class="nb">export</span><span class="w"> </span><span class="nv">VAULTCONFIG_RUNTIME_DIR</span><span class="o">=</span>/tmp/vaultconfig-backupsvc
 /path/to/backupsvc/venv/bin/vaultconfig<span class="w"> </span>secret<span class="w"> </span>run<span class="w"> </span><span class="se">\</span>
-<span class="w">    </span>--vault<span class="w"> </span>backup<span class="w"> </span><span class="se">\</span>
-<span class="w">    </span>--agent-required<span class="w"> </span><span class="se">\</span>
-<span class="w">    </span>--env<span class="w"> </span><span class="nv">GH_TOKEN</span><span class="o">=</span>github/personal<span class="w"> </span><span class="se">\</span>
-<span class="w">    </span>--<span class="w"> </span>/path/to/github-backup<span class="w"> </span>--output<span class="w"> </span>/volume1/backup/github
+<span class="w">    </span>--vault<span class="w"> </span>backup<span class="w"> </span>--agent-required<span class="w"> </span><span class="se">\</span>
+<span class="w">    </span>--env<span class="w"> </span><span class="nv">GH_TOKEN</span><span class="o">=</span>github/personal<span class="w"> </span>--<span class="w"> </span><span class="se">\</span>
+<span class="w">    </span>/path/to/github-backup<span class="w"> </span>--output<span class="w"> </span>/volume1/backup/github
 </pre></div>
 </div>
-<p>The child and its descendants can read or copy <code class="docutils literal notranslate"><span class="pre">GH_TOKEN</span></code>. Prefer stdin or a supported
-file descriptor when the program offers those interfaces. VaultConfig does not
-substitute secrets into argv or invoke a shell for the child.</p>
-</section>
-<section id="chatgpt-exporter">
-<h3>ChatGPT exporter</h3>
-<p>Use the exporter’s supported secret input. If it accepts an environment variable:</p>
+<p>For an exporter that requires a token-file path, use a runtime file only after verifying the volatile mount:</p>
 <div class="highlight-sh notranslate"><div class="highlight"><pre><span></span><span class="nb">export</span><span class="w"> </span><span class="nv">VAULTCONFIG_RUNTIME_DIR</span><span class="o">=</span>/tmp/vaultconfig-backupsvc
 /path/to/backupsvc/venv/bin/vaultconfig<span class="w"> </span>secret<span class="w"> </span>run<span class="w"> </span><span class="se">\</span>
-<span class="w">    </span>--vault<span class="w"> </span>backup<span class="w"> </span><span class="se">\</span>
-<span class="w">    </span>--agent-required<span class="w"> </span><span class="se">\</span>
-<span class="w">    </span>--env<span class="w"> </span><span class="nv">CHATGPT_TOKEN</span><span class="o">=</span>chatgpt/session<span class="w"> </span><span class="se">\</span>
-<span class="w">    </span>--<span class="w"> </span>/path/to/chatgpt-exporter<span class="w"> </span>--output<span class="w"> </span>/volume1/backup/chatgpt
-</pre></div>
-</div>
-<p>Use stdin or a file descriptor instead when supported. If the exporter requires a path,
-a runtime file is a last resort:</p>
-<div class="highlight-sh notranslate"><div class="highlight"><pre><span></span>/path/to/backupsvc/venv/bin/vaultconfig<span class="w"> </span>secret<span class="w"> </span>run<span class="w"> </span><span class="se">\</span>
-<span class="w">    </span>--vault<span class="w"> </span>backup<span class="w"> </span><span class="se">\</span>
-<span class="w">    </span>--agent-required<span class="w"> </span><span class="se">\</span>
+<span class="w">    </span>--vault<span class="w"> </span>backup<span class="w"> </span>--agent-required<span class="w"> </span><span class="se">\</span>
 <span class="w">    </span>--runtime-file<span class="w"> </span><span class="nv">CHATGPT_TOKEN_FILE</span><span class="o">=</span>chatgpt/session<span class="w"> </span><span class="se">\</span>
-<span class="w">    </span>--require-volatile-runtime<span class="w"> </span><span class="se">\</span>
-<span class="w">    </span>--<span class="w"> </span>/path/to/chatgpt-exporter
+<span class="w">    </span>--require-volatile-runtime<span class="w"> </span>--<span class="w"> </span><span class="se">\</span>
+<span class="w">    </span>/path/to/chatgpt-exporter
 </pre></div>
 </div>
-<p>The exporter must use <code class="docutils literal notranslate"><span class="pre">CHATGPT_TOKEN_FILE</span></code> as its token-file path. <code class="docutils literal notranslate"><span class="pre">secret</span> <span class="pre">run</span></code> sets
-this variable for the child; the shell invoking <code class="docutils literal notranslate"><span class="pre">secret</span> <span class="pre">run</span></code> cannot see or expand the
-generated path. The command succeeds only when the runtime filesystem is verified as
-<code class="docutils literal notranslate"><span class="pre">tmpfs</span></code> or <code class="docutils literal notranslate"><span class="pre">ramfs</span></code>; otherwise it fails closed. Runtime files are mode <code class="docutils literal notranslate"><span class="pre">0600</span></code> and
-unlinked after child termination, but unlinking is not secure deletion. Without
-volatile-runtime enforcement, do not assume the file was kept off persistent storage.</p>
+<p>The exporter must read <code class="docutils literal notranslate"><span class="pre">CHATGPT_TOKEN_FILE</span></code>. Secret-channel exposure and runtime-file limitations are covered in <a class="reference internal" href="../../security/"><span class="doc">Security model</span></a>.</p>
 </section>
-</section>
-<section id="deployment-checks-on-the-target-nas">
-<h2>Deployment checks on the target NAS</h2>
-<p>Before relying on scheduled backups, verify these items on the actual DSM installation:</p>
+<section id="smoke-test-and-restore-check">
+<h2>Smoke test and restore check</h2>
+<p>On the target NAS, verify that:</p>
 <ul class="simple">
-<li><p>The boot task runs as <code class="docutils literal notranslate"><span class="pre">backupsvc</span></code> and starts the agent locked.</p></li>
-<li><p>The profile, vault, and runtime directory have the intended owner and permissions.</p></li>
-<li><p>The same <code class="docutils literal notranslate"><span class="pre">VAULTCONFIG_RUNTIME_DIR</span></code> is used by startup, unlock, and jobs.</p></li>
-<li><p>Manual post-reboot unlock works and does not leave a passphrase in a script, argument
-list, or environment variable.</p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">agent</span> <span class="pre">lock</span></code> blocks a subsequent <code class="docutils literal notranslate"><span class="pre">secret</span> <span class="pre">get</span> <span class="pre">--agent-required</span></code> request.</p></li>
-<li><p>IMAP, GitHub, and ChatGPT jobs fail closed when the agent is unavailable or locked,
-and complete only after manual unlock.</p></li>
-<li><p>The runtime mount is verified through <code class="docutils literal notranslate"><span class="pre">/proc/self/mountinfo</span></code> before enabling
-<code class="docutils literal notranslate"><span class="pre">--require-volatile-runtime</span></code>.</p></li>
-<li><p>Encrypted vault backups can be restored with the separately protected passphrase.</p></li>
+<li><p>The boot task runs as <code class="docutils literal notranslate"><span class="pre">backupsvc</span></code> and leaves the agent locked.</p></li>
+<li><p>Startup, manual unlock, and every scheduled task use the same runtime directory.</p></li>
+<li><p>Agent status reports locked after reboot; manual unlock works.</p></li>
+<li><p>A job with <code class="docutils literal notranslate"><span class="pre">--agent-required</span></code> fails while locked, succeeds after unlock, and fails again after <code class="docutils literal notranslate"><span class="pre">agent</span> <span class="pre">lock</span></code>.</p></li>
+<li><p>The selected runtime mount passes <code class="docutils literal notranslate"><span class="pre">--require-volatile-runtime</span></code> before any job depends on it.</p></li>
 </ul>
-<p>This guide does not claim that these hardware-specific checks have been performed.
-Record the DSM model, DSM version, Python environment, runtime mount, and results when
-carrying out the smoke test.</p>
+<p>Test a backup using a separate restore copy, not the live vault. Run this as <code class="docutils literal notranslate"><span class="pre">backupsvc</span></code> and enter the passphrase at the prompt:</p>
+<div class="highlight-sh notranslate"><div class="highlight"><pre><span></span><span class="nv">restore_dir</span><span class="o">=</span>/volume1/private/vaultconfig/restore-check
+mkdir<span class="w"> </span>-m<span class="w"> </span><span class="m">700</span><span class="w"> </span><span class="s2">"</span><span class="nv">$restore_dir</span><span class="s2">"</span>
+cp<span class="w"> </span>/volume1/private/vaultconfig/backup.vault<span class="w"> </span><span class="s2">"</span><span class="nv">$restore_dir</span><span class="s2">/backup.vault"</span>
+chmod<span class="w"> </span><span class="m">600</span><span class="w"> </span><span class="s2">"</span><span class="nv">$restore_dir</span><span class="s2">/backup.vault"</span>
+vaultconfig<span class="w"> </span>secret<span class="w"> </span>inspect<span class="w"> </span>--vault-file<span class="w"> </span><span class="s2">"</span><span class="nv">$restore_dir</span><span class="s2">/backup.vault"</span>
+vaultconfig<span class="w"> </span>secret<span class="w"> </span>get<span class="w"> </span>--vault-file<span class="w"> </span><span class="s2">"</span><span class="nv">$restore_dir</span><span class="s2">/backup.vault"</span><span class="w"> </span>imap/personal
+rm<span class="w"> </span>-f<span class="w"> </span><span class="s2">"</span><span class="nv">$restore_dir</span><span class="s2">/backup.vault"</span>
+rmdir<span class="w"> </span><span class="s2">"</span><span class="nv">$restore_dir</span><span class="s2">"</span>
+</pre></div>
+</div>
+<p>The <code class="docutils literal notranslate"><span class="pre">get</span></code> command reports presence without printing the secret. Record the DSM model, DSM version, Python environment, runtime mount, and results; do not treat these checks as completed until performed on the target device.</p>
 </section>
 </section>
 </div>

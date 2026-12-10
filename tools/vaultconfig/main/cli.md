@@ -6,7 +6,7 @@ nav_tool: vaultconfig-main
 docs_project: "vaultconfig"
 docs_variant: "main"
 docs_ref: "main"
-docs_commit: "5e45f85f6ff5f7c5f78e9b0f5865c7555de6fba8"
+docs_commit: "f455b3ea948e52380a5c6e74b95669a647d8de46"
 search_enabled: true
 ---
 
@@ -542,177 +542,192 @@ html[data-theme="dark"] .sphinxpress-doc {
 <div class="sphinxpress-doc">
 <section id="command-line-reference">
 <h1>Command-line reference</h1>
-<p>The <code class="docutils literal notranslate"><span class="pre">vaultconfig</span></code> command manages configuration files. Run <code class="docutils literal notranslate"><span class="pre">vaultconfig</span> <span class="pre">--help</span></code> or
-<code class="docutils literal notranslate"><span class="pre">vaultconfig</span> <span class="pre">&lt;command&gt;</span> <span class="pre">--help</span></code> for the options supported by the installed version.</p>
-<section id="directory-and-format-selection">
-<h2>Directory and format selection</h2>
-<p>If no directory is supplied, the CLI uses its platform default: <code class="docutils literal notranslate"><span class="pre">~/.config/vaultconfig</span></code>
-on Linux and macOS, or <code class="docutils literal notranslate"><span class="pre">%APPDATA%\vaultconfig</span></code> on Windows. <code class="docutils literal notranslate"><span class="pre">VAULTCONFIG_DIR</span></code> overrides
-that default.</p>
-<p>Commands expose different directory option aliases: for example, <code class="docutils literal notranslate"><span class="pre">init</span></code> and <code class="docutils literal notranslate"><span class="pre">set</span></code> use
-<code class="docutils literal notranslate"><span class="pre">-d</span></code>, while <code class="docutils literal notranslate"><span class="pre">get</span></code>, <code class="docutils literal notranslate"><span class="pre">create</span></code>, and <code class="docutils literal notranslate"><span class="pre">export</span></code> use <code class="docutils literal notranslate"><span class="pre">-C</span></code>. Most accept the long option
-<code class="docutils literal notranslate"><span class="pre">--config-dir</span></code>; <code class="docutils literal notranslate"><span class="pre">list</span></code> instead uses <code class="docutils literal notranslate"><span class="pre">--dir</span></code> and also accepts a positional directory.
-Check the command-specific help rather than assuming short aliases are uniform.</p>
-<p>Commands that autodetect the configuration format accept a single format in the
-directory. If multiple formats are present, specify <code class="docutils literal notranslate"><span class="pre">--format</span></code>. TOML is used as the
-default when no format is detected. Managed YAML files support <code class="docutils literal notranslate"><span class="pre">.yaml</span></code> and <code class="docutils literal notranslate"><span class="pre">.yml</span></code>.</p>
+<p>Use <code class="docutils literal notranslate"><span class="pre">vaultconfig</span> <span class="pre">--help</span></code> to list top-level commands, <code class="docutils literal notranslate"><span class="pre">vaultconfig</span> <span class="pre">--version</span></code> to print the installed version, or <code class="docutils literal notranslate"><span class="pre">vaultconfig</span> <span class="pre">COMMAND</span> <span class="pre">--help</span></code> for that command’s exact options and defaults.</p>
+<section id="configuration-directory-and-format">
+<h2>Configuration directory and format</h2>
+<p>An explicit <code class="docutils literal notranslate"><span class="pre">--config-dir</span></code> takes precedence over <code class="docutils literal notranslate"><span class="pre">VAULTCONFIG_DIR</span></code>. Otherwise, Unix-like systems use <code class="docutils literal notranslate"><span class="pre">$XDG_CONFIG_HOME/vaultconfig</span></code> when set, or <code class="docutils literal notranslate"><span class="pre">~/.config/vaultconfig</span></code>; Windows uses <code class="docutils literal notranslate"><span class="pre">%APPDATA%\vaultconfig</span></code>, falling back to <code class="docutils literal notranslate"><span class="pre">~/vaultconfig</span></code> when <code class="docutils literal notranslate"><span class="pre">APPDATA</span></code> is unset. Some commands use aliases such as <code class="docutils literal notranslate"><span class="pre">-d</span></code>, <code class="docutils literal notranslate"><span class="pre">-C</span></code>, or <code class="docutils literal notranslate"><span class="pre">--dir</span></code>; check the individual help.</p>
+<p>Format selection is per command, not saved in the directory. <code class="docutils literal notranslate"><span class="pre">init</span></code> defaults to TOML. Commands that autodetect format use the selected or detected format; if a directory contains multiple managed formats, specify <code class="docutils literal notranslate"><span class="pre">--format</span></code>. Managed formats are TOML, YAML, and INI. Import also accepts JSON.</p>
 </section>
-<section id="create-and-read-configurations">
-<h2>Create and read configurations</h2>
-<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>vaultconfig<span class="w"> </span>init<span class="w"> </span>--config-dir<span class="w"> </span>./app-config<span class="w"> </span>--format<span class="w"> </span>toml
-vaultconfig<span class="w"> </span><span class="nb">set</span><span class="w"> </span>--config-dir<span class="w"> </span>./app-config<span class="w"> </span>--create<span class="w"> </span>database<span class="w"> </span><span class="nv">host</span><span class="o">=</span>localhost<span class="w"> </span><span class="nv">port</span><span class="o">=</span><span class="m">5432</span>
-vaultconfig<span class="w"> </span>get<span class="w"> </span>--config-dir<span class="w"> </span>./app-config<span class="w"> </span>database<span class="w"> </span>host
-vaultconfig<span class="w"> </span>show<span class="w"> </span>--config-dir<span class="w"> </span>./app-config<span class="w"> </span>database<span class="w"> </span>--output<span class="w"> </span>json
-vaultconfig<span class="w"> </span>list<span class="w"> </span>--dir<span class="w"> </span>./app-config<span class="w"> </span>--output<span class="w"> </span>plain
-</pre></div>
-</div>
-<p><code class="docutils literal notranslate"><span class="pre">init</span></code> creates the directory and reports the format used for that invocation. It does
-not persist a format setting or enable encryption. <code class="docutils literal notranslate"><span class="pre">set</span> <span class="pre">--create</span></code> creates the
-configuration when it is absent. <code class="docutils literal notranslate"><span class="pre">get</span></code> and <code class="docutils literal notranslate"><span class="pre">show</span></code> can reveal values that were previously
-obscured when passed <code class="docutils literal notranslate"><span class="pre">--reveal</span></code>.</p>
-<p>Use <code class="docutils literal notranslate"><span class="pre">--obscure</span></code> only when you explicitly want reversible concealment of an assigned
-string:</p>
-<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>vaultconfig<span class="w"> </span><span class="nb">set</span><span class="w"> </span>--config-dir<span class="w"> </span>./app-config<span class="w"> </span>--obscure<span class="w"> </span>database<span class="w"> </span><span class="nv">password</span><span class="o">=</span>VALUE
-</pre></div>
-</div>
-<p>This is not a substitute for encrypted storage. Avoid placing literal credentials in
-shell history.</p>
-</section>
-<section id="import-and-export">
-<h2>Import and export</h2>
-<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>vaultconfig<span class="w"> </span>import<span class="w"> </span>--config-dir<span class="w"> </span>./app-config<span class="w"> </span>database<span class="w"> </span>--from-file<span class="w"> </span>database.json
-vaultconfig<span class="w"> </span><span class="nb">export</span><span class="w"> </span>--config-dir<span class="w"> </span>./app-config<span class="w"> </span>database<span class="w"> </span>--export-format<span class="w"> </span>json<span class="w"> </span>--output<span class="w"> </span>database.json
-</pre></div>
-</div>
-<p>Import accepts JSON, YAML, TOML, or INI. It autodetects the input format when
-<code class="docutils literal notranslate"><span class="pre">--import-format</span></code> is omitted and refuses to replace an existing configuration unless
-<code class="docutils literal notranslate"><span class="pre">--overwrite</span></code> is supplied. Export supports JSON, YAML, and TOML. Both commands support
-repeated <code class="docutils literal notranslate"><span class="pre">--include</span></code> and <code class="docutils literal notranslate"><span class="pre">--exclude</span></code> filters; export also supports <code class="docutils literal notranslate"><span class="pre">--reveal</span></code>.</p>
-</section>
-<section id="execute-with-environment-variables">
-<h2>Execute with environment variables</h2>
-<p><code class="docutils literal notranslate"><span class="pre">run</span></code> flattens nested values, normalizes dotted and hyphenated keys to underscores, and
-converts keys to uppercase by default. Its prefix defaults to the empty string, not the
-configuration name.</p>
-<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>vaultconfig<span class="w"> </span>run<span class="w"> </span>--config-dir<span class="w"> </span>./app-config<span class="w"> </span>--prefix<span class="w"> </span>DB_<span class="w"> </span>database<span class="w"> </span>python<span class="w"> </span>app.py
-vaultconfig<span class="w"> </span>run<span class="w"> </span>--config-dir<span class="w"> </span>./app-config<span class="w"> </span>--no-uppercase<span class="w"> </span>database<span class="w"> </span>python<span class="w"> </span>app.py
-vaultconfig<span class="w"> </span>run<span class="w"> </span>--config-dir<span class="w"> </span>./app-config<span class="w"> </span>--no-override<span class="w"> </span>database<span class="w"> </span>python<span class="w"> </span>app.py
-</pre></div>
-</div>
-<p><code class="docutils literal notranslate"><span class="pre">export-env</span></code> supports Bash, Zsh, Fish, Nushell, and PowerShell. Use <code class="docutils literal notranslate"><span class="pre">--dry-run</span></code> to
-inspect a preview before evaluating generated shell commands. Its default prefix is also
-empty.</p>
-<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>vaultconfig<span class="w"> </span>export-env<span class="w"> </span>--config-dir<span class="w"> </span>./app-config<span class="w"> </span>database<span class="w"> </span>--prefix<span class="w"> </span>DB_<span class="w"> </span>--shell<span class="w"> </span>bash<span class="w"> </span>--dry-run
-</pre></div>
-</div>
-<p>Both <code class="docutils literal notranslate"><span class="pre">run</span></code> and <code class="docutils literal notranslate"><span class="pre">export-env</span></code> support <code class="docutils literal notranslate"><span class="pre">--uppercase</span></code> and <code class="docutils literal notranslate"><span class="pre">--no-uppercase</span></code>.</p>
-</section>
-<section id="configuration-file-encryption">
-<h2>Configuration-file encryption</h2>
-<p>The CLI provides V1 configuration-file encryption separately from directory
-initialization. <code class="docutils literal notranslate"><span class="pre">create</span> <span class="pre">--encrypted</span></code> creates one encrypted configuration. <code class="docutils literal notranslate"><span class="pre">encrypt</span> <span class="pre">set</span></code>
-sets or changes directory-level encryption for the loaded configurations;
-<code class="docutils literal notranslate"><span class="pre">encrypt</span> <span class="pre">check</span></code> reports status, and <code class="docutils literal notranslate"><span class="pre">encrypt</span> <span class="pre">remove</span></code> removes encryption. The
-<code class="docutils literal notranslate"><span class="pre">encrypt-file</span></code>, <code class="docutils literal notranslate"><span class="pre">decrypt-file</span></code>, <code class="docutils literal notranslate"><span class="pre">encrypt-dir</span></code>, and <code class="docutils literal notranslate"><span class="pre">decrypt-dir</span></code> commands offer file-
-and directory-level operations.</p>
-<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>vaultconfig<span class="w"> </span>create<span class="w"> </span>--config-dir<span class="w"> </span>./app-config<span class="w"> </span>--encrypted<span class="w"> </span>database
-vaultconfig<span class="w"> </span>encrypt<span class="w"> </span><span class="nb">set</span><span class="w"> </span>--config-dir<span class="w"> </span>./app-config
-vaultconfig<span class="w"> </span>encrypt<span class="w"> </span>check<span class="w"> </span>--config-dir<span class="w"> </span>./app-config
-</pre></div>
-</div>
-<p>Password prompts and password-related environment variables are described in
-<a class="reference internal" href="../security/"><span class="doc">Security model</span></a>. V1 configuration encryption is distinct from the V2 <code class="docutils literal notranslate"><span class="pre">FileVault</span></code> format.</p>
-</section>
-<section id="command-groups">
-<h2>Command groups</h2>
-</section>
-<section id="filevault-secrets-and-local-agent">
-<h2>FileVault secrets and local agent</h2>
-<p><code class="docutils literal notranslate"><span class="pre">secret</span> <span class="pre">init</span></code> creates an empty V2 FileVault. Use <code class="docutils literal notranslate"><span class="pre">--vault-file</span> <span class="pre">PATH</span></code> for an explicit
-path or <code class="docutils literal notranslate"><span class="pre">--vault</span> <span class="pre">NAME</span></code> for a metadata-only profile in <code class="docutils literal notranslate"><span class="pre">vaults.toml</span></code>. <code class="docutils literal notranslate"><span class="pre">secret</span> <span class="pre">create</span></code>
-refuses to replace an existing name, while <code class="docutils literal notranslate"><span class="pre">secret</span> <span class="pre">set</span></code> may replace it. Values are
-entered at a hidden prompt by default, or supplied through <code class="docutils literal notranslate"><span class="pre">--stdin</span></code> or <code class="docutils literal notranslate"><span class="pre">--fd</span> <span class="pre">FD</span></code>.
-Secret values are not accepted as positional or option arguments.</p>
-<p><code class="docutils literal notranslate"><span class="pre">secret</span> <span class="pre">get</span> <span class="pre">NAME</span></code> checks for the named secret without printing its value. Add <code class="docutils literal notranslate"><span class="pre">--stdout</span></code>
-only when the receiving command or pipeline should receive the value. Add
-<code class="docutils literal notranslate"><span class="pre">--agent-required</span></code> to fail immediately if the local agent is unavailable or locked. That
-mode never prompts and never falls back to opening FileVault directly. <code class="docutils literal notranslate"><span class="pre">secret</span> <span class="pre">list</span></code>,
-<code class="docutils literal notranslate"><span class="pre">secret</span> <span class="pre">inspect</span></code>, <code class="docutils literal notranslate"><span class="pre">secret</span> <span class="pre">delete</span></code>, and <code class="docutils literal notranslate"><span class="pre">secret</span> <span class="pre">passwd</span></code> list names, report non-secret
-vault metadata, delete entries, and change the vault passphrase.</p>
-<p>The local agent commands are:</p>
-<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>vaultconfig<span class="w"> </span>agent<span class="w"> </span>start<span class="w"> </span>--background
-vaultconfig<span class="w"> </span>agent<span class="w"> </span>unlock<span class="w"> </span>backup<span class="w"> </span>--ttl<span class="w"> </span>8h
-vaultconfig<span class="w"> </span>agent<span class="w"> </span>status
-vaultconfig<span class="w"> </span>agent<span class="w"> </span>lock
-vaultconfig<span class="w"> </span>agent<span class="w"> </span>stop
-</pre></div>
-</div>
-<p>The optional agent is POSIX-only and starts locked. <code class="docutils literal notranslate"><span class="pre">unlock</span></code> prompts for the passphrase.
-<code class="docutils literal notranslate"><span class="pre">--ttl</span> <span class="pre">0</span></code> disables the session expiry timer. <code class="docutils literal notranslate"><span class="pre">lock</span></code> locks all vault sessions, and <code class="docutils literal notranslate"><span class="pre">stop</span></code>
-locks sessions before stopping the agent. The agent uses a private Unix socket and has
-no TCP or HTTP listener.</p>
-<p><code class="docutils literal notranslate"><span class="pre">secret</span> <span class="pre">run</span></code> resolves every requested secret before creating the child process. It never
-uses a shell and does not substitute secrets into arguments:</p>
-<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>vaultconfig<span class="w"> </span>secret<span class="w"> </span>run<span class="w"> </span>--vault<span class="w"> </span>backup<span class="w"> </span>--agent-required<span class="w"> </span><span class="se">\</span>
-<span class="w">    </span>--env<span class="w"> </span><span class="nv">GH_TOKEN</span><span class="o">=</span>github/personal<span class="w"> </span>--<span class="w"> </span>github-backup
-vaultconfig<span class="w"> </span>secret<span class="w"> </span>run<span class="w"> </span>--vault<span class="w"> </span>backup<span class="w"> </span>--stdin<span class="w"> </span>imap/password<span class="w"> </span>--<span class="w"> </span>mbsync<span class="w"> </span>-a
-vaultconfig<span class="w"> </span>secret<span class="w"> </span>run<span class="w"> </span>--vault<span class="w"> </span>backup<span class="w"> </span>--fd<span class="w"> </span><span class="nv">3</span><span class="o">=</span>signing/key<span class="w"> </span>--<span class="w"> </span>signer
-vaultconfig<span class="w"> </span>secret<span class="w"> </span>run<span class="w"> </span>--vault<span class="w"> </span>backup<span class="w"> </span><span class="se">\</span>
-<span class="w">    </span>--runtime-file<span class="w"> </span><span class="nv">TOKEN_FILE</span><span class="o">=</span>chatgpt/session<span class="w"> </span>--require-volatile-runtime<span class="w"> </span>--<span class="w"> </span>exporter
-</pre></div>
-</div>
-<p>Environment injection exposes the value in the child environment. Use stdin or a
-supported inherited file descriptor when the program accepts them. On supported POSIX
-systems, <code class="docutils literal notranslate"><span class="pre">--fd</span></code> uses an anonymous memory-backed descriptor. Runtime files are created
-with random names and mode <code class="docutils literal notranslate"><span class="pre">0600</span></code> under the private runtime directory, then unlinked
-after the child exits. Unlinking is not secure deletion. <code class="docutils literal notranslate"><span class="pre">--require-volatile-runtime</span></code>
-succeeds only when Linux mount information verifies that the runtime directory is on
-<code class="docutils literal notranslate"><span class="pre">tmpfs</span></code> or <code class="docutils literal notranslate"><span class="pre">ramfs</span></code>; it fails closed when that policy cannot be verified. See
-<a class="reference internal" href="../secrets/"><span class="doc">Secret storage API</span></a> and <a class="reference internal" href="../security/"><span class="doc">Security model</span></a> for limits and recovery behavior.</p>
-<p>See <a class="reference internal" href="../agent/"><span class="doc">Local secret agent</span></a> for profiles, lifecycle details, and deployment guidance.</p>
+<section id="command-index">
+<h2>Command index</h2>
+<p>This index lists each implemented leaf command. The first column is checked against the installed Click command tree by the documentation tests.</p>
 <table class="docutils align-default">
 <thead>
 <tr class="row-odd"><th class="head"><p>Command</p></th>
+<th class="head"><p>Argument shape</p></th>
 <th class="head"><p>Purpose</p></th>
 </tr>
 </thead>
 <tbody>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">init</span></code>, <code class="docutils literal notranslate"><span class="pre">create</span></code>, <code class="docutils literal notranslate"><span class="pre">set</span></code>, <code class="docutils literal notranslate"><span class="pre">unset</span></code>, <code class="docutils literal notranslate"><span class="pre">delete</span></code></p></td>
-<td><p>Create and change configuration files and values</p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">vaultconfig</span> <span class="pre">init</span></code></p></td>
+<td><p>Options</p></td>
+<td><p>Create or initialize a configuration directory.</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">list</span></code>, <code class="docutils literal notranslate"><span class="pre">show</span></code>, <code class="docutils literal notranslate"><span class="pre">get</span></code></p></td>
-<td><p>Inspect configurations and values</p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">vaultconfig</span> <span class="pre">list</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">[CONFIG_DIR]</span></code></p></td>
+<td><p>List configuration names and encryption state.</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">import</span></code>, <code class="docutils literal notranslate"><span class="pre">export</span></code></p></td>
-<td><p>Read and write interchange formats</p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">vaultconfig</span> <span class="pre">show</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">NAME</span></code></p></td>
+<td><p>Display one configuration, optionally revealing obscured values.</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">run</span></code>, <code class="docutils literal notranslate"><span class="pre">export-env</span></code></p></td>
-<td><p>Provide configuration values to processes or shells</p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">vaultconfig</span> <span class="pre">create</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">NAME</span></code></p></td>
+<td><p>Create a configuration, optionally encrypted.</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">encrypt</span></code>, <code class="docutils literal notranslate"><span class="pre">encrypt-file</span></code>, <code class="docutils literal notranslate"><span class="pre">encrypt-dir</span></code></p></td>
-<td><p>Encrypt configuration files</p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">vaultconfig</span> <span class="pre">set</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">NAME</span> <span class="pre">ASSIGNMENTS...</span></code></p></td>
+<td><p>Set configuration values or create a missing configuration.</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">decrypt-file</span></code>, <code class="docutils literal notranslate"><span class="pre">decrypt-dir</span></code></p></td>
-<td><p>Remove configuration-file encryption</p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">vaultconfig</span> <span class="pre">get</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">NAME</span> <span class="pre">KEY</span></code></p></td>
+<td><p>Read one configuration value.</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">encryption</span></code></p></td>
-<td><p>Show encryption status</p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">vaultconfig</span> <span class="pre">unset</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">NAME</span> <span class="pre">KEYS...</span></code></p></td>
+<td><p>Remove keys from a configuration.</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">copy</span></code>, <code class="docutils literal notranslate"><span class="pre">rename</span></code></p></td>
-<td><p>Copy or rename a configuration</p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">vaultconfig</span> <span class="pre">delete</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">NAME</span></code></p></td>
+<td><p>Delete a configuration.</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">validate</span></code></p></td>
-<td><p>Validate a configuration against a YAML or JSON schema</p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">vaultconfig</span> <span class="pre">copy</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">SOURCE</span> <span class="pre">DEST</span></code></p></td>
+<td><p>Copy one configuration to another name.</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">obscure</span> <span class="pre">generate-key</span></code></p></td>
-<td><p>Generate a custom key for reversible obscuring</p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">vaultconfig</span> <span class="pre">rename</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">OLD_NAME</span> <span class="pre">NEW_NAME</span></code></p></td>
+<td><p>Rename a configuration.</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">secret</span></code>, <code class="docutils literal notranslate"><span class="pre">agent</span></code></p></td>
-<td><p>Manage FileVault secrets and the local secret agent</p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">vaultconfig</span> <span class="pre">validate</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">NAME</span></code></p></td>
+<td><p>Validate a configuration against a schema.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">vaultconfig</span> <span class="pre">import</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">NAME</span></code></p></td>
+<td><p>Import a configuration from a file.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">vaultconfig</span> <span class="pre">export</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">NAME</span></code></p></td>
+<td><p>Export a configuration to a file or stdout.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">vaultconfig</span> <span class="pre">export-env</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">NAME</span></code></p></td>
+<td><p>Render configuration values as shell environment commands.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">vaultconfig</span> <span class="pre">run</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">NAME</span> <span class="pre">COMMANDLINE...</span></code></p></td>
+<td><p>Run a command with configuration values in its environment.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">vaultconfig</span> <span class="pre">encrypt</span> <span class="pre">set</span></code></p></td>
+<td><p>Options</p></td>
+<td><p>Set directory-level encryption for managed configurations.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">vaultconfig</span> <span class="pre">encrypt</span> <span class="pre">check</span></code></p></td>
+<td><p>Options</p></td>
+<td><p>Report encryption status for configurations.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">vaultconfig</span> <span class="pre">encrypt</span> <span class="pre">remove</span></code></p></td>
+<td><p>Options</p></td>
+<td><p>Remove directory-level configuration encryption.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">vaultconfig</span> <span class="pre">encrypt-file</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">NAME</span></code></p></td>
+<td><p>Encrypt one configuration file.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">vaultconfig</span> <span class="pre">decrypt-file</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">NAME</span></code></p></td>
+<td><p>Decrypt one configuration file.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">vaultconfig</span> <span class="pre">encrypt-dir</span></code></p></td>
+<td><p>Options</p></td>
+<td><p>Encrypt all managed configurations in a directory.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">vaultconfig</span> <span class="pre">decrypt-dir</span></code></p></td>
+<td><p>Options</p></td>
+<td><p>Decrypt all managed configurations in a directory.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">vaultconfig</span> <span class="pre">encryption</span> <span class="pre">status</span></code></p></td>
+<td><p>Options</p></td>
+<td><p>Show encryption status.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">vaultconfig</span> <span class="pre">obscure</span> <span class="pre">generate-key</span></code></p></td>
+<td><p>Options</p></td>
+<td><p>Generate a custom key for reversible obscuring.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">vaultconfig</span> <span class="pre">secret</span> <span class="pre">init</span></code></p></td>
+<td><p>Options</p></td>
+<td><p>Initialize an encrypted FileVault.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">vaultconfig</span> <span class="pre">secret</span> <span class="pre">create</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">NAME</span></code></p></td>
+<td><p>Add a secret, refusing to replace an existing name.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">vaultconfig</span> <span class="pre">secret</span> <span class="pre">set</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">NAME</span></code></p></td>
+<td><p>Create or replace a secret.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">vaultconfig</span> <span class="pre">secret</span> <span class="pre">get</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">NAME</span></code></p></td>
+<td><p>Check for a secret or deliberately print it with <code class="docutils literal notranslate"><span class="pre">--stdout</span></code>.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">vaultconfig</span> <span class="pre">secret</span> <span class="pre">delete</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">NAME</span></code></p></td>
+<td><p>Delete a secret entry.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">vaultconfig</span> <span class="pre">secret</span> <span class="pre">list</span></code></p></td>
+<td><p>Options</p></td>
+<td><p>List secret names without values.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">vaultconfig</span> <span class="pre">secret</span> <span class="pre">inspect</span></code></p></td>
+<td><p>Options</p></td>
+<td><p>Inspect validated vault metadata without unlocking it.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">vaultconfig</span> <span class="pre">secret</span> <span class="pre">passwd</span></code></p></td>
+<td><p>Options</p></td>
+<td><p>Change the vault passphrase.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">vaultconfig</span> <span class="pre">secret</span> <span class="pre">run</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">[COMMAND]...</span></code></p></td>
+<td><p>Deliver selected secrets to a child process.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">vaultconfig</span> <span class="pre">agent</span> <span class="pre">start</span></code></p></td>
+<td><p>Options</p></td>
+<td><p>Start the POSIX agent, locked.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">vaultconfig</span> <span class="pre">agent</span> <span class="pre">unlock</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">VAULT</span></code></p></td>
+<td><p>Unlock a named profile with a hidden passphrase prompt.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">vaultconfig</span> <span class="pre">agent</span> <span class="pre">lock</span></code></p></td>
+<td><p>Options</p></td>
+<td><p>Lock all active agent vault sessions.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">vaultconfig</span> <span class="pre">agent</span> <span class="pre">status</span></code></p></td>
+<td><p>Options</p></td>
+<td><p>Show agent availability and vault lock state.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">vaultconfig</span> <span class="pre">agent</span> <span class="pre">stop</span></code></p></td>
+<td><p>Options</p></td>
+<td><p>Lock sessions and stop the agent.</p></td>
 </tr>
 </tbody>
 </table>
-<p>For the exact options and defaults, use the CLI help for each command.</p>
+</section>
+<section id="configuration-commands">
+<h2>Configuration commands</h2>
+<p><code class="docutils literal notranslate"><span class="pre">init</span></code> creates the directory but does not save a format preference. <code class="docutils literal notranslate"><span class="pre">set</span> <span class="pre">--create</span></code> can create the configuration when it is missing. <code class="docutils literal notranslate"><span class="pre">show</span></code> uses <code class="docutils literal notranslate"><span class="pre">--reveal</span></code> to display values that were stored with reversible obscuring. Obscuring is not encryption; use <a class="reference internal" href="../configuration/"><span class="doc">Configuration guide</span></a> for field and schema behavior.</p>
+<p>The <code class="docutils literal notranslate"><span class="pre">import</span></code> command accepts JSON, YAML, TOML, or INI and refuses to replace an existing configuration unless <code class="docutils literal notranslate"><span class="pre">--overwrite</span></code> is supplied. <code class="docutils literal notranslate"><span class="pre">export</span></code> supports JSON, YAML, and TOML. Both commands support repeated include and exclude filters. See <a class="reference internal" href="../configuration/"><span class="doc">Configuration guide</span></a> for examples and format semantics.</p>
+<p><code class="docutils literal notranslate"><span class="pre">run</span></code> flattens nested values and normalizes key names. It uppercases variable names by default, and its environment prefix defaults to the empty string. Use <code class="docutils literal notranslate"><span class="pre">--no-uppercase</span></code> to preserve case. <code class="docutils literal notranslate"><span class="pre">export-env</span></code> supports Bash, Zsh, Fish, Nushell, and PowerShell; use <code class="docutils literal notranslate"><span class="pre">--dry-run</span></code> to inspect generated shell commands before evaluating them.</p>
+</section>
+<section id="configuration-encryption">
+<h2>Configuration encryption</h2>
+<p><code class="docutils literal notranslate"><span class="pre">create</span> <span class="pre">--encrypted</span></code> creates one encrypted configuration. <code class="docutils literal notranslate"><span class="pre">encrypt</span> <span class="pre">set</span></code>, <code class="docutils literal notranslate"><span class="pre">encrypt</span> <span class="pre">check</span></code>, and <code class="docutils literal notranslate"><span class="pre">encrypt</span> <span class="pre">remove</span></code> manage directory-level encryption. The file and directory commands operate separately. See <a class="reference internal" href="../encryption/"><span class="doc">Configuration-file encryption</span></a> for prompts, password sources, backup guidance, and the warning about <code class="docutils literal notranslate"><span class="pre">--password</span></code>: supplying a password in argv may expose it through shell history, process inspection, or command logs. The hidden prompt is the normal interactive path.</p>
+</section>
+<section id="secrets-and-local-agent">
+<h2>Secrets and local agent</h2>
+<p>The secret CLI and vault profiles use FileVault. <code class="docutils literal notranslate"><span class="pre">KeyringVault</span></code> is available through the Python API, not as a CLI backend. The secret command group takes <code class="docutils literal notranslate"><span class="pre">--vault-file</span> <span class="pre">PATH</span></code> for direct selection or <code class="docutils literal notranslate"><span class="pre">--vault</span> <span class="pre">NAME</span></code> for a metadata-only profile. Secret values are entered at a hidden prompt or read through <code class="docutils literal notranslate"><span class="pre">--stdin</span></code> or <code class="docutils literal notranslate"><span class="pre">--fd</span></code>; they are not accepted as command arguments. <code class="docutils literal notranslate"><span class="pre">secret</span> <span class="pre">get</span></code> does not print a value unless <code class="docutils literal notranslate"><span class="pre">--stdout</span></code> is requested.</p>
+<p><code class="docutils literal notranslate"><span class="pre">secret</span> <span class="pre">run</span></code> resolves values before starting the child, does not use a shell, and does not substitute secrets into argv. Environment, stdin, file-descriptor, and runtime-file delivery have different exposure and compatibility properties. <code class="docutils literal notranslate"><span class="pre">--agent-required</span></code> requires a named profile and fails rather than prompting or falling back to a direct FileVault read. See <a class="reference internal" href="../secrets/"><span class="doc">Secret storage</span></a>, <a class="reference internal" href="../agent/"><span class="doc">Local secret agent</span></a>, and <a class="reference internal" href="../security/"><span class="doc">Security model</span></a> for operation, deployment, and delivery boundaries.</p>
 </section>
 </section>
 </div>

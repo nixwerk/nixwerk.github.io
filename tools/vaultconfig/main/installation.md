@@ -6,7 +6,7 @@ nav_tool: vaultconfig-main
 docs_project: "vaultconfig"
 docs_variant: "main"
 docs_ref: "main"
-docs_commit: "5e45f85f6ff5f7c5f78e9b0f5865c7555de6fba8"
+docs_commit: "f455b3ea948e52380a5c6e74b95669a647d8de46"
 search_enabled: true
 ---
 
@@ -546,37 +546,35 @@ html[data-theme="dark"] .sphinxpress-doc {
 <div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>pip<span class="w"> </span>install<span class="w"> </span>vaultconfig
 </pre></div>
 </div>
-<p>The core installation includes TOML and INI handlers. Install optional integrations only
-when needed.</p>
 <section id="optional-extras">
 <h2>Optional extras</h2>
-<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>pip<span class="w"> </span>install<span class="w"> </span><span class="s1">'vaultconfig[yaml]'</span><span class="w">      </span><span class="c1"># YAML configuration files</span>
-pip<span class="w"> </span>install<span class="w"> </span><span class="s1">'vaultconfig[keyring]'</span><span class="w">   </span><span class="c1"># KeyringVault integration</span>
-</pre></div>
-</div>
-<p>YAML files may use either <code class="docutils literal notranslate"><span class="pre">.yaml</span></code> or <code class="docutils literal notranslate"><span class="pre">.yml</span></code>. <code class="docutils literal notranslate"><span class="pre">KeyringVault</span></code> also requires an available
-native OS keyring backend accepted by VaultConfig. Installing the Python integration
-does not configure the operating-system keyring.</p>
-</section>
-<section id="development-and-documentation">
-<h2>Development and documentation</h2>
-<p>The <code class="docutils literal notranslate"><span class="pre">dev</span></code> extra provides pytest, pytest-cov, Ruff, mypy, pre-commit, build, twine, and
-PyYAML. The <code class="docutils literal notranslate"><span class="pre">docs</span></code> extra provides Sphinx, MyST, the Read the Docs theme, autodoc type
-hints, and image support. These extras are separate.</p>
-<p>From a source checkout, install the complete contributor environment with:</p>
-<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>pip<span class="w"> </span>install<span class="w"> </span>-e<span class="w"> </span><span class="s1">'.[dev,docs,yaml,keyring]'</span>
-</pre></div>
-</div>
-<p>To install only the documentation dependencies:</p>
-<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>pip<span class="w"> </span>install<span class="w"> </span>-e<span class="w"> </span><span class="s1">'.[docs]'</span>
-</pre></div>
-</div>
-<p>Build the HTML documentation from the repository root with:</p>
-<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>python<span class="w"> </span>docs/make.py<span class="w"> </span>html
-</pre></div>
-</div>
-<p>Or use <code class="docutils literal notranslate"><span class="pre">make</span> <span class="pre">-C</span> <span class="pre">docs</span> <span class="pre">html</span></code> on systems with GNU Make. Both paths run Sphinx in nitpicky,
-warnings-as-errors mode.</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Extra</p></th>
+<th class="head"><p>Install</p></th>
+<th class="head"><p>Provides</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>YAML</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">pip</span> <span class="pre">install</span> <span class="pre">'vaultconfig[yaml]'</span></code></p></td>
+<td><p>YAML configuration files and YAML schemas.</p></td>
+</tr>
+<tr class="row-odd"><td><p>Keyring</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">pip</span> <span class="pre">install</span> <span class="pre">'vaultconfig[keyring]'</span></code></p></td>
+<td><p>Python integration for <code class="docutils literal notranslate"><span class="pre">KeyringVault</span></code>. The OS keyring must also be available and configured for the current user.</p></td>
+</tr>
+<tr class="row-even"><td><p>Development</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">pip</span> <span class="pre">install</span> <span class="pre">-e</span> <span class="pre">'.[dev]'</span></code></p></td>
+<td><p>Tests, lint, formatting, and contributor tools.</p></td>
+</tr>
+<tr class="row-odd"><td><p>Documentation</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">pip</span> <span class="pre">install</span> <span class="pre">-e</span> <span class="pre">'.[docs]'</span></code></p></td>
+<td><p>Sphinx and the documentation extensions and theme.</p></td>
+</tr>
+</tbody>
+</table>
+<p>The keyring extra does not configure or unlock an operating-system keyring. See <a class="reference internal" href="../secrets/"><span class="doc">Secret storage</span></a> for supported backends and session requirements.</p>
 </section>
 <section id="verify-the-installation">
 <h2>Verify the installation</h2>
@@ -584,7 +582,26 @@ warnings-as-errors mode.</p>
 python<span class="w"> </span>-c<span class="w"> </span><span class="s1">'from vaultconfig import ConfigManager; print(ConfigManager)'</span>
 </pre></div>
 </div>
-<p>For secret-store prerequisites and platform limits, see <a class="reference internal" href="../secrets/"><span class="doc">Secret storage API</span></a>.</p>
+</section>
+<section id="build-the-documentation">
+<h2>Build the documentation</h2>
+<p>From a source checkout, install the docs extra and build with strict warnings:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>pip<span class="w"> </span>install<span class="w"> </span>-e<span class="w"> </span><span class="s1">'.[docs]'</span>
+python<span class="w"> </span>docs/make.py<span class="w"> </span>html
+</pre></div>
+</div>
+<p>On systems with GNU Make, <code class="docutils literal notranslate"><span class="pre">make</span> <span class="pre">-C</span> <span class="pre">docs</span> <span class="pre">html</span></code> runs the same nitpicky, warnings-as-errors build.</p>
+</section>
+<section id="development">
+<h2>Development</h2>
+<p>For the complete contributor environment, install <code class="docutils literal notranslate"><span class="pre">pip</span> <span class="pre">install</span> <span class="pre">-e</span> <span class="pre">'.[dev,docs,yaml,keyring]'</span></code>.
+Run the test and lint commands from the repository root. See the <a class="reference external" href="https://github.com/nixwerk/vaultconfig">repository README</a>
+for development commands.</p>
+<p>Next:</p>
+<ul class="simple">
+<li><p><a class="reference internal" href="../quickstart/"><span class="doc">Quick start</span></a> for configuration and secret-storage first steps</p></li>
+<li><p><a class="reference internal" href="../configuration/"><span class="doc">Configuration guide</span></a> for supported formats</p></li>
+</ul>
 </section>
 </section>
 </div>

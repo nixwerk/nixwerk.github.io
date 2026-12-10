@@ -1,12 +1,12 @@
 ---
 layout: tool-doc
-title: "vaultconfig Examples"
+title: "vaultconfig Examples and recipes"
 permalink: /tools/vaultconfig/main/examples/
 nav_tool: vaultconfig-main
 docs_project: "vaultconfig"
 docs_variant: "main"
 docs_ref: "main"
-docs_commit: "5e45f85f6ff5f7c5f78e9b0f5865c7555de6fba8"
+docs_commit: "f455b3ea948e52380a5c6e74b95669a647d8de46"
 search_enabled: true
 ---
 
@@ -540,75 +540,40 @@ html[data-theme="dark"] .sphinxpress-doc {
 </style>
 
 <div class="sphinxpress-doc">
-<section id="examples">
-<h1>Examples</h1>
-<p>These examples use APIs and commands included in VaultConfig. For complete behavior and
-security limits, see <a class="reference internal" href="../quickstart/"><span class="doc">Quick start</span></a>, <a class="reference internal" href="../cli/"><span class="doc">Command-line reference</span></a>, and <a class="reference internal" href="../security/"><span class="doc">Security model</span></a>.</p>
-<p>For the dedicated-user Synology Task Scheduler pattern, see
-<a class="reference internal" href="synology-backup/"><span class="doc">Synology DSM backup deployment</span></a>.</p>
-<section id="schema-marked-sensitive-configuration">
-<h2>Schema-marked sensitive configuration</h2>
-<p>A schema must explicitly mark a value sensitive. That value is then obscured when saved
-and revealed by <code class="docutils literal notranslate"><span class="pre">ConfigEntry.get</span></code>:</p>
-<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">pathlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">Path</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">vaultconfig</span><span class="w"> </span><span class="kn">import</span> <span class="n">ConfigManager</span><span class="p">,</span> <span class="n">FieldDef</span><span class="p">,</span> <span class="n">create_simple_schema</span>
-
-<span class="n">schema</span> <span class="o">=</span> <span class="n">create_simple_schema</span><span class="p">({</span><span class="s2">"password"</span><span class="p">:</span> <span class="n">FieldDef</span><span class="p">(</span><span class="nb">str</span><span class="p">,</span> <span class="n">sensitive</span><span class="o">=</span><span class="kc">True</span><span class="p">)})</span>
-<span class="n">manager</span> <span class="o">=</span> <span class="n">ConfigManager</span><span class="p">(</span>
-    <span class="n">config_dir</span><span class="o">=</span><span class="n">Path</span><span class="p">(</span><span class="s2">"./app-config"</span><span class="p">),</span>
-    <span class="nb">format</span><span class="o">=</span><span class="s2">"toml"</span><span class="p">,</span>
-    <span class="n">schema</span><span class="o">=</span><span class="n">schema</span><span class="p">,</span>
-<span class="p">)</span>
-<span class="n">manager</span><span class="o">.</span><span class="n">add_config</span><span class="p">(</span><span class="s2">"database"</span><span class="p">,</span> <span class="p">{</span><span class="s2">"password"</span><span class="p">:</span> <span class="s2">"value supplied by the application"</span><span class="p">})</span>
-
-<span class="n">entry</span> <span class="o">=</span> <span class="n">manager</span><span class="o">.</span><span class="n">get_config</span><span class="p">(</span><span class="s2">"database"</span><span class="p">)</span>
-<span class="k">if</span> <span class="n">entry</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
-    <span class="n">password</span> <span class="o">=</span> <span class="n">entry</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"password"</span><span class="p">)</span>
-</pre></div>
-</div>
-<p>Obscuring is reversible and does not protect the value from someone who can read the
-file and use the package. Use encrypted storage when protection at rest is required.</p>
-</section>
-<section id="import-inspect-and-execute-from-the-cli">
-<h2>Import, inspect, and execute from the CLI</h2>
-<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>vaultconfig<span class="w"> </span>import<span class="w"> </span>--config-dir<span class="w"> </span>./app-config<span class="w"> </span>database<span class="w"> </span>--from-file<span class="w"> </span>database.yaml
-vaultconfig<span class="w"> </span>show<span class="w"> </span>--config-dir<span class="w"> </span>./app-config<span class="w"> </span>database<span class="w"> </span>--output<span class="w"> </span>json
-vaultconfig<span class="w"> </span>run<span class="w"> </span>--config-dir<span class="w"> </span>./app-config<span class="w"> </span>--prefix<span class="w"> </span>DB_<span class="w"> </span>database<span class="w"> </span>python<span class="w"> </span>app.py
-</pre></div>
-</div>
-<p>The <code class="docutils literal notranslate"><span class="pre">run</span></code> prefix defaults to the empty string. Use <code class="docutils literal notranslate"><span class="pre">vaultconfig</span> <span class="pre">run</span> <span class="pre">--help</span></code> for the
-current options.</p>
-</section>
-<section id="store-a-secret-in-a-file-vault">
-<h2>Store a secret in a file vault</h2>
-<p>Initialize a new vault once, then explicitly unlock it for operations:</p>
-<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">getpass</span><span class="w"> </span><span class="kn">import</span> <span class="n">getpass</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">pathlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">Path</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">vaultconfig.secrets</span><span class="w"> </span><span class="kn">import</span> <span class="n">FileVault</span>
-
-<span class="n">vault</span> <span class="o">=</span> <span class="n">FileVault</span><span class="p">(</span><span class="n">Path</span><span class="o">.</span><span class="n">home</span><span class="p">()</span> <span class="o">/</span> <span class="s2">".local/share/example/credentials.vault"</span><span class="p">)</span>
-<span class="n">vault</span><span class="o">.</span><span class="n">initialize</span><span class="p">(</span><span class="n">getpass</span><span class="p">(</span><span class="s2">"Choose a passphrase: "</span><span class="p">))</span>
-
-<span class="k">with</span> <span class="n">vault</span><span class="o">.</span><span class="n">open</span><span class="p">(</span><span class="n">getpass</span><span class="p">(</span><span class="s2">"Unlock the vault: "</span><span class="p">))</span> <span class="k">as</span> <span class="n">store</span><span class="p">:</span>
-    <span class="n">store</span><span class="o">.</span><span class="n">set_secret</span><span class="p">(</span><span class="s2">"service-token"</span><span class="p">,</span> <span class="s2">"value supplied by the application"</span><span class="p">)</span>
-</pre></div>
-</div>
-<p>Initialization refuses to overwrite an existing vault. For repeatedly run programs,
-provision the vault separately and do not call <code class="docutils literal notranslate"><span class="pre">initialize</span></code> on every startup.</p>
-</section>
-<section id="use-an-os-keyring">
-<h2>Use an OS keyring</h2>
-<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">vaultconfig.secrets</span><span class="w"> </span><span class="kn">import</span> <span class="n">KeyringVault</span>
-
-<span class="n">store</span> <span class="o">=</span> <span class="n">KeyringVault</span><span class="p">(</span><span class="n">service</span><span class="o">=</span><span class="s2">"example:mail"</span><span class="p">)</span>
-<span class="n">store</span><span class="o">.</span><span class="n">set_secret</span><span class="p">(</span><span class="s2">"alice@example.net"</span><span class="p">,</span> <span class="s2">"value supplied by the application"</span><span class="p">)</span>
-<span class="n">secret</span> <span class="o">=</span> <span class="n">store</span><span class="o">.</span><span class="n">get_secret</span><span class="p">(</span><span class="s2">"alice@example.net"</span><span class="p">)</span>
-</pre></div>
-</div>
-<p>Install <code class="docutils literal notranslate"><span class="pre">vaultconfig[keyring]</span></code> and configure an accepted native OS keyring before using
-this example. Keyring availability and access policy depend on the operating system and
-user session.</p>
-</section>
+<section id="examples-and-recipes">
+<h1>Examples and recipes</h1>
+<p>Use these after the <a class="reference internal" href="../quickstart/"><span class="doc">Quick start</span></a>. The shared concepts and security boundaries are documented in <a class="reference internal" href="../configuration/"><span class="doc">Configuration guide</span></a> and <a class="reference internal" href="../security/"><span class="doc">Security model</span></a>.</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Example</p></th>
+<th class="head"><p>What it demonstrates</p></th>
+<th class="head"><p>Source</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>INI</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">DEFAULT</span></code> sections and inherited values</p></td>
+<td><p><a class="reference external" href="https://github.com/nixwerk/vaultconfig/tree/main/examples/ini_config">Runnable examples</a></p></td>
+</tr>
+<tr class="row-odd"><td><p>TOML</p></td>
+<td><p>Nested configuration and type preservation</p></td>
+<td><p><a class="reference external" href="https://github.com/nixwerk/vaultconfig/tree/main/examples/toml_config">Runnable examples</a></p></td>
+</tr>
+<tr class="row-even"><td><p>YAML</p></td>
+<td><p>Optional YAML format</p></td>
+<td><p><a class="reference external" href="https://github.com/nixwerk/vaultconfig/tree/main/examples/yaml_config">Runnable examples</a></p></td>
+</tr>
+<tr class="row-odd"><td><p>Custom obscurer</p></td>
+<td><p>Custom key construction and reversible obscuring</p></td>
+<td><p><a class="reference external" href="https://github.com/nixwerk/vaultconfig/blob/main/examples/custom_cipher_key_example.py">Python example</a></p></td>
+</tr>
+<tr class="row-even"><td><p>Synology DSM backup</p></td>
+<td><p>Agent-backed scheduled backup deployment</p></td>
+<td><p><a class="reference internal" href="synology-backup/"><span class="doc">Synology DSM backup deployment</span></a></p></td>
+</tr>
+</tbody>
+</table>
+<p>For FileVault, KeyringVault, and secret-delivery examples, see <a class="reference internal" href="../secrets/"><span class="doc">Secret storage</span></a> and <a class="reference internal" href="../agent/"><span class="doc">Local secret agent</span></a>.</p>
 </section>
 </div>
 <script data-sphinxpress-script="search" defer>
